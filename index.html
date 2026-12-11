@@ -185,6 +185,9 @@
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
     }
     .btn:active { transform: scale(0.98); }
     .btn-green {
@@ -247,6 +250,15 @@
     .suggested-info strong { font-size: 0.9rem; display: block; }
     .suggested-info small { color: var(--muted); font-size: 0.75rem; display: block; margin-top: 2px; }
     .suggested-actions { display: flex; gap: 6px; align-items: center; }
+
+    .machine-match-box {
+      margin-top: 10px;
+      background: #11151d;
+      border: 1px solid rgba(64, 196, 255, 0.35);
+      border-radius: 12px;
+      padding: 11px;
+      display: none;
+    }
 
     .media-actions {
       display: grid;
@@ -430,28 +442,32 @@
       object-fit: contain;
       border-radius: 10px;
     }
-    .video-stage {
-      background: #090c12;
+
+    .real-clip-box {
+      background: #0b0e14;
       border: 1px solid #2b354a;
       border-radius: 14px;
-      padding: 8px;
+      padding: 10px;
       margin-top: 10px;
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+      text-align: center;
     }
-    .video-stage canvas {
+    .real-clip-box img.clip-photo {
       width: 100%;
-      height: 220px;
-      display: block;
+      max-height: 230px;
+      object-fit: cover;
       border-radius: 10px;
+      background: #121722;
     }
-    .video-controls {
+    .clip-caption {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
     }
+
     .guide-steps {
       margin-top: 12px;
       background: var(--card-2);
@@ -507,7 +523,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Realistic Motion</span>
+      <span>Upper / Lower • Real Clips</span>
     </div>
   </div>
   <div class="header-right">
@@ -586,7 +602,7 @@
     </div>
   </section>
 
-  <!-- 2. التمارين والماشينات وحركة الأداء -->
+  <!-- 2. التمارين والماشينات واللقطات الحقيقية -->
   <section id="tab-workout" class="tab-page">
     <div class="card">
       <div class="card-title">
@@ -611,7 +627,7 @@
       <label>اسم التمرين أو الآلة</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
-        <button type="button" class="btn-play" onclick="openMotionByInput()">▶ كيفاش تخدمو</button>
+        <button type="button" class="btn-play" onclick="openRealGuideByInput()">📸 لقطات الأداء</button>
       </div>
       <div class="overload-box" id="overloadBox"></div>
 
@@ -630,7 +646,7 @@
         </div>
       </div>
 
-      <label>صورة الآلة أو التمرين (اختياري — بدون كود)</label>
+      <label>صوّر الماشينة أو اختر صورتها (يظهر لك فوراً لقطات كيفية استخدامها)</label>
       <input type="file" id="wCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleWorkoutImage(event)" />
       <input type="file" id="wGalInput" accept="image/*" style="display:none;" onchange="handleWorkoutImage(event)" />
       <div class="media-actions">
@@ -638,6 +654,18 @@
         <button type="button" class="btn-mini" onclick="document.getElementById('wGalInput').click()">🖼️ من المعرض / الألبوم</button>
       </div>
       <img id="wPreviewImg" class="thumb-preview" alt="صورة الآلة" />
+
+      <!-- صندوق ربط الماشينة المصورة بلقطات كيفية تشغيلها -->
+      <div class="machine-match-box" id="machineMatchBox">
+        <small style="color:var(--accent-2); font-weight:700; display:block; margin-bottom:6px;">
+          اختر الماشين التي صوّرتها لعرض لقطات حقيقية لكيفية خدمتها:
+        </small>
+        <select id="matchedMachineSelect"></select>
+        <div class="row-2" style="margin-top:8px;">
+          <button type="button" class="btn-mini" onclick="showMatchedMachineClips()">▶ اعرض لقطات الماشين</button>
+          <a id="matchedMachineVideoLink" class="btn-mini" style="text-align:center; text-decoration:none;" target="_blank" rel="noopener">🎥 فيديو يوتيوب</a>
+        </div>
+      </div>
 
       <button class="btn" onclick="addWorkout()">+ حفظ التمرين</button>
     </div>
@@ -784,36 +812,37 @@
   </div>
 </div>
 
-<!-- نافذة شرح الحركة الواقعية -->
-<div class="modal-backdrop" id="motionModal" onclick="closeMotionModal()">
+<!-- نافذة اللقطات الحقيقية لكيفية خدمة التمرين / الماشين -->
+<div class="modal-backdrop" id="realGuideModal" onclick="closeRealGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
-      <span id="motionTitle">كيفاش تخدم التمرين</span>
-      <span id="motionMuscleBadge" class="day-chip chip-upper">...</span>
+      <span id="rgTitle">لقطات الأداء الحقيقي</span>
+      <span id="rgMuscleBadge" class="day-chip chip-upper">...</span>
     </div>
-    <small id="motionMachineText" style="color: var(--muted); display: block;"></small>
+    <small id="rgSubInfo" style="color: var(--muted); display: block;"></small>
 
-    <div class="video-stage">
-      <canvas id="motionCanvas" width="480" height="220"></canvas>
-      <div class="video-controls">
+    <div class="real-clip-box">
+      <img id="rgPhoto" class="clip-photo" src="" alt="لقطة حقيقية للتمرين" />
+      <div class="clip-caption">
+        <span id="rgClipLabel">لقطة 1 / 2</span>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn-mini" id="toggleAnimBtn" onclick="toggleMotionPlay()">⏸ إيقاف</button>
-          <button type="button" class="btn-mini" onclick="restartMotion()">↺ إعادة</button>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" class="btn-mini" onclick="setMotionSpeed(0.6)">بطيء</button>
-          <button type="button" class="btn-mini active-filter" id="spdNormalBtn" onclick="setMotionSpeed(1)">عادي</button>
-          <span id="motionPhaseLabel" style="font-size:0.75rem; color:var(--accent-2); font-weight:700;">...</span>
+          <button type="button" class="btn-mini" onclick="prevRealClip()">◀ السابقة</button>
+          <button type="button" class="btn-mini" id="rgAutoBtn" onclick="toggleAutoSlide()">⏸ تلقائي</button>
+          <button type="button" class="btn-mini" onclick="nextRealClip()">التالية ▶</button>
         </div>
       </div>
     </div>
 
-    <ul class="guide-steps" id="motionStepsList"></ul>
-    <div class="mistake-note" id="motionMistakeBox"></div>
+    <a id="rgYoutubeBtn" class="btn btn-green" style="margin-top:10px;" target="_blank" rel="noopener">
+      🎥 شاهد فيديو حقيقي للأداء الصحيح (YouTube)
+    </a>
+
+    <ul class="guide-steps" id="rgStepsList"></ul>
+    <div class="mistake-note" id="rgMistakeBox"></div>
 
     <div class="row-2" style="margin-top: 10px;">
-      <button type="button" class="btn btn-green" style="margin-top:0;" onclick="pickExerciseFromModal()">✓ اختر هذا التمرين</button>
-      <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="closeMotionModal()">إغلاق</button>
+      <button type="button" class="btn" style="margin-top:0;" onclick="applyGuideExercise()">✓ اعتمد التمرين للتسجيل</button>
+      <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="closeRealGuideModal()">إغلاق</button>
     </div>
   </div>
 </div>
@@ -859,82 +888,103 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
+  // لقطات حقيقية من قاعدة بيانات التمارين wger.de (صور حقيقية لأداء التمارين) + رابط فيديو حقيقي لكل ماشين
   const EXERCISE_CATALOG = {
     Upper: [
       {
         id: "chest_press",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
-        muscle: "الصدر والأكتاف الأمامية",
+        muscle: "الصدر (Chest)",
         sets: 3,
         reps: "8-12",
-        motionType: "press",
-        steps: [
-          "اضبط ارتفاع المقعد بحيث تكون المقابض بمحاذاة منتصف الصدر.",
-          "ثبّت الظهر والكتفين على المسند ولا ترفع الحوض.",
-          "ادفع المقابض للأمام بزفير هادئ دون قفل المرفق بقوة، ثم أعد ببطء مع الشهيق."
+        searchQuery: "chest press machine proper form",
+        clips: [
+          "https://wger.de/media/exercise-images/192/Bench-press-1.png",
+          "https://wger.de/media/exercise-images/192/Bench-press-2.png"
         ],
-        mistake: "تجنب إبعاد الكوعين بزاوية 90 درجة واسعة جداً؛ اجعل زاويتهما ~45 درجة لحماية الكتف."
+        steps: [
+          "اضبط ارتفاع المقعد لتكون المقابض بمحاذاة منتصف الصدر.",
+          "ثبّت ظهرك وكتفيك على المسند وادفع المقابض للأمام بزفير هادئ.",
+          "أعد المقابض ببطء دون إنزال الوزن بقوة أو قفل المرفق فجأة."
+        ],
+        mistake: "تجنب إبعاد الكوعين أفقياً بزاوية واسعة جداً لحماية مفصل الكتف."
       },
       {
         id: "lat_pulldown",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
-        muscle: "الظهر العريض (Lats) والبايسبس",
+        muscle: "الظهر العريض (Lats)",
         sets: 3,
         reps: "10-12",
-        motionType: "pulldown",
-        steps: [
-          "ثبّت الفخذين تحت الوسادة وامسك البار أوسع قليلاً من الكتفين.",
-          "ابدأ السحب بإنزال الكتفين للأسفل ثم اسحب البار نحو أعلى الصدر.",
-          "أعد البار للأعلى بتحكم كامل حتى يمتد الذراع دون انحناء مفرط للأمام."
+        searchQuery: "lat pulldown machine form",
+        clips: [
+          "https://wger.de/media/exercise-images/158/Lat-pulldown-1.png",
+          "https://wger.de/media/exercise-images/158/Lat-pulldown-2.png"
         ],
-        mistake: "لا ترجع بجذعك للخلف بقوة وتستعمل الزخم بدل عضلات الظهر."
+        steps: [
+          "ثبّت فخذيك تحت الوسادة وامسك البار بعرض مناسب للظهر.",
+          "اسحب البار نحو أعلى الصدر مع توجيه الكتفين للأسفل.",
+          "أعد البار للأعلى بتحكم كامل حتى يمتد الذراع دون هزّ الجذع."
+        ],
+        mistake: "لا تعتمد على إرجاع الجذع للخلف بعنف وسحب الوزن بالزخم."
       },
       {
         id: "shoulder_press",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
-        muscle: "الأكتاف والترايسبس",
+        muscle: "الأكتاف (Shoulders)",
         sets: 3,
         reps: "8-12",
-        motionType: "shoulderpress",
-        steps: [
-          "اجلس مستقياً وثبّت أسفل الظهر والقدمان على الأرض.",
-          "ادفع المقابض للأعلى في مسار مريح حتى اقتراب الذراعين من الاستقامة.",
-          "أنزل الوزن ببطء حتى مستوى الأذن/الكتف دون ارتطام الأوزان."
+        searchQuery: "machine shoulder press form",
+        clips: [
+          "https://wger.de/media/exercise-images/119/Shoulder-press-1.png",
+          "https://wger.de/media/exercise-images/119/Shoulder-press-2.png"
         ],
-        mistake: "تجنب تقويس أسفل الظهر بشكل مبالغ فيه أثناء الدفع."
+        steps: [
+          "اجلس بثبات وأبقِ أسفل الظهر ملامساً للمسند.",
+          "ادفع المقابض للأعلى حتى اقتراب الذراعين من الاستقامة المريحة.",
+          "أنزل الوزن بتحكم حتى مستوى الأذن/الكتف."
+        ],
+        mistake: "لا تقوّس أسفل الظهر بشكل زائد أثناء الدفع للأعلى."
       },
       {
         id: "cable_row",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
-        muscle: "منتصف الظهر واللاتس",
+        muscle: "منتصف الظهر (Back)",
         sets: 3,
         reps: "10-12",
-        motionType: "row",
-        steps: [
-          "ثبّت قدميك واجعل الجذع مائلاً للأمام قليلاً في البداية مع استقامة الظهر.",
-          "اسحب المقبض نحو البطن/أسفل الصدر وقرّب لوحي الكتف في نهاية السحب.",
-          "أعد المقبض للأمام ببطء مع تمديد مريح للظهر."
+        searchQuery: "seated cable row form",
+        clips: [
+          "https://wger.de/media/exercise-images/110/Seated-row-1.png",
+          "https://wger.de/media/exercise-images/110/Seated-row-2.png"
         ],
-        mistake: "لا تحوّل الحركة إلى هزّ للأمام والخلف بالخصر."
+        steps: [
+          "ثبّت قدميك وحافظ على استقامة الظهر أثناء السحب.",
+          "اسحب المقبض نحو البطن وقرّب لوحي الكتف في نهاية الحركة.",
+          "أعد المقبض للأمام ببطء دون تقويس مفرط للظهر."
+        ],
+        mistake: "لا تهزّ جذعك للأمام والخلف كالبندول."
       },
       {
         id: "tricep_pushdown",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
-        muscle: "الترايسبس (خلف الذراع)",
+        muscle: "الترايسبس (Triceps)",
         sets: 3,
         reps: "12-15",
-        motionType: "pulldown",
+        searchQuery: "cable tricep pushdown form",
+        clips: [
+          "https://wger.de/media/exercise-images/205/Triceps-pushdown-1.png",
+          "https://wger.de/media/exercise-images/205/Triceps-pushdown-2.png"
+        ],
         steps: [
-          "ثبّت كوعيك بجانب جسمك ولا تحركهما من مكانهما.",
-          "ادفع الحبل أو البار للأسفل حتى ينفرد الساعد مع انقباض الترايسبس.",
+          "ثبّت كوعيك بجانب الجذع ولا تحركهما للأمام أو الخلف.",
+          "ادفع الكيبل للأسفل حتى انقباض الترايسبس بوضوح.",
           "أعد الوزن للأعلى ببطء حتى زاوية ~90 درجة."
         ],
-        mistake: "لا ترفع كوعيك للأمام والأعلى أثناء صعود الكيبل."
+        mistake: "لا ترفع الكوعين للأعلى أثناء صعود الوزن."
       }
     ],
     Lower: [
@@ -942,73 +992,93 @@
         id: "leg_press",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
-        muscle: "الأرجل الأمامية والمؤخرة",
+        muscle: "الأرجل الأمامية والمؤخرة (Legs)",
         sets: 4,
         reps: "8-12",
-        motionType: "legpress",
-        steps: [
-          "ضع قدميك بعرض الكتفين على اللوحة وثبّت أسفل الظهر والمقعدة جيداً.",
-          "أنزل اللوحة بتحكم حتى تصبح الركبتان بزاوية مريحة (~90 درجة) دون ارتفاع الحوض.",
-          "ادفع اللوحة للعودة دون قفل الركبتين بقوة مفاجئة."
+        searchQuery: "leg press machine proper form",
+        clips: [
+          "https://wger.de/media/exercise-images/159/Leg-press-1.png",
+          "https://wger.de/media/exercise-images/159/Leg-press-2.png"
         ],
-        mistake: "لا تدع الحوض أو أسفل الظهر يرتفع عن المقعد عند النزول العميق."
+        steps: [
+          "ضع قدميك بعرض الكتفين على اللوحة وثبّت الحوض والظهر على المقعد.",
+          "أنزل اللوحة بتحكم حتى زاوية ركبة مريحة دون ارتفاع المقعدة.",
+          "ادفع اللوحة للعودة دون قفل الركبة بقوة مفاجئة."
+        ],
+        mistake: "لا تدع الحوض يرتفع عن المقعد عند النزول."
       },
       {
         id: "leg_extension",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
-        muscle: "العضلة الرباعية الأمامية (Quads)",
+        muscle: "العضلة الرباعية (Quads)",
         sets: 3,
         reps: "12-15",
-        motionType: "extension",
-        steps: [
-          "اجلس واضبط مفصل الركبة ليتطابق مع محور دوران الآلة، وتكون الوسادة فوق الكاحل.",
-          "مدّ رجليك للأعلى حتى الانقباض الواضح في الأمامية وثبّت ثانية قصيرة.",
-          "أنزل الوزن ببطء وتحكم دون إسقاطه."
+        searchQuery: "leg extension machine form",
+        clips: [
+          "https://wger.de/media/exercise-images/115/Leg-extensions-1.png",
+          "https://wger.de/media/exercise-images/115/Leg-extensions-2.png"
         ],
-        mistake: "تجنب استخدام وزن ثقيل جداً يرفع مؤخرتك عن المقعد."
+        steps: [
+          "اجلس واضبط محور الركبة مع مفصل الآلة والوسادة فوق الكاحل.",
+          "مدّ رجليك للأعلى حتى عصر الأمامية ثم أنزلهما ببطء.",
+          "حافظ على ثبات الظهر والوركين طوال التكرار."
+        ],
+        mistake: "لا ترفع مؤخرتك عن المقعد بسبب وزن أثقل من اللازم."
       },
       {
         id: "leg_curl",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
-        muscle: "العضلة الخلفية للفخذ (Hamstrings)",
+        muscle: "العضلة الخلفية (Hamstrings)",
         sets: 3,
         reps: "10-15",
-        motionType: "curl",
-        steps: [
-          "ثبّت جسمك جيداً واضبط الوسادة خلف الكاحل/أسفل الساق.",
-          "اثنِ رجليك للخلف/للأعلى لعصر الخلفية بالكامل.",
-          "أعدهما ببطء للوضع الابتدائي مع الحفاظ على ثبات الحوض."
+        searchQuery: "lying leg curl machine form",
+        clips: [
+          "https://wger.de/media/exercise-images/154/Leg-curls-1.png",
+          "https://wger.de/media/exercise-images/154/Leg-curls-2.png"
         ],
-        mistake: "لا ترفع الحوض عن المقعد أثناء محاولة سحب الوزن."
+        steps: [
+          "ثبّت جسمك واجعل الوسادة خلف الكاحل.",
+          "اثنِ رجليك للخلف/للأعلى لانقباض الخلفية بالكامل.",
+          "أعدهما ببطء للوضع الابتدائي مع ثبات الحوض."
+        ],
+        mistake: "لا ترفع الحوض عن المسند أثناء السحب."
       },
       {
         id: "calf_raise",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
-        muscle: "عضلة السمانة (Calves)",
+        muscle: "السمانة (Calves)",
         sets: 4,
         reps: "12-15",
-        motionType: "calf",
-        steps: [
-          "ضع مقدمة القدمين فقط على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
-          "اهبط بالكعبين ببطء لتمديد مريح، ثم اصعد على أطراف الأصابع لأقصى ارتفاع.",
-          "توقف لحظة في الأعلى ثم انزل بتحكم."
+        searchQuery: "calf raise machine form",
+        clips: [
+          "https://wger.de/media/exercise-images/146/Calf-raises-1.png",
+          "https://wger.de/media/exercise-images/146/Calf-raises-2.png"
         ],
-        mistake: "لا ترتدّ بسرعة في الأسفل؛ أعطِ كل تكرار مدى كاملاً ومضبوطاً."
+        steps: [
+          "ضع مقدمة القدمين على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
+          "اهبط بالكعبين ببطء ثم اصعد على أطراف الأصابع لأقصى مدى.",
+          "توقف ثانية في الأعلى ثم انزل بتحكم."
+        ],
+        mistake: "لا ترتدّ بسرعة في الأسفل دون تحكم."
       },
       {
         id: "ab_crunch",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
-        muscle: "عضلات البطن",
+        muscle: "البطن (Abs)",
         sets: 3,
         reps: "12-15",
-        motionType: "row",
+        searchQuery: "ab crunch machine form",
+        clips: [
+          "https://wger.de/media/exercise-images/91/Crunches-1.png",
+          "https://wger.de/media/exercise-images/91/Crunches-2.png"
+        ],
         steps: [
-          "لفّ الجذع للأمام نحو الحوض عبر انقباض البطن وليس بسحب الرقبة أو الذراعين.",
-          "أخرج النفس مع الانقباض، ثم عد ببطء مع الحفاظ على الشد."
+          "انقبض بالبطن ولفّ الجذع للأمام مع زفير هادئ.",
+          "عد ببطء مع إبقاء عضلات البطن مشدودة."
         ],
         mistake: "لا تشد الرقبة بيديك أو تعتمد على أرجحة الجسم."
       }
@@ -1144,7 +1214,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-v3';
+      const CACHE_NAME = 'muscle-man-v4';
       self.addEventListener('install', (e) => {
         e.waitUntil(
           caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
@@ -1300,7 +1370,7 @@
     const isRestDay = !activeSuggestedPool && dayInfo.type === "Rest";
     document.getElementById("suggestedSubtitle").textContent = isRestDay
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
-      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "▶ كيفاش تخدمو" لمشاهدة الحركة:`;
+      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "📸 لقطات الأداء" للصور والفيديو:`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1310,7 +1380,7 @@
           <small>${ex.muscle} • ${ex.sets}×${ex.reps}</small>
         </div>
         <div class="suggested-actions">
-          <button type="button" class="btn-play" onclick="openMotionGuide('${ex.id}')">▶ كيفاش تخدمو</button>
+          <button type="button" class="btn-play" onclick="openRealGuide('${ex.id}')">📸 لقطات الأداء</button>
         </div>
       </div>`).join("");
   }
@@ -1327,389 +1397,148 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // محرك الحركة الواقعية (2.5D Shaded Athlete & Gym Machine)
-  let motionAnimId = null;
-  let motionPhaseT = 0;
-  let motionPlaying = true;
-  let motionSpeed = 1;
-  let currentMotionExercise = null;
+  // عارض اللقطات الحقيقية وفيديوهات الأداء
+  let activeGuideItem = null;
+  let activeClipIdx = 0;
+  let slideTimer = null;
+  let autoSlideOn = true;
 
-  function findExerciseGuideByName(text) {
+  function resolveGuideByText(text) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     const q = (text || "").trim().toLowerCase();
-    if (!q) return all[0];
-    const found = all.find(ex =>
-      ex.name.toLowerCase().includes(q) ||
-      q.includes(ex.name.split("(")[0].trim().toLowerCase()) ||
-      ex.muscle.toLowerCase().includes(q)
-    );
-    return found || {
-      id: "custom_guide",
-      name: text,
-      session: document.getElementById("wSession").value || "Upper",
-      muscle: "تحكم في المدى الحركي والثبات",
-      sets: 3,
-      reps: "8-12",
-      motionType: "press",
-      steps: [
-        "ثبّت وضعيتك جيداً قبل بدء أول تكرار ولا تسرّع.",
-        "حافظ على ثبات المفصل المستهدف أثناء الدفع أو السحب مع زفير هادئ.",
-        "أعد الوزن ببطء (2-3 ثوانٍ) لتحقيق أقصى استفادة عضلية بأمان."
-      ],
-      mistake: "تجنب استخدام الاندفاع السريع أو فقدان الثبات في الجذع."
+    if (q) {
+      const match = all.find(ex =>
+        ex.name.toLowerCase().includes(q) ||
+        q.includes(ex.name.split("(")[0].trim().toLowerCase()) ||
+        ex.muscle.toLowerCase().includes(q)
+      );
+      if (match) return match;
+    }
+    return {
+      ...all[0],
+      id: "custom_search",
+      name: text || all[0].name,
+      searchQuery: (text ? `${text} gym machine exercise form` : all[0].searchQuery)
     };
   }
 
-  function openMotionGuide(id) {
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    currentMotionExercise = all.find(x => x.id === id) || findExerciseGuideByName(id);
-    if (!currentMotionExercise) return;
+  function updateClipView() {
+    if (!activeGuideItem) return;
+    const clips = activeGuideItem.clips || [];
+    const safeIdx = clips.length ? (activeClipIdx % clips.length + clips.length) % clips.length : 0;
+    activeClipIdx = safeIdx;
 
-    document.getElementById("motionTitle").textContent = currentMotionExercise.name;
-    document.getElementById("motionMuscleBadge").textContent = currentMotionExercise.muscle;
-    document.getElementById("motionMachineText").textContent =
-      `الحصة: ${currentMotionExercise.session} • المجموعات المقترحة: ${currentMotionExercise.sets} × ${currentMotionExercise.reps}`;
-
-    document.getElementById("motionStepsList").innerHTML =
-      currentMotionExercise.steps.map(s => `<li>${s}</li>`).join("");
-    document.getElementById("motionMistakeBox").textContent =
-      `تنبيه مهم: ${currentMotionExercise.mistake}`;
-
-    motionPhaseT = 0;
-    motionPlaying = true;
-    document.getElementById("toggleAnimBtn").textContent = "⏸ إيقاف";
-    document.getElementById("motionModal").classList.add("open");
-    startMotionLoop();
+    const imgEl = document.getElementById("rgPhoto");
+    imgEl.src = clips[safeIdx] || "";
+    imgEl.onerror = () => {
+      // احتياطي لقطة حقيقية أخرى إذا تعذر تحميل صورة معينة
+      const fallback = EXERCISE_CATALOG.Upper[0].clips[0];
+      if (imgEl.src !== fallback) imgEl.src = fallback;
+    };
+    document.getElementById("rgClipLabel").textContent = `لقطة ${safeIdx + 1} / ${clips.length || 1}`;
   }
 
-  function openMotionByInput() {
+  function startAutoSlide() {
+    clearInterval(slideTimer);
+    if (!autoSlideOn) return;
+    slideTimer = setInterval(() => {
+      if (!document.getElementById("realGuideModal").classList.contains("open")) {
+        clearInterval(slideTimer);
+        return;
+      }
+      activeClipIdx++;
+      updateClipView();
+    }, 1400);
+  }
+
+  function toggleAutoSlide() {
+    autoSlideOn = !autoSlideOn;
+    document.getElementById("rgAutoBtn").textContent = autoSlideOn ? "⏸ تلقائي" : "▶ تلقائي";
+    startAutoSlide();
+  }
+
+  function nextRealClip() {
+    activeClipIdx++;
+    updateClipView();
+  }
+
+  function prevRealClip() {
+    activeClipIdx--;
+    updateClipView();
+  }
+
+  function openRealGuide(idOrName) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    activeGuideItem = all.find(x => x.id === idOrName) || resolveGuideByText(idOrName);
+    activeClipIdx = 0;
+    autoSlideOn = true;
+
+    document.getElementById("rgTitle").textContent = activeGuideItem.name;
+    document.getElementById("rgMuscleBadge").textContent = activeGuideItem.muscle;
+    document.getElementById("rgSubInfo").textContent =
+      `الحصة: ${activeGuideItem.session} • المجموعات: ${activeGuideItem.sets} × ${activeGuideItem.reps}`;
+
+    document.getElementById("rgStepsList").innerHTML =
+      activeGuideItem.steps.map(s => `<li>${s}</li>`).join("");
+    document.getElementById("rgMistakeBox").textContent =
+      `تنبيه مهم: ${activeGuideItem.mistake}`;
+
+    const ytBtn = document.getElementById("rgYoutubeBtn");
+    ytBtn.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(activeGuideItem.searchQuery)}`;
+
+    document.getElementById("rgAutoBtn").textContent = "⏸ تلقائي";
+    document.getElementById("realGuideModal").classList.add("open");
+    updateClipView();
+    startAutoSlide();
+  }
+
+  function openRealGuideByInput() {
     const val = document.getElementById("wExercise").value.trim();
     const match = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.name === val);
-    openMotionGuide(match ? match.id : (val || "chest_press"));
+    openRealGuide(match ? match.id : (val || "chest_press"));
   }
 
-  function pickExerciseFromModal() {
-    if (!currentMotionExercise) return;
-    if (currentMotionExercise.id !== "custom_guide") {
-      selectSuggestedExercise(currentMotionExercise.id);
-    } else {
-      document.getElementById("wExercise").value = currentMotionExercise.name;
+  function applyGuideExercise() {
+    if (!activeGuideItem) return;
+    document.getElementById("wSession").value = activeGuideItem.session;
+    document.getElementById("wExercise").value = activeGuideItem.name;
+    document.getElementById("wSets").value = activeGuideItem.sets;
+    document.getElementById("wReps").value = activeGuideItem.reps;
+    updateOverloadHint();
+    closeRealGuideModal();
+  }
+
+  function closeRealGuideModal() {
+    document.getElementById("realGuideModal").classList.remove("open");
+    clearInterval(slideTimer);
+  }
+
+  function populateMachineMatcher() {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const sel = document.getElementById("matchedMachineSelect");
+    sel.innerHTML = all.map(ex => `<option value="${ex.id}">${ex.name} — ${ex.muscle}</option>`).join("");
+    syncMatchedMachineLink();
+    sel.onchange = syncMatchedMachineLink;
+  }
+
+  function syncMatchedMachineLink() {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const id = document.getElementById("matchedMachineSelect").value;
+    const ex = all.find(x => x.id === id) || all[0];
+    document.getElementById("matchedMachineVideoLink").href =
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.searchQuery)}`;
+  }
+
+  function showMatchedMachineClips() {
+    const id = document.getElementById("matchedMachineSelect").value;
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const ex = all.find(x => x.id === id);
+    if (ex) {
+      document.getElementById("wSession").value = ex.session;
+      document.getElementById("wExercise").value = ex.name;
       updateOverloadHint();
     }
-    closeMotionModal();
-  }
-
-  function closeMotionModal() {
-    document.getElementById("motionModal").classList.remove("open");
-    if (motionAnimId) {
-      cancelAnimationFrame(motionAnimId);
-      motionAnimId = null;
-    }
-  }
-
-  function toggleMotionPlay() {
-    motionPlaying = !motionPlaying;
-    document.getElementById("toggleAnimBtn").textContent = motionPlaying ? "⏸ إيقاف" : "▶ تشغيل";
-    if (motionPlaying && !motionAnimId) startMotionLoop();
-  }
-
-  function restartMotion() {
-    motionPhaseT = 0;
-    motionPlaying = true;
-    document.getElementById("toggleAnimBtn").textContent = "⏸ إيقاف";
-    if (!motionAnimId) startMotionLoop();
-  }
-
-  function setMotionSpeed(spd) {
-    motionSpeed = spd;
-    document.getElementById("spdNormalBtn").classList.toggle("active-filter", spd === 1);
-  }
-
-  // رسم عضو بشري أو جزء آلة بسمك وتدرج لوني وإضاءة واقعية
-  function drawShadedLimb(ctx, x1, y1, x2, y2, r1, r2, baseGrad) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-
-    ctx.save();
-    ctx.fillStyle = baseGrad;
-    ctx.beginPath();
-    ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
-    ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
-    ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
-    ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
-    ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
-    ctx.closePath();
-    ctx.fill();
-
-    // لمعة إضاءة علوية خفيفة لتعزيز العمق
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x1 + nx * (r1 * 0.45), y1 + ny * (r1 * 0.45));
-    ctx.lineTo(x2 + nx * (r2 * 0.45), y2 + ny * (r2 * 0.45));
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawGymStudioBg(ctx, w, h) {
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, "#141923");
-    bgGrad.addColorStop(0.72, "#0e121a");
-    bgGrad.addColorStop(1, "#080a0f");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // إضاءة قاعة خفيفة في الخلفية
-    const glow = ctx.createRadialGradient(w * 0.55, h * 0.3, 10, w * 0.55, h * 0.35, w * 0.55);
-    glow.addColorStop(0, "rgba(255, 87, 34, 0.11)");
-    glow.addColorStop(1, "rgba(255, 87, 34, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-
-    // أرضية القاعة
-    const floorGrad = ctx.createLinearGradient(0, h - 34, 0, h);
-    floorGrad.addColorStop(0, "#1a202c");
-    floorGrad.addColorStop(1, "#0b0e14");
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, h - 34, w, 34);
-
-    ctx.strokeStyle = "#2b3548";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, h - 34);
-    ctx.lineTo(w, h - 34);
-    ctx.stroke();
-  }
-
-  function drawRealisticMotionFrame(t, type) {
-    const canvas = document.getElementById("motionCanvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const h = canvas.height;
-    drawGymStudioBg(ctx, w, h);
-
-    const wave = (1 - Math.cos(t)) / 2;
-    const isActivePhase = Math.sin(t) >= 0;
-    document.getElementById("motionPhaseLabel").textContent =
-      isActivePhase ? "انقباض / دفع أو سحب نشط" : "إرجاع وتحكم عضلي";
-
-    const skinGrad = ctx.createLinearGradient(0, 40, 0, h - 34);
-    skinGrad.addColorStop(0, "#e5a982");
-    skinGrad.addColorStop(0.55, "#c9845b");
-    skinGrad.addColorStop(1, "#9b5d3b");
-
-    const tightGrad = ctx.createLinearGradient(0, 40, 0, h - 34);
-    tightGrad.addColorStop(0, "#2b3548");
-    tightGrad.addColorStop(1, "#151a24");
-
-    const steelGrad = ctx.createLinearGradient(0, 20, 0, h - 34);
-    steelGrad.addColorStop(0, "#94a3b8");
-    steelGrad.addColorStop(0.5, "#475569");
-    steelGrad.addColorStop(1, "#1e293b");
-
-    const leatherGrad = ctx.createLinearGradient(0, 60, 0, h - 34);
-    leatherGrad.addColorStop(0, "#334155");
-    leatherGrad.addColorStop(1, "#0f172a");
-
-    const floorY = h - 34;
-
-    // ظل أرضي واقعي تحت المتدرب والآلة
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-    ctx.beginPath();
-    ctx.ellipse(255, floorY + 5, 130, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (type === "legpress" || type === "extension" || type === "curl" || type === "calf") {
-      // برج الأوزان في الخلفية
-      ctx.fillStyle = steelGrad;
-      ctx.fillRect(355, 36, 12, floorY - 36);
-      for (let i = 0; i < 5; i++) {
-        ctx.fillStyle = i === 4 ? "#ff5722" : "#334155";
-        ctx.fillRect(343, 62 + i * 16, 36, 11);
-      }
-
-      // مقعد الآلة المبطن
-      const hipX = 185;
-      const hipY = floorY - 56;
-      const shoulderX = 152;
-      const shoulderY = floorY - 102;
-
-      drawShadedLimb(ctx, hipX + 12, hipY + 8, shoulderX - 6, shoulderY + 6, 11, 12, leatherGrad);
-      drawShadedLimb(ctx, hipX + 6, hipY + 12, hipX + 18, floorY, 10, 9, steelGrad);
-
-      // الرأس والجذع الرياضي
-      ctx.fillStyle = skinGrad;
-      ctx.beginPath();
-      ctx.arc(shoulderX - 10, shoulderY - 16, 13, 0, Math.PI * 2);
-      ctx.fill();
-      // شعر رياضي قصير
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.arc(shoulderX - 12, shoulderY - 19, 13, Math.PI * 0.85, Math.PI * 1.95);
-      ctx.fill();
-
-      drawShadedLimb(ctx, hipX, hipY, shoulderX, shoulderY, 15, 18, skinGrad);
-
-      // الذراعان ممسكان بالمقابض الجانبية بثبات
-      drawShadedLimb(ctx, shoulderX, shoulderY, shoulderX + 26, shoulderY + 18, 8, 6.5, skinGrad);
-
-      const kneeX = hipX + 46;
-      const kneeY = hipY - 4;
-      const ext = type === "curl" ? (1 - wave) : wave;
-      const footX = kneeX + 28 + ext * 56;
-      const footY = kneeY + 24 - ext * 32;
-
-      // فخذ وساق وقدم رياضية
-      drawShadedLimb(ctx, hipX, hipY, kneeX, kneeY, 16, 13, tightGrad);
-      drawShadedLimb(ctx, kneeX, kneeY, footX, footY, 12, 8.5, skinGrad);
-      drawShadedLimb(ctx, footX, footY, footX + 18, footY + 7, 7, 5.5, "#e2e8f0");
-
-      // لوحة الدفع المائلة أو أسطوانة المقاومة
-      ctx.save();
-      ctx.translate(footX + 12, footY);
-      ctx.rotate(-0.32);
-      ctx.fillStyle = "#ff5722";
-      ctx.fillRect(-5, -34, 10, 68);
-      ctx.restore();
-
-      // مسار الحركة المضيء
-      ctx.strokeStyle = "rgba(0, 230, 118, 0.45)";
-      ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(kneeX + 28, kneeY + 24);
-      ctx.lineTo(kneeX + 84, kneeY - 8);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else {
-      // تمارين الجزء العلوي على ماشين/كيبل واقعي
-      // عمود الماشين والكيبل
-      ctx.fillStyle = steelGrad;
-      ctx.fillRect(340, 24, 14, floorY - 24);
-      ctx.fillRect(215, 24, 138, 9);
-
-      // بكرة معدنية
-      ctx.fillStyle = "#cbd5e1";
-      ctx.beginPath();
-      ctx.arc(248, 36, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      const hipX = 212;
-      const hipY = floorY - 62;
-      const shoulderX = 224;
-      const shoulderY = floorY - 116;
-
-      // مقعد ومسند الظهر
-      drawShadedLimb(ctx, hipX - 8, hipY + 10, hipX + 16, hipY + 10, 9, 9, leatherGrad);
-      drawShadedLimb(ctx, hipX - 10, hipY + 6, hipX - 14, shoulderY + 12, 8, 8, leatherGrad);
-      drawShadedLimb(ctx, hipX, hipY + 14, hipX, floorY, 9, 9, steelGrad);
-
-      // الرجلان على الأرض بوضع ثابت
-      drawShadedLimb(ctx, hipX, hipY, hipX + 26, hipY - 6, 15, 12, tightGrad);
-      drawShadedLimb(ctx, hipX + 26, hipY - 6, hipX + 22, floorY, 11, 8, skinGrad);
-      drawShadedLimb(ctx, hipX + 22, floorY, hipX + 42, floorY, 6.5, 5, "#e2e8f0");
-
-      // الجذع والكتف والرأس
-      drawShadedLimb(ctx, hipX, hipY, shoulderX, shoulderY, 15, 19, skinGrad);
-      ctx.fillStyle = skinGrad;
-      ctx.beginPath();
-      ctx.arc(shoulderX + 6, shoulderY - 18, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.arc(shoulderX + 8, shoulderY - 21, 13, Math.PI * 1.05, Math.PI * 2.15);
-      ctx.fill();
-
-      let handX = shoulderX + 55;
-      let handY = shoulderY + 6;
-      let elbowX = shoulderX + 26;
-      let elbowY = shoulderY + 22;
-
-      if (type === "press") {
-        handX = shoulderX + 22 + wave * 68;
-        handY = shoulderY + 8 - wave * 12;
-        elbowX = shoulderX + 8 + wave * 34;
-        elbowY = shoulderY + 24 - wave * 10;
-      } else if (type === "shoulderpress") {
-        handX = shoulderX + 16 + wave * 20;
-        handY = shoulderY - 12 - wave * 54;
-        elbowX = shoulderX + 30;
-        elbowY = shoulderY - 6 - wave * 28;
-      } else if (type === "pulldown") {
-        handX = shoulderX + 24;
-        handY = 52 + wave * 58;
-        elbowX = shoulderX + 42;
-        elbowY = (shoulderY + handY) / 2;
-
-        // كابل السحب العلوي
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(handX, 32);
-        ctx.lineTo(handX, handY);
-        ctx.stroke();
-
-        // بار السحب
-        ctx.strokeStyle = "#ff5722";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(handX - 18, handY);
-        ctx.lineTo(handX + 18, handY);
-        ctx.stroke();
-      } else {
-        // تجديف أرضي بالكيبل
-        handX = shoulderX + 86 - wave * 52;
-        handY = shoulderY + 14;
-        elbowX = shoulderX + 56 - wave * 28;
-        elbowY = shoulderY + 28;
-
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(340, handY);
-        ctx.lineTo(handX, handY);
-        ctx.stroke();
-      }
-
-      // الذراع والساعد والكف بتظليل عضلي واضح
-      drawShadedLimb(ctx, shoulderX, shoulderY, elbowX, elbowY, 10, 8.5, skinGrad);
-      drawShadedLimb(ctx, elbowX, elbowY, handX, handY, 8, 6.5, skinGrad);
-      ctx.fillStyle = "#ff5722";
-      ctx.beginPath();
-      ctx.arc(handX, handY, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // شريط التقدم أسفل اللوحة
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(18, h - 13, w - 36, 6);
-    const barGrad = ctx.createLinearGradient(18, 0, w - 18, 0);
-    barGrad.addColorStop(0, "#ff5722");
-    barGrad.addColorStop(1, "#00e676");
-    ctx.fillStyle = barGrad;
-    ctx.fillRect(18, h - 13, (w - 36) * wave, 6);
-  }
-
-  let lastFrameTime = 0;
-  function startMotionLoop() {
-    if (motionAnimId) cancelAnimationFrame(motionAnimId);
-    lastFrameTime = performance.now();
-    function step(now) {
-      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-      lastFrameTime = now;
-      if (motionPlaying) {
-        motionPhaseT += dt * 2.3 * motionSpeed;
-      }
-      drawRealisticMotionFrame(motionPhaseT, currentMotionExercise ? currentMotionExercise.motionType : "press");
-      if (document.getElementById("motionModal").classList.contains("open")) {
-        motionAnimId = requestAnimationFrame(step);
-      }
-    }
-    motionAnimId = requestAnimationFrame(step);
+    openRealGuide(id);
   }
 
   function initSelects() {
@@ -1728,6 +1557,7 @@
       </div>`;
     }).join("");
 
+    populateMachineMatcher();
     document.getElementById("geminiApiKey").value = state.apiKey || "";
   }
 
@@ -1884,6 +1714,7 @@
       const el = document.getElementById("wPreviewImg");
       el.src = dataUrl;
       el.style.display = "block";
+      document.getElementById("machineMatchBox").style.display = "block";
     });
   }
 
@@ -1908,6 +1739,7 @@
 
     document.getElementById("wExercise").value = "";
     document.getElementById("overloadBox").style.display = "none";
+    document.getElementById("machineMatchBox").style.display = "none";
     workoutPhotoDataUrl = null;
     const prev = document.getElementById("wPreviewImg");
     prev.src = "";
