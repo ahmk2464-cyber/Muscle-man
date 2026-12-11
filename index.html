@@ -38,11 +38,7 @@
       top: 0;
       z-index: 20;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       width: 40px;
       height: 40px;
@@ -140,7 +136,8 @@
       font-size: 0.92rem;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -158,6 +155,10 @@
       cursor: pointer;
     }
     .btn:active { transform: scale(0.98); }
+    .btn-green {
+      background: linear-gradient(135deg, #00c853, #00e676);
+      color: #0b140e;
+    }
     .btn-secondary {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -171,6 +172,29 @@
       border-radius: 8px;
       font-size: 0.75rem;
       cursor: pointer;
+    }
+
+    .parse-preview {
+      margin-top: 10px;
+      background: #11151d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.83rem;
+    }
+    .parse-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .parse-tag {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
     }
 
     .list-item {
@@ -363,8 +387,36 @@
 
   <!-- 3. الأكل والصور -->
   <section id="tab-food" class="tab-page">
+    <!-- كتابة حرة ذكية -->
     <div class="card">
-      <div class="card-title"><span>🥚 إضافة وجبة (قائمة اقتصادية)</span></div>
+      <div class="card-title">
+        <span>✍️ اكتب وجبتك بحرية</span>
+        <span class="day-chip chip-lower">بدون كود</span>
+      </div>
+      <label>اكتب كل ما أكلته في سطر واحد (مثال: 3 بيضات + 2 بطاطا + ملعقة زيت زيتون + خبز)</label>
+      <textarea id="freeMealText" oninput="parseFreeMeal()" placeholder="مثال: 5 بطاطا مسلوقة + 2 ملعقة زيت زيتون + 2 بيضة..."></textarea>
+
+      <div class="parse-preview">
+        <div style="color: var(--muted); font-size: 0.78rem;">التقدير التلقائي (يمكنك تعديل الأرقام يدوياً):</div>
+        <div class="parse-tags" id="parsedTags"><span class="parse-tag">اكتب مكونات الوجبة بالأعلى...</span></div>
+        <div class="row-2" style="margin-top: 6px;">
+          <div>
+            <label>السعرات المقدرة</label>
+            <input type="number" id="freeCalInput" value="0" />
+          </div>
+          <div>
+            <label>البروتين المقدر (غ)</label>
+            <input type="number" id="freeProInput" step="0.5" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-green" onclick="addFreeMeal()">+ حفظ الوجبة في اليوم</button>
+    </div>
+
+    <!-- اختيار سريع من القائمة -->
+    <div class="card">
+      <div class="card-title"><span>🥚 أو اختر من القائمة السريعة</span></div>
       <label>اختر الطعام</label>
       <select id="foodSelect"></select>
 
@@ -378,21 +430,22 @@
           <input type="text" id="foodNote" placeholder="فطور / عشاء..." />
         </div>
       </div>
-      <button class="btn" onclick="addMeal()">+ إضافة لوجبات اليوم</button>
+      <button class="btn" onclick="addMeal()">+ إضافة من القائمة</button>
     </div>
 
+    <!-- تحليل بالصورة -->
     <div class="card">
-      <div class="card-title"><span>📷 تصوير الوجبة وتقدير البروتين والسعرات</span></div>
+      <div class="card-title"><span>📷 تحليل صورة الوجبة (اختياري)</span></div>
       <input type="file" id="mealImgInput" accept="image/*" capture="environment" onchange="previewMealImage(event)" />
       <img id="previewImg" alt="صورة الوجبة" />
 
       <label>وصف سريع للصورة (اختياري)</label>
       <input type="text" id="imgNote" placeholder="مثال: صحن عدس + بيضة + ملعقة زيت" />
 
-      <label>مفتاح Gemini API (يُحفظ في هاتفك للتحليل التلقائي)</label>
+      <label>مفتاح Gemini API (اختياري للتحليل التلقائي بالصور)</label>
       <input type="password" id="geminiApiKey" placeholder="AIza..." onchange="saveApiKey()" />
 
-      <button class="btn" onclick="analyzeMealPhoto()">🔍 تحليل الصورة بالذكاء الاصطناعي</button>
+      <button class="btn btn-secondary" onclick="analyzeMealPhoto()">🔍 تحليل الصورة بالذكاء الاصطناعي</button>
       <div id="aiResultBox" class="ai-result"></div>
     </div>
   </section>
@@ -458,6 +511,26 @@
     { name: "علبة تونة صغيرة مصفاة (85 غ)", cal: 110, pro: 20.0 }
   ];
 
+  // قاموس الكلمات للكتابة الحرة الذكية
+  const KEYWORD_RULES = [
+    { keys: ["بيض", "بيضة", "بيضات"], label: "بيض", cal: 72, pro: 6.3 },
+    { keys: ["بطاطا", "بطاطس"], label: "بطاطا", cal: 85, pro: 2.0 },
+    { keys: ["ملعقة صغيرة زيت", "م ص زيت"], label: "ملعقة صغيرة زيت", cal: 40, pro: 0 },
+    { keys: ["زيت زيتون", "زيت", "ملعقة زيت"], label: "ملعقة زيت", cal: 120, pro: 0 },
+    { keys: ["دجاج", "صدر دجاج", "فخذ دجاج"], label: "دجاج (100غ)", cal: 175, pro: 27.0 },
+    { keys: ["تونة", "علبة تونة"], label: "تونة", cal: 110, pro: 20.0 },
+    { keys: ["عدس", "حساء", "شوربة", "لوبيا", "فاصوليا", "حمص"], label: "بقوليات/حساء", cal: 135, pro: 8.0 },
+    { keys: ["حليب", "لبن", "رايب"], label: "حليب/لبن", cal: 135, pro: 8.5 },
+    { keys: ["خبز", "كسرة", "مطلوع"], label: "خبز", cal: 120, pro: 3.5 },
+    { keys: ["أرز", "روز", "مقرونة", "معكرونة", "كسكس"], label: "نشويات مطبوخة", cal: 130, pro: 2.8 },
+    { keys: ["سلطة", "خضار", "طماطم", "خيار"], label: "خضار/سلطة", cal: 45, pro: 2.0 },
+    { keys: ["موز", "موزة", "بنان"], label: "موز", cal: 105, pro: 1.3 },
+    { keys: ["تفاح", "تفاحة", "برتقال"], label: "فاكهة", cal: 75, pro: 0.5 },
+    { keys: ["شوفان"], label: "شوفان (50غ)", cal: 190, pro: 6.5 },
+    { keys: ["جبن", "فرماج"], label: "جبن", cal: 70, pro: 4.0 },
+    { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
+  ];
+
   const SCHEDULE = [
     { day: "السبت", type: "Upper", focus: "صدر + ظهر + أكتاف + ذراعين" },
     { day: "الأحد", type: "Lower", focus: "أرجل أمامية/خلفية + سمانة + بطن" },
@@ -508,6 +581,79 @@
     }).join("");
 
     document.getElementById("geminiApiKey").value = state.apiKey || "";
+  }
+
+  function normalizeArabicDigits(str) {
+    const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+    return str.replace(/[٠-٩]/g, d => map[d]);
+  }
+
+  function parseFreeMeal() {
+    const raw = normalizeArabicDigits(document.getElementById("freeMealText").value.trim());
+    const tagsEl = document.getElementById("parsedTags");
+    if (!raw) {
+      tagsEl.innerHTML = `<span class="parse-tag">اكتب مكونات الوجبة بالأعلى...</span>`;
+      document.getElementById("freeCalInput").value = 0;
+      document.getElementById("freeProInput").value = 0;
+      return;
+    }
+
+    const parts = raw.split(/[+،,\n]+|(?:\s+و\s+)/).map(p => p.trim()).filter(Boolean);
+    let totalCal = 0;
+    let totalPro = 0;
+    const foundTags = [];
+
+    parts.forEach(part => {
+      const numMatch = part.match(/(\d+(?:\.\d+)?)/);
+      let qty = numMatch ? parseFloat(numMatch[1]) : 1;
+      // إذا كتب المستخدم بالغرام مثل 200غ نحولها إلى مضاعف 100غ
+      if (/(\d+)\s*(غ|غرام|g)/i.test(part) && qty >= 20) {
+        qty = qty / 100;
+      }
+
+      let matchedRule = null;
+      for (const rule of KEYWORD_RULES) {
+        if (rule.keys.some(k => part.includes(k))) {
+          matchedRule = rule;
+          break;
+        }
+      }
+
+      if (matchedRule) {
+        const c = Math.round(matchedRule.cal * qty);
+        const p = Math.round(matchedRule.pro * qty * 10) / 10;
+        totalCal += c;
+        totalPro += p;
+        foundTags.push(`${matchedRule.label} ×${Number(qty.toFixed(2))} (${c} سعرة | ${p}غ)`);
+      } else {
+        foundTags.push(`${part} (غير معروف — عدّل الرقم يدوياً)`);
+      }
+    });
+
+    tagsEl.innerHTML = foundTags.map(t => `<span class="parse-tag">${t}</span>`).join("");
+    document.getElementById("freeCalInput").value = Math.round(totalCal);
+    document.getElementById("freeProInput").value = Math.round(totalPro * 10) / 10;
+  }
+
+  function addFreeMeal() {
+    const text = document.getElementById("freeMealText").value.trim();
+    const cal = parseFloat(document.getElementById("freeCalInput").value) || 0;
+    const pro = parseFloat(document.getElementById("freeProInput").value) || 0;
+    if (!text && cal === 0 && pro === 0) return;
+
+    state.meals.push({
+      id: Date.now(),
+      date: todayStr,
+      name: text || "وجبة مخصصة",
+      cal: Math.round(cal),
+      pro: Math.round(pro * 10) / 10
+    });
+
+    document.getElementById("freeMealText").value = "";
+    document.getElementById("freeCalInput").value = 0;
+    document.getElementById("freeProInput").value = 0;
+    document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">تمت الإضافة بنجاح!</span>`;
+    persist();
   }
 
   function addMeal() {
