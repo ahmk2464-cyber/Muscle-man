@@ -1,0 +1,16 @@
+{
+  "name": "Muscle Man",
+  "short_name": "Muscle Man",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "description": "تطبيق Muscle Man لمتابعة تمارين Upper/Lower والسعرات والبروتين",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff5722'/><text x='50' y='67' font-size='54' text-anchor='middle'>💪</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
