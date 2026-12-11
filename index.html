@@ -16,6 +16,7 @@
       --accent: #ff5722;
       --accent-2: #00e676;
       --warn: #ffb300;
+      --info: #40c4ff;
       --text: #f4f6fa;
       --muted: #9aa4b5;
       --border: #283040;
@@ -53,15 +54,18 @@
     }
     .brand h1 { font-size: 1.18rem; letter-spacing: 0.5px; }
     .brand span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .date-pill {
       background: var(--card-2);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text);
       text-align: center;
     }
+    .net-pill { font-size: 0.68rem; color: var(--accent-2); }
+    .net-pill.offline { color: var(--warn); }
 
     main { padding: 14px; max-width: 560px; margin: 0 auto; }
     .tab-page { display: none; animation: fadeIn 0.2s ease; }
@@ -83,6 +87,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .today-banner {
@@ -141,6 +146,16 @@
       border: 1px solid rgba(255, 179, 0, 0.35);
       color: #ffd54f;
     }
+    .overload-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      background: rgba(64, 196, 255, 0.12);
+      border: 1px solid rgba(64, 196, 255, 0.35);
+      color: #80d8ff;
+      display: none;
+    }
 
     label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 5px; }
     input, select, textarea {
@@ -191,6 +206,22 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-mini.active-filter {
+      background: rgba(255, 87, 34, 0.22);
+      border-color: var(--accent);
+      color: #ffab91;
+    }
+    .btn-play {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(64, 196, 255, 0.4);
+      background: rgba(64, 196, 255, 0.14);
+      color: #80d8ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .btn-danger {
       background: rgba(244, 67, 54, 0.15);
       color: #ff8a80;
@@ -200,6 +231,23 @@
       font-size: 0.75rem;
       cursor: pointer;
     }
+
+    /* بطاقات التمارين المتوقعة */
+    .suggested-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .suggested-info { min-width: 0; flex: 1; cursor: pointer; }
+    .suggested-info strong { font-size: 0.9rem; display: block; }
+    .suggested-info small { color: var(--muted); font-size: 0.75rem; display: block; margin-top: 2px; }
+    .suggested-actions { display: flex; gap: 6px; align-items: center; }
 
     .media-actions {
       display: grid;
@@ -272,7 +320,6 @@
     .chip-lower { background: rgba(0, 230, 118, 0.16); color: #69f0ae; }
     .chip-rest { background: rgba(154, 164, 181, 0.16); color: #cbd5e1; }
 
-    /* التقويم */
     .cal-header {
       display: flex;
       justify-content: space-between;
@@ -347,15 +394,25 @@
       display: none;
     }
 
-    /* نافذة معاينة الصورة */
+    canvas.chart-box {
+      width: 100%;
+      height: 175px;
+      background: #11151d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* نوافذ المعاينة والحركة الشبيهة بالفيديو */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
@@ -363,16 +420,58 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
-      max-width: 480px;
+      padding: 14px;
+      max-width: 500px;
       width: 100%;
-      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
     }
     .modal-box img {
       width: 100%;
-      max-height: 70vh;
+      max-height: 68vh;
       object-fit: contain;
       border-radius: 10px;
+    }
+    .video-stage {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .video-stage canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+      border-radius: 10px;
+      background: #090b10;
+    }
+    .video-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-steps {
+      margin-top: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+    .guide-steps li { margin-right: 16px; margin-bottom: 4px; }
+    .mistake-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 179, 0, 0.12);
+      border: 1px solid rgba(255, 179, 0, 0.3);
+      color: #ffd54f;
+      font-size: 0.8rem;
     }
 
     nav {
@@ -410,10 +509,13 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Macros & Strength</span>
+      <span>Upper / Lower • Form Motion Guide</span>
     </div>
   </div>
-  <div class="date-pill" id="headerDatePill"></div>
+  <div class="header-right">
+    <div class="date-pill" id="headerDatePill"></div>
+    <div class="net-pill" id="netStatusPill">● متصل • IndexedDB</div>
+  </div>
 </header>
 
 <main>
@@ -467,7 +569,6 @@
       </div>
     </div>
 
-    <!-- التقويم -->
     <div class="card">
       <div class="cal-header">
         <button class="btn-mini" onclick="shiftMonth(-1)">◀ السابق</button>
@@ -478,7 +579,6 @@
         <span>أحد</span><span>إثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span>
       </div>
       <div class="cal-grid" id="calendarGrid"></div>
-
       <div class="selected-day-box" id="selectedDayBox"></div>
     </div>
 
@@ -488,8 +588,22 @@
     </div>
   </section>
 
-  <!-- 2. التمارين والجدول -->
+  <!-- 2. التمارين والماشينات وحركة الأداء -->
   <section id="tab-workout" class="tab-page">
+    <!-- ماشينات وتمارين متوقعة لليوم -->
+    <div class="card">
+      <div class="card-title">
+        <span id="suggestedTitle">🎯 تمارين وماشينات متوقعة لليوم</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini" id="btnFilterUpper" onclick="setSuggestedPool('Upper')">Upper</button>
+          <button type="button" class="btn-mini" id="btnFilterLower" onclick="setSuggestedPool('Lower')">Lower</button>
+        </div>
+      </div>
+      <small id="suggestedSubtitle" style="color:var(--muted); display:block; margin-bottom:6px;"></small>
+      <div id="suggestedExercisesList"></div>
+    </div>
+
+    <!-- تسجيل التمرين وتصوير الآلة -->
     <div class="card">
       <div class="card-title"><span>🏋️ تسجيل تمرين وتصوير الآلة</span></div>
       <label>نوع الحصة</label>
@@ -498,8 +612,12 @@
         <option value="Lower">Lower</option>
       </select>
 
-      <label>اسم التمرين</label>
-      <input type="text" id="wExercise" placeholder="مثال: ضغط صدر، سحب علوي، سكوات..." />
+      <label>اسم التمرين أو الآلة</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
+        <button type="button" class="btn-play" onclick="openMotionByInput()">▶ كيفاش تخدمو</button>
+      </div>
+      <div class="overload-box" id="overloadBox"></div>
 
       <div class="row-3">
         <div>
@@ -541,7 +659,6 @@
 
   <!-- 3. الأكل والصور -->
   <section id="tab-food" class="tab-page">
-    <!-- كتابة حرة ذكية -->
     <div class="card">
       <div class="card-title">
         <span>✍️ اكتب وجبتك بحرية</span>
@@ -568,7 +685,6 @@
       <button class="btn btn-green" onclick="addFreeMeal()">+ حفظ الوجبة في اليوم</button>
     </div>
 
-    <!-- اختيار سريع من القائمة -->
     <div class="card">
       <div class="card-title"><span>🥚 أو اختر من القائمة السريعة</span></div>
       <label>اختر الطعام</label>
@@ -587,7 +703,6 @@
       <button class="btn" onclick="addMeal()">+ إضافة من القائمة</button>
     </div>
 
-    <!-- تصوير أو اختيار صورة الوجبة (بدون إجبار كود) -->
     <div class="card">
       <div class="card-title"><span>📷 صورة الوجبة (كاميرا أو معرض/ألبوم)</span></div>
       <input type="file" id="mealCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleMealImage(event)" />
@@ -639,6 +754,8 @@
         </div>
       </div>
       <button class="btn" onclick="addMeasurement()">💾 حفظ القياس</button>
+
+      <canvas id="weightChart" class="chart-box" width="520" height="175"></canvas>
       <div id="measurementsLog" style="margin-top: 10px;"></div>
     </div>
 
@@ -668,6 +785,40 @@
   <div class="modal-box" onclick="event.stopPropagation()">
     <img id="modalImg" src="" alt="معاينة" />
     <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeModal()">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة شرح الحركة كأنها فيديو -->
+<div class="modal-backdrop" id="motionModal" onclick="closeMotionModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="card-title" style="margin-bottom: 4px;">
+      <span id="motionTitle">كيفاش تخدم التمرين</span>
+      <span id="motionMuscleBadge" class="day-chip chip-upper">...</span>
+    </div>
+    <small id="motionMachineText" style="color: var(--muted); display: block;"></small>
+
+    <div class="video-stage">
+      <canvas id="motionCanvas" width="460" height="190"></canvas>
+      <div class="video-controls">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini" id="toggleAnimBtn" onclick="toggleMotionPlay()">⏸ إيقاف</button>
+          <button type="button" class="btn-mini" onclick="restartMotion()">↺ إعادة</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn-mini" onclick="setMotionSpeed(0.6)">بطيء</button>
+          <button type="button" class="btn-mini active-filter" id="spdNormalBtn" onclick="setMotionSpeed(1)">عادي</button>
+          <span id="motionPhaseLabel" style="font-size:0.75rem; color:var(--accent-2); font-weight:700;">دفع / سحب</span>
+        </div>
+      </div>
+    </div>
+
+    <ul class="guide-steps" id="motionStepsList"></ul>
+    <div class="mistake-note" id="motionMistakeBox"></div>
+
+    <div class="row-2" style="margin-top: 10px;">
+      <button type="button" class="btn btn-green" style="margin-top:0;" onclick="pickExerciseFromModal()">✓ اختر هذا التمرين</button>
+      <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="closeMotionModal()">إغلاق</button>
+    </div>
   </div>
 </div>
 
@@ -712,7 +863,163 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
-  // فهرس أيام الأسبوع في JS: 0=الأحد، 1=الإثنين، 2=الثلاثاء، 3=الأربعاء، 4=الخميس، 5=الجمعة، 6=السبت
+  // مكتبة التمارين والماشينات المتوقعة لليوم مع نمط الحركة التوضيحية
+  const EXERCISE_CATALOG = {
+    Upper: [
+      {
+        id: "chest_press",
+        name: "ماشين ضغط صدر (Chest Press Machine)",
+        session: "Upper",
+        muscle: "الصدر والأكتاف الأمامية",
+        sets: 3,
+        reps: "8-12",
+        motionType: "press",
+        steps: [
+          "اضبط ارتفاع المقعد بحيث تكون المقابض بمحاذاة منتصف الصدر.",
+          "ثبّت الظهر والكتفين على المسند ولا ترفع الحوض.",
+          "ادفع المقابض للأمام بزفير هادئ دون قفل المرفق بقوة، ثم أعد ببطء مع الشهيق."
+        ],
+        mistake: "تجنب إبعاد الكوعين بزاوية 90 درجة واسعة جداً؛ اجعل زاويتهما ~45 درجة لحماية الكتف."
+      },
+      {
+        id: "lat_pulldown",
+        name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
+        session: "Upper",
+        muscle: "الظهر العريض (Lats) والبايسبس",
+        sets: 3,
+        reps: "10-12",
+        motionType: "pulldown",
+        steps: [
+          "ثبّت الفخذين تحت الوسادة وامسك البار أوسع قليلاً من الكتفين.",
+          "ابدأ السحب بإنزال الكتفين للأسفل ثم اسحب البار نحو أعلى الصدر.",
+          "أعد البار للأعلى بتحكم كامل حتى يمتد الذراع دون انحناء مفرط للأمام."
+        ],
+        mistake: "لا ترجع بجذعك للخلف بقوة وتستعمل الزخم بدل عضلات الظهر."
+      },
+      {
+        id: "shoulder_press",
+        name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
+        session: "Upper",
+        muscle: "الأكتاف والترايسبس",
+        sets: 3,
+        reps: "8-12",
+        motionType: "press",
+        steps: [
+          "اجلس مستقياً وثبّت أسفل الظهر والقدمان على الأرض.",
+          "ادفع المقابض للأعلى في مسار مريح حتى اقتراب الذراعين من الاستقامة.",
+          "أنزل الوزن ببطء حتى مستوى الأذن/الكتف دون ارتطام الأوزان."
+        ],
+        mistake: "تجنب تقويس أسفل الظهر بشكل مبالغ فيه أثناء الدفع."
+      },
+      {
+        id: "cable_row",
+        name: "تجديف أرضي بالكيبل (Seated Cable Row)",
+        session: "Upper",
+        muscle: "منتصف الظهر واللاتس",
+        sets: 3,
+        reps: "10-12",
+        motionType: "row",
+        steps: [
+          "ثبّت قدميك واجعل الجذع مائلاً للأمام قليلاً في البداية مع استقامة الظهر.",
+          "اسحب المقبض نحو البطن/أسفل الصدر وقرّب لوحي الكتف في نهاية السحب.",
+          "أعد المقبض للأمام ببطء مع تمديد مريح للظهر."
+        ],
+        mistake: "لا تحوّل الحركة إلى هزّ للأمام والخلف بالخصر."
+      },
+      {
+        id: "tricep_pushdown",
+        name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
+        session: "Upper",
+        muscle: "الترايسبس (خلف الذراع)",
+        sets: 3,
+        reps: "12-15",
+        motionType: "pulldown",
+        steps: [
+          "ثبّت كوعيك بجانب جسمك ولا تحركهما من مكانهما.",
+          "ادفع الحبل أو البار للأسفل حتى ينفرد الساعد مع انقباض الترايسبس.",
+          "أعد الوزن للأعلى ببطء حتى زاوية ~90 درجة."
+        ],
+        mistake: "لا ترفع كوعيك للأمام والأعلى أثناء صعود الكيبل."
+      }
+    ],
+    Lower: [
+      {
+        id: "leg_press",
+        name: "ماشين دفش الأرجل (Leg Press Machine)",
+        session: "Lower",
+        muscle: "الأرجل الأمامية والمؤخرة",
+        sets: 4,
+        reps: "8-12",
+        motionType: "legpress",
+        steps: [
+          "ضع قدميك بعرض الكتفين على اللوحة وثبّت أسفل الظهر والمقعدة جيداً.",
+          "أنزل اللوحة بتحكم حتى تصبح الركبتان بزاوية مريحة (~90 درجة) دون ارتفاع الحوض.",
+          "ادفع اللوحة للعودة دون قفل الركبتين بقوة مفاجئة."
+        ],
+        mistake: "لا تدع الحوض أو أسفل الظهر يرتفع عن المقعد عند النزول العميق."
+      },
+      {
+        id: "leg_extension",
+        name: "ماشين مد الأرجل الأمامية (Leg Extension)",
+        session: "Lower",
+        muscle: "العضلة الرباعية الأمامية (Quads)",
+        sets: 3,
+        reps: "12-15",
+        motionType: "extension",
+        steps: [
+          "اجلس واضبط مفصل الركبة ليتطابق مع محور دوران الآلة، وتكون الوسادة فوق الكاحل.",
+          "مدّ رجليك للأعلى حتى الانقباض الواضح في الأمامية وثبّت ثانية قصيرة.",
+          "أنزل الوزن ببطء وتحكم دون إسقاطه."
+        ],
+        mistake: "تجنب استخدام وزن ثقيل جداً يرفع مؤخرتك عن المقعد."
+      },
+      {
+        id: "leg_curl",
+        name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
+        session: "Lower",
+        muscle: "العضلة الخلفية للفخذ (Hamstrings)",
+        sets: 3,
+        reps: "10-15",
+        motionType: "curl",
+        steps: [
+          "ثبّت جسمك جيداً واضبط الوسادة خلف الكاحل/أسفل الساق.",
+          "اثنِ رجليك للخلف/للأعلى لعصر الخلفية بالكامل.",
+          "أعدهما ببطء للوضع الابتدائي مع الحفاظ على ثبات الحوض."
+        ],
+        mistake: "لا ترفع الحوض عن المقعد أثناء محاولة سحب الوزن."
+      },
+      {
+        id: "calf_raise",
+        name: "ماشين السمانة / البطات (Calf Raise Machine)",
+        session: "Lower",
+        muscle: "عضلة السمانة (Calves)",
+        sets: 4,
+        reps: "12-15",
+        motionType: "calf",
+        steps: [
+          "ضع مقدمة القدمين فقط على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
+          "اهبط بالكعبين ببطء لتمديد مريح، ثم اصعد على أطراف الأصابع لأقصى ارتفاع.",
+          "توقف لحظة في الأعلى ثم انزل بتحكم."
+        ],
+        mistake: "لا ترتدّ بسرعة في الأسفل؛ أعطِ كل تكرار مدى كاملاً ومضبوطاً."
+      },
+      {
+        id: "ab_crunch",
+        name: "ماشين أو تمرين البطن (Ab Crunch)",
+        session: "Lower",
+        muscle: "عضلات البطن",
+        sets: 3,
+        reps: "12-15",
+        motionType: "row",
+        steps: [
+          "لفّ الجذع للأمام نحو الحوض عبر انقباض البطن وليس بسحب الرقبة أو الذراعين.",
+          "أخرج النفس مع الانقباض، ثم عد ببطء مع الحفاظ على الشد."
+        ],
+        mistake: "لا تشد الرقبة بيديك أو تعتمد على أرجحة الجسم."
+      }
+    ]
+  };
+
   const WEEK_SCHEDULE = {
     6: { name: "السبت", type: "Upper", activity: "حصة Upper (صدر، ظهر، أكتاف، ذراعين)" },
     0: { name: "الأحد", type: "Lower", activity: "حصة Lower (أرجل، سمانة، بطن)" },
@@ -722,7 +1029,6 @@
     4: { name: "الخميس", type: "Rest", activity: "راحة أو تعافي نشط" },
     5: { name: "الجمعة", type: "Rest", activity: "راحة كاملة واستشفاء" }
   };
-
   const ORDERED_DAYS = [6, 0, 1, 2, 3, 4, 5];
 
   function toDateStr(d) {
@@ -737,8 +1043,9 @@
   let selectedDateStr = todayStr;
   let calYear = nowObj.getFullYear();
   let calMonth = nowObj.getMonth();
+  let activeSuggestedPool = null;
 
-  let state = JSON.parse(localStorage.getItem("muscle_man_state") || "null") || {
+  const DEFAULT_STATE = {
     targets: { cal: 1800, pro: 120, water: 8 },
     meals: [],
     workouts: [],
@@ -747,15 +1054,133 @@
     customDayType: {},
     apiKey: ""
   };
-  if (!state.customDayType) state.customDayType = {};
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let idbInstance = null;
+
+  function openMuscleDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return resolve(null);
+      const req = indexedDB.open("MuscleManDB", 1);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains("app_store")) {
+          db.createObjectStore("app_store");
+        }
+      };
+      req.onsuccess = (ev) => resolve(ev.target.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbGetState(db) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      const tx = db.transaction("app_store", "readonly");
+      const store = tx.objectStore("app_store");
+      const req = store.get("main_state");
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  function idbPutState(db, data) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(false);
+      const tx = db.transaction("app_store", "readwrite");
+      const store = tx.objectStore("app_store");
+      store.put(data, "main_state");
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  }
+
+  async function initStorage() {
+    const legacyRaw = localStorage.getItem("muscle_man_state");
+    const legacyData = legacyRaw ? JSON.parse(legacyRaw) : null;
+
+    try {
+      idbInstance = await openMuscleDB();
+      const savedIdb = await idbGetState(idbInstance);
+      if (savedIdb) {
+        state = { ...DEFAULT_STATE, ...savedIdb, customDayType: savedIdb.customDayType || {} };
+      } else if (legacyData) {
+        state = { ...DEFAULT_STATE, ...legacyData, customDayType: legacyData.customDayType || {} };
+        await idbPutState(idbInstance, state);
+      }
+    } catch (_) {
+      if (legacyData) {
+        state = { ...DEFAULT_STATE, ...legacyData, customDayType: legacyData.customDayType || {} };
+      }
+    }
+
+    initSelects();
+    render();
+  }
 
   function persist() {
-    try {
-      localStorage.setItem("muscle_man_state", JSON.stringify(state));
-    } catch (e) {
-      alert("تنبيه: ذاكرة التخزين ممتلئة جزئياً بسبب الصور، يفضّل حذف صور قديمة إذا لزم الأمر.");
+    if (idbInstance) {
+      idbPutState(idbInstance, state);
     }
+    try {
+      const lite = {
+        ...state,
+        meals: state.meals.map(({ img, ...rest }) => rest),
+        workouts: state.workouts.map(({ img, ...rest }) => rest)
+      };
+      localStorage.setItem("muscle_man_state", JSON.stringify(lite));
+    } catch (_) {}
     render();
+  }
+
+  function updateNetworkPill() {
+    const el = document.getElementById("netStatusPill");
+    if (navigator.onLine) {
+      el.textContent = "● متصل • IndexedDB";
+      el.classList.remove("offline");
+    } else {
+      el.textContent = "○ أوفلاين • IndexedDB";
+      el.classList.add("offline");
+    }
+  }
+  window.addEventListener("online", updateNetworkPill);
+  window.addEventListener("offline", updateNetworkPill);
+
+  function registerOfflineSW() {
+    if (!("serviceWorker" in navigator)) return;
+    const swCode = `
+      const CACHE_NAME = 'muscle-man-v2';
+      self.addEventListener('install', (e) => {
+        e.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
+        );
+        self.skipWaiting();
+      });
+      self.addEventListener('activate', (e) => {
+        e.waitUntil(
+          caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+        );
+        self.clients.claim();
+      });
+      self.addEventListener('fetch', (e) => {
+        if (e.request.method !== 'GET') return;
+        e.respondWith(
+          caches.match(e.request).then((cached) => {
+            const netFetch = fetch(e.request).then((res) => {
+              if (res && res.status === 200 && res.type === 'basic') {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+              }
+              return res;
+            }).catch(() => cached);
+            return cached || netFetch;
+          })
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
   }
 
   function switchTab(name, btn) {
@@ -763,6 +1188,8 @@
     document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
     document.getElementById("tab-" + name).classList.add("active");
     btn.classList.add("active");
+    if (name === "stats") renderWeightChart();
+    if (name === "workout") renderSuggestedExercises();
   }
 
   function getDayInfo(dateStr) {
@@ -796,6 +1223,7 @@
 
   function selectCalendarDate(dateStr) {
     selectedDateStr = dateStr;
+    activeSuggestedPool = null;
     render();
   }
 
@@ -848,6 +1276,314 @@
           <option value="Rest" ${state.customDayType[selectedDateStr] === "Rest" ? "selected" : ""}>راحة/مشي</option>
         </select>
       </div>`;
+  }
+
+  function setSuggestedPool(pool) {
+    activeSuggestedPool = pool;
+    renderSuggestedExercises();
+  }
+
+  function getEffectivePool() {
+    if (activeSuggestedPool === "Upper" || activeSuggestedPool === "Lower") {
+      return activeSuggestedPool;
+    }
+    const dayInfo = getDayInfo(selectedDateStr);
+    if (dayInfo.type === "Upper" || dayInfo.type === "Lower") {
+      return dayInfo.type;
+    }
+    return "Upper";
+  }
+
+  function renderSuggestedExercises() {
+    const dayInfo = getDayInfo(selectedDateStr);
+    const pool = getEffectivePool();
+    const list = EXERCISE_CATALOG[pool] || [];
+
+    document.getElementById("btnFilterUpper").classList.toggle("active-filter", pool === "Upper");
+    document.getElementById("btnFilterLower").classList.toggle("active-filter", pool === "Lower");
+
+    const isRestDay = !activeSuggestedPool && dayInfo.type === "Rest";
+    document.getElementById("suggestedSubtitle").textContent = isRestDay
+      ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
+      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "▶ كيفاش تخدمو" لمشاهدة الحركة:`;
+
+    const container = document.getElementById("suggestedExercisesList");
+    container.innerHTML = list.map(ex => `
+      <div class="suggested-item">
+        <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
+          <strong>${ex.name}</strong>
+          <small>${ex.muscle} • ${ex.sets}×${ex.reps}</small>
+        </div>
+        <div class="suggested-actions">
+          <button type="button" class="btn-play" onclick="openMotionGuide('${ex.id}')">▶ كيفاش تخدمو</button>
+        </div>
+      </div>`).join("");
+  }
+
+  function selectSuggestedExercise(id) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const ex = all.find(item => item.id === id);
+    if (!ex) return;
+    document.getElementById("wSession").value = ex.session;
+    document.getElementById("wExercise").value = ex.name;
+    document.getElementById("wSets").value = ex.sets;
+    document.getElementById("wReps").value = ex.reps;
+    updateOverloadHint();
+    document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // محرك الحركة الشبيهة بالفيديو على Canvas
+  let motionAnimId = null;
+  let motionPhaseT = 0;
+  let motionPlaying = true;
+  let motionSpeed = 1;
+  let currentMotionExercise = null;
+
+  function findExerciseGuideByName(text) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const q = (text || "").trim().toLowerCase();
+    if (!q) return all[0];
+    const found = all.find(ex =>
+      ex.name.toLowerCase().includes(q) ||
+      q.includes(ex.name.split("(")[0].trim().toLowerCase()) ||
+      ex.muscle.toLowerCase().includes(q)
+    );
+    return found || {
+      id: "custom_guide",
+      name: text,
+      session: document.getElementById("wSession").value || "Upper",
+      muscle: "تحكم في المدى الحركي والثبات",
+      sets: 3,
+      reps: "8-12",
+      motionType: "press",
+      steps: [
+        "ثبّت وضعيتك جيداً قبل بدء أول تكرار ولا تسرّع.",
+        "حافظ على ثبات المفصل المستهدف أثناء الدفع أو السحب مع زفير هادئ.",
+        "أعد الوزن ببطء (2-3 ثوانٍ) لتحقيق أقصى استفادة عضلية بأمان."
+      ],
+      mistake: "تجنب استخدام الاندفاع السريع أو فقدان الثبات في الجذع."
+    };
+  }
+
+  function openMotionGuide(id) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    currentMotionExercise = all.find(x => x.id === id) || findExerciseGuideByName(id);
+    if (!currentMotionExercise) return;
+
+    document.getElementById("motionTitle").textContent = currentMotionExercise.name;
+    document.getElementById("motionMuscleBadge").textContent = currentMotionExercise.muscle;
+    document.getElementById("motionMachineText").textContent =
+      `الحصة: ${currentMotionExercise.session} • المجموعات المقترحة: ${currentMotionExercise.sets} × ${currentMotionExercise.reps}`;
+
+    document.getElementById("motionStepsList").innerHTML =
+      currentMotionExercise.steps.map(s => `<li>${s}</li>`).join("");
+    document.getElementById("motionMistakeBox").textContent =
+      `تنبيه مهم: ${currentMotionExercise.mistake}`;
+
+    motionPhaseT = 0;
+    motionPlaying = true;
+    document.getElementById("toggleAnimBtn").textContent = "⏸ إيقاف";
+    document.getElementById("motionModal").classList.add("open");
+    startMotionLoop();
+  }
+
+  function openMotionByInput() {
+    const val = document.getElementById("wExercise").value.trim();
+    const match = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.name === val);
+    openMotionGuide(match ? match.id : (val || "chest_press"));
+  }
+
+  function pickExerciseFromModal() {
+    if (!currentMotionExercise) return;
+    if (currentMotionExercise.id !== "custom_guide") {
+      selectSuggestedExercise(currentMotionExercise.id);
+    } else {
+      document.getElementById("wExercise").value = currentMotionExercise.name;
+      updateOverloadHint();
+    }
+    closeMotionModal();
+  }
+
+  function closeMotionModal() {
+    document.getElementById("motionModal").classList.remove("open");
+    if (motionAnimId) {
+      cancelAnimationFrame(motionAnimId);
+      motionAnimId = null;
+    }
+  }
+
+  function toggleMotionPlay() {
+    motionPlaying = !motionPlaying;
+    document.getElementById("toggleAnimBtn").textContent = motionPlaying ? "⏸ إيقاف" : "▶ تشغيل";
+    if (motionPlaying && !motionAnimId) startMotionLoop();
+  }
+
+  function restartMotion() {
+    motionPhaseT = 0;
+    motionPlaying = true;
+    document.getElementById("toggleAnimBtn").textContent = "⏸ إيقاف";
+    if (!motionAnimId) startMotionLoop();
+  }
+
+  function setMotionSpeed(spd) {
+    motionSpeed = spd;
+    document.getElementById("spdNormalBtn").classList.toggle("active-filter", spd === 1);
+  }
+
+  function drawMotionFrame(t, type) {
+    const canvas = document.getElementById("motionCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // موجة حركة سلسة بين 0 و 1
+    const wave = (1 - Math.cos(t)) / 2;
+    const isForward = Math.sin(t) >= 0;
+    document.getElementById("motionPhaseLabel").textContent =
+      isForward ? "مرحلة الأداء / الانقباض" : "مرحلة الإرجاع المتحكم به";
+
+    // أرضية وشبكة خفيفة
+    ctx.strokeStyle = "#1c2230";
+    ctx.lineWidth = 1;
+    for (let x = 20; x < w; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    ctx.strokeStyle = "#2e374b";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(20, h - 24); ctx.lineTo(w - 20, h - 24); ctx.stroke();
+
+    // هيكل آلة ومجسم رياضي متحرك
+    ctx.strokeStyle = "#40c4ff";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const hipX = 210;
+    const hipY = h - 54;
+    const shoulderX = 228;
+    const shoulderY = h - 106;
+    const headX = 236;
+    const headY = h - 128;
+
+    // الجذع والرأس
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(shoulderX, shoulderY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(headX, headY, 12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (type === "legpress" || type === "extension" || type === "curl" || type === "calf") {
+      // إطار الآلة
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(150, h - 24);
+      ctx.lineTo(150, 32);
+      ctx.lineTo(350, 32);
+      ctx.stroke();
+
+      const kneeX = hipX + 48;
+      const kneeY = hipY - 6;
+      const ext = type === "curl" ? (1 - wave) : wave;
+      const footX = kneeX + 26 + ext * 55;
+      const footY = kneeY + 26 - ext * 34;
+
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(kneeX, kneeY);
+      ctx.lineTo(footX, footY);
+      ctx.stroke();
+
+      // لوحة الدفع / الوسادة
+      ctx.strokeStyle = "#ff5722";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(footX + 10, footY - 26);
+      ctx.lineTo(footX + 10, footY + 22);
+      ctx.stroke();
+    } else {
+      // الرجلان ثابتتان
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(hipX + 16, h - 24);
+      ctx.stroke();
+
+      let handX = shoulderX + 45;
+      let handY = shoulderY;
+      let elbowX = shoulderX + 22;
+      let elbowY = shoulderY + 18;
+
+      if (type === "press") {
+        handX = shoulderX + 22 + wave * 68;
+        handY = shoulderY + 8 - wave * 12;
+        elbowX = shoulderX + 8 + wave * 34;
+        elbowY = shoulderY + 24 - wave * 10;
+      } else if (type === "pulldown") {
+        handX = shoulderX + 24;
+        handY = 44 + wave * 62;
+        elbowX = shoulderX + 42;
+        elbowY = (shoulderY + handY) / 2;
+        // حبل / سلك علوي
+        ctx.strokeStyle = "#ffb300";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(handX, 20);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
+      } else {
+        // row / سحب أفقي
+        handX = shoulderX + 88 - wave * 54;
+        handY = shoulderY + 16;
+        elbowX = shoulderX + 56 - wave * 28;
+        elbowY = shoulderY + 28;
+      }
+
+      ctx.strokeStyle = "#ff5722";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+      ctx.lineTo(elbowX, elbowY);
+      ctx.lineTo(handX, handY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#00e676";
+      ctx.beginPath();
+      ctx.arc(handX, handY, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // شريط التقدم الزمني أسفل الإطار
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(20, h - 12, w - 40, 5);
+    ctx.fillStyle = "#ff5722";
+    ctx.fillRect(20, h - 12, (w - 40) * wave, 5);
+  }
+
+  let lastFrameTime = 0;
+  function startMotionLoop() {
+    if (motionAnimId) cancelAnimationFrame(motionAnimId);
+    lastFrameTime = performance.now();
+    function step(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      if (motionPlaying) {
+        motionPhaseT += dt * 2.4 * motionSpeed;
+      }
+      drawMotionFrame(motionPhaseT, currentMotionExercise ? currentMotionExercise.motionType : "press");
+      if (document.getElementById("motionModal").classList.contains("open")) {
+        motionAnimId = requestAnimationFrame(step);
+      }
+    }
+    motionAnimId = requestAnimationFrame(step);
   }
 
   function initSelects() {
@@ -973,21 +1709,39 @@
     persist();
   }
 
-  // ضغط الصورة لتكون خفيفة وتُحفظ محلياً بسهولة
+  function updateOverloadHint() {
+    const q = document.getElementById("wExercise").value.trim().toLowerCase();
+    const box = document.getElementById("overloadBox");
+    if (!q) {
+      box.style.display = "none";
+      return;
+    }
+    const prev = state.workouts.find(w => w.exercise.toLowerCase().includes(q));
+    if (!prev) {
+      box.style.display = "none";
+      return;
+    }
+    const nextWeight = prev.weight > 0 ? prev.weight + 2.5 : 0;
+    box.style.display = "block";
+    box.textContent = nextWeight > 0
+      ? `آخر مرة (${prev.date}): ${prev.weight} كغ × ${prev.sets}×${prev.reps} — اقتراح التقدم: جرّب ${nextWeight} كغ أو زد تكراراً.`
+      : `آخر مرة (${prev.date}): ${prev.sets} مجموعات × ${prev.reps} — حاول زيادة التكرارات اليوم.`;
+  }
+
   function compressImageFile(file, callback) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 720;
+        const maxW = 760;
         const scale = Math.min(1, maxW / img.width);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.74);
         callback(dataUrl, dataUrl.split(",")[1]);
       };
       img.src = reader.result;
@@ -1027,6 +1781,7 @@
     });
 
     document.getElementById("wExercise").value = "";
+    document.getElementById("overloadBox").style.display = "none";
     workoutPhotoDataUrl = null;
     const prev = document.getElementById("wPreviewImg");
     prev.src = "";
@@ -1130,6 +1885,71 @@
     document.getElementById("mWeight").value = "";
     document.getElementById("mWaist").value = "";
     persist();
+  }
+
+  function renderWeightChart() {
+    const canvas = document.getElementById("weightChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const points = [...state.measurements].slice(0, 12).reverse();
+    ctx.fillStyle = "#9aa4b5";
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+
+    if (points.length < 2) {
+      ctx.fillText("أضف قياسين للوزن أو أكثر لرسم منحنى التطور", w / 2, h / 2);
+      return;
+    }
+
+    const padX = 36;
+    const padY = 26;
+    const vals = points.map(p => p.weight);
+    const minV = Math.min(...vals) - 0.5;
+    const maxV = Math.max(...vals) + 0.5;
+    const span = Math.max(maxV - minV, 0.5);
+
+    ctx.strokeStyle = "#283040";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const y = padY + (i / 3) * (h - padY * 2);
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(w - padX, y);
+      ctx.stroke();
+    }
+
+    const coords = points.map((p, idx) => {
+      const x = padX + (idx / (points.length - 1)) * (w - padX * 2);
+      const y = h - padY - ((p.weight - minV) / span) * (h - padY * 2);
+      return { x, y, w: p.weight, d: p.date.slice(5) };
+    });
+
+    ctx.strokeStyle = "#00e676";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    coords.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+
+    coords.forEach((pt) => {
+      ctx.fillStyle = "#ff5722";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f4f6fa";
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.fillText(`${pt.w}`, pt.x, pt.y - 8);
+
+      ctx.fillStyle = "#9aa4b5";
+      ctx.fillText(pt.d, pt.x, h - 8);
+    });
   }
 
   function saveTargets() {
@@ -1239,10 +2059,13 @@
     document.getElementById("targetWaterInput").value = waterT;
 
     renderCalendar();
+    renderSuggestedExercises();
+    renderWeightChart();
   }
 
-  initSelects();
-  render();
+  updateNetworkPill();
+  registerOfflineSW();
+  initStorage();
 </script>
 </body>
 </html>
