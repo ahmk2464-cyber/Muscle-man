@@ -214,8 +214,8 @@
     .btn-play {
       padding: 6px 10px;
       border-radius: 9px;
-      border: 1px solid rgba(64, 196, 255, 0.4);
-      background: rgba(64, 196, 255, 0.14);
+      border: 1px solid rgba(64, 196, 255, 0.45);
+      background: rgba(64, 196, 255, 0.16);
       color: #80d8ff;
       font-size: 0.75rem;
       font-weight: 700;
@@ -232,7 +232,6 @@
       cursor: pointer;
     }
 
-    /* بطاقات التمارين المتوقعة */
     .suggested-item {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -404,15 +403,14 @@
       display: block;
     }
 
-    /* نوافذ المعاينة والحركة الشبيهة بالفيديو */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
+      background: rgba(0, 0, 0, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
@@ -421,9 +419,9 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
-      max-width: 500px;
+      max-width: 520px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
     .modal-box img {
@@ -433,18 +431,18 @@
       border-radius: 10px;
     }
     .video-stage {
-      background: #0d1017;
-      border: 1px solid var(--border);
+      background: #090c12;
+      border: 1px solid #2b354a;
       border-radius: 14px;
-      padding: 10px;
+      padding: 8px;
       margin-top: 10px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
     }
     .video-stage canvas {
       width: 100%;
-      height: 190px;
+      height: 220px;
       display: block;
       border-radius: 10px;
-      background: #090b10;
     }
     .video-controls {
       display: flex;
@@ -509,7 +507,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Form Motion Guide</span>
+      <span>Upper / Lower • Realistic Motion</span>
     </div>
   </div>
   <div class="header-right">
@@ -590,7 +588,6 @@
 
   <!-- 2. التمارين والماشينات وحركة الأداء -->
   <section id="tab-workout" class="tab-page">
-    <!-- ماشينات وتمارين متوقعة لليوم -->
     <div class="card">
       <div class="card-title">
         <span id="suggestedTitle">🎯 تمارين وماشينات متوقعة لليوم</span>
@@ -603,7 +600,6 @@
       <div id="suggestedExercisesList"></div>
     </div>
 
-    <!-- تسجيل التمرين وتصوير الآلة -->
     <div class="card">
       <div class="card-title"><span>🏋️ تسجيل تمرين وتصوير الآلة</span></div>
       <label>نوع الحصة</label>
@@ -788,7 +784,7 @@
   </div>
 </div>
 
-<!-- نافذة شرح الحركة كأنها فيديو -->
+<!-- نافذة شرح الحركة الواقعية -->
 <div class="modal-backdrop" id="motionModal" onclick="closeMotionModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
@@ -798,7 +794,7 @@
     <small id="motionMachineText" style="color: var(--muted); display: block;"></small>
 
     <div class="video-stage">
-      <canvas id="motionCanvas" width="460" height="190"></canvas>
+      <canvas id="motionCanvas" width="480" height="220"></canvas>
       <div class="video-controls">
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn-mini" id="toggleAnimBtn" onclick="toggleMotionPlay()">⏸ إيقاف</button>
@@ -807,7 +803,7 @@
         <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="btn-mini" onclick="setMotionSpeed(0.6)">بطيء</button>
           <button type="button" class="btn-mini active-filter" id="spdNormalBtn" onclick="setMotionSpeed(1)">عادي</button>
-          <span id="motionPhaseLabel" style="font-size:0.75rem; color:var(--accent-2); font-weight:700;">دفع / سحب</span>
+          <span id="motionPhaseLabel" style="font-size:0.75rem; color:var(--accent-2); font-weight:700;">...</span>
         </div>
       </div>
     </div>
@@ -863,7 +859,6 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
-  // مكتبة التمارين والماشينات المتوقعة لليوم مع نمط الحركة التوضيحية
   const EXERCISE_CATALOG = {
     Upper: [
       {
@@ -903,7 +898,7 @@
         muscle: "الأكتاف والترايسبس",
         sets: 3,
         reps: "8-12",
-        motionType: "press",
+        motionType: "shoulderpress",
         steps: [
           "اجلس مستقياً وثبّت أسفل الظهر والقدمان على الأرض.",
           "ادفع المقابض للأعلى في مسار مريح حتى اقتراب الذراعين من الاستقامة.",
@@ -1149,7 +1144,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-v2';
+      const CACHE_NAME = 'muscle-man-v3';
       self.addEventListener('install', (e) => {
         e.waitUntil(
           caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
@@ -1332,7 +1327,7 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // محرك الحركة الشبيهة بالفيديو على Canvas
+  // محرك الحركة الواقعية (2.5D Shaded Athlete & Gym Machine)
   let motionAnimId = null;
   let motionPhaseT = 0;
   let motionPlaying = true;
@@ -1430,142 +1425,273 @@
     document.getElementById("spdNormalBtn").classList.toggle("active-filter", spd === 1);
   }
 
-  function drawMotionFrame(t, type) {
+  // رسم عضو بشري أو جزء آلة بسمك وتدرج لوني وإضاءة واقعية
+  function drawShadedLimb(ctx, x1, y1, x2, y2, r1, r2, baseGrad) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    ctx.save();
+    ctx.fillStyle = baseGrad;
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+    ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+    ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+    ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+    ctx.fill();
+
+    // لمعة إضاءة علوية خفيفة لتعزيز العمق
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * (r1 * 0.45), y1 + ny * (r1 * 0.45));
+    ctx.lineTo(x2 + nx * (r2 * 0.45), y2 + ny * (r2 * 0.45));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGymStudioBg(ctx, w, h) {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#141923");
+    bgGrad.addColorStop(0.72, "#0e121a");
+    bgGrad.addColorStop(1, "#080a0f");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // إضاءة قاعة خفيفة في الخلفية
+    const glow = ctx.createRadialGradient(w * 0.55, h * 0.3, 10, w * 0.55, h * 0.35, w * 0.55);
+    glow.addColorStop(0, "rgba(255, 87, 34, 0.11)");
+    glow.addColorStop(1, "rgba(255, 87, 34, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // أرضية القاعة
+    const floorGrad = ctx.createLinearGradient(0, h - 34, 0, h);
+    floorGrad.addColorStop(0, "#1a202c");
+    floorGrad.addColorStop(1, "#0b0e14");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, h - 34, w, 34);
+
+    ctx.strokeStyle = "#2b3548";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, h - 34);
+    ctx.lineTo(w, h - 34);
+    ctx.stroke();
+  }
+
+  function drawRealisticMotionFrame(t, type) {
     const canvas = document.getElementById("motionCanvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const w = canvas.width;
     const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
+    drawGymStudioBg(ctx, w, h);
 
-    // موجة حركة سلسة بين 0 و 1
     const wave = (1 - Math.cos(t)) / 2;
-    const isForward = Math.sin(t) >= 0;
+    const isActivePhase = Math.sin(t) >= 0;
     document.getElementById("motionPhaseLabel").textContent =
-      isForward ? "مرحلة الأداء / الانقباض" : "مرحلة الإرجاع المتحكم به";
+      isActivePhase ? "انقباض / دفع أو سحب نشط" : "إرجاع وتحكم عضلي";
 
-    // أرضية وشبكة خفيفة
-    ctx.strokeStyle = "#1c2230";
-    ctx.lineWidth = 1;
-    for (let x = 20; x < w; x += 30) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    ctx.strokeStyle = "#2e374b";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(20, h - 24); ctx.lineTo(w - 20, h - 24); ctx.stroke();
+    const skinGrad = ctx.createLinearGradient(0, 40, 0, h - 34);
+    skinGrad.addColorStop(0, "#e5a982");
+    skinGrad.addColorStop(0.55, "#c9845b");
+    skinGrad.addColorStop(1, "#9b5d3b");
 
-    // هيكل آلة ومجسم رياضي متحرك
-    ctx.strokeStyle = "#40c4ff";
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    const tightGrad = ctx.createLinearGradient(0, 40, 0, h - 34);
+    tightGrad.addColorStop(0, "#2b3548");
+    tightGrad.addColorStop(1, "#151a24");
 
-    const hipX = 210;
-    const hipY = h - 54;
-    const shoulderX = 228;
-    const shoulderY = h - 106;
-    const headX = 236;
-    const headY = h - 128;
+    const steelGrad = ctx.createLinearGradient(0, 20, 0, h - 34);
+    steelGrad.addColorStop(0, "#94a3b8");
+    steelGrad.addColorStop(0.5, "#475569");
+    steelGrad.addColorStop(1, "#1e293b");
 
-    // الجذع والرأس
+    const leatherGrad = ctx.createLinearGradient(0, 60, 0, h - 34);
+    leatherGrad.addColorStop(0, "#334155");
+    leatherGrad.addColorStop(1, "#0f172a");
+
+    const floorY = h - 34;
+
+    // ظل أرضي واقعي تحت المتدرب والآلة
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.beginPath();
-    ctx.moveTo(hipX, hipY);
-    ctx.lineTo(shoulderX, shoulderY);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(headX, headY, 12, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.ellipse(255, floorY + 5, 130, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     if (type === "legpress" || type === "extension" || type === "curl" || type === "calf") {
-      // إطار الآلة
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(150, h - 24);
-      ctx.lineTo(150, 32);
-      ctx.lineTo(350, 32);
-      ctx.stroke();
+      // برج الأوزان في الخلفية
+      ctx.fillStyle = steelGrad;
+      ctx.fillRect(355, 36, 12, floorY - 36);
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i === 4 ? "#ff5722" : "#334155";
+        ctx.fillRect(343, 62 + i * 16, 36, 11);
+      }
 
-      const kneeX = hipX + 48;
-      const kneeY = hipY - 6;
+      // مقعد الآلة المبطن
+      const hipX = 185;
+      const hipY = floorY - 56;
+      const shoulderX = 152;
+      const shoulderY = floorY - 102;
+
+      drawShadedLimb(ctx, hipX + 12, hipY + 8, shoulderX - 6, shoulderY + 6, 11, 12, leatherGrad);
+      drawShadedLimb(ctx, hipX + 6, hipY + 12, hipX + 18, floorY, 10, 9, steelGrad);
+
+      // الرأس والجذع الرياضي
+      ctx.fillStyle = skinGrad;
+      ctx.beginPath();
+      ctx.arc(shoulderX - 10, shoulderY - 16, 13, 0, Math.PI * 2);
+      ctx.fill();
+      // شعر رياضي قصير
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(shoulderX - 12, shoulderY - 19, 13, Math.PI * 0.85, Math.PI * 1.95);
+      ctx.fill();
+
+      drawShadedLimb(ctx, hipX, hipY, shoulderX, shoulderY, 15, 18, skinGrad);
+
+      // الذراعان ممسكان بالمقابض الجانبية بثبات
+      drawShadedLimb(ctx, shoulderX, shoulderY, shoulderX + 26, shoulderY + 18, 8, 6.5, skinGrad);
+
+      const kneeX = hipX + 46;
+      const kneeY = hipY - 4;
       const ext = type === "curl" ? (1 - wave) : wave;
-      const footX = kneeX + 26 + ext * 55;
-      const footY = kneeY + 26 - ext * 34;
+      const footX = kneeX + 28 + ext * 56;
+      const footY = kneeY + 24 - ext * 32;
 
-      ctx.strokeStyle = "#00e676";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(hipX, hipY);
-      ctx.lineTo(kneeX, kneeY);
-      ctx.lineTo(footX, footY);
-      ctx.stroke();
+      // فخذ وساق وقدم رياضية
+      drawShadedLimb(ctx, hipX, hipY, kneeX, kneeY, 16, 13, tightGrad);
+      drawShadedLimb(ctx, kneeX, kneeY, footX, footY, 12, 8.5, skinGrad);
+      drawShadedLimb(ctx, footX, footY, footX + 18, footY + 7, 7, 5.5, "#e2e8f0");
 
-      // لوحة الدفع / الوسادة
-      ctx.strokeStyle = "#ff5722";
-      ctx.lineWidth = 5;
+      // لوحة الدفع المائلة أو أسطوانة المقاومة
+      ctx.save();
+      ctx.translate(footX + 12, footY);
+      ctx.rotate(-0.32);
+      ctx.fillStyle = "#ff5722";
+      ctx.fillRect(-5, -34, 10, 68);
+      ctx.restore();
+
+      // مسار الحركة المضيء
+      ctx.strokeStyle = "rgba(0, 230, 118, 0.45)";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(footX + 10, footY - 26);
-      ctx.lineTo(footX + 10, footY + 22);
+      ctx.moveTo(kneeX + 28, kneeY + 24);
+      ctx.lineTo(kneeX + 84, kneeY - 8);
       ctx.stroke();
+      ctx.setLineDash([]);
     } else {
-      // الرجلان ثابتتان
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(hipX, hipY);
-      ctx.lineTo(hipX + 16, h - 24);
-      ctx.stroke();
+      // تمارين الجزء العلوي على ماشين/كيبل واقعي
+      // عمود الماشين والكيبل
+      ctx.fillStyle = steelGrad;
+      ctx.fillRect(340, 24, 14, floorY - 24);
+      ctx.fillRect(215, 24, 138, 9);
 
-      let handX = shoulderX + 45;
-      let handY = shoulderY;
-      let elbowX = shoulderX + 22;
-      let elbowY = shoulderY + 18;
+      // بكرة معدنية
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(248, 36, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      const hipX = 212;
+      const hipY = floorY - 62;
+      const shoulderX = 224;
+      const shoulderY = floorY - 116;
+
+      // مقعد ومسند الظهر
+      drawShadedLimb(ctx, hipX - 8, hipY + 10, hipX + 16, hipY + 10, 9, 9, leatherGrad);
+      drawShadedLimb(ctx, hipX - 10, hipY + 6, hipX - 14, shoulderY + 12, 8, 8, leatherGrad);
+      drawShadedLimb(ctx, hipX, hipY + 14, hipX, floorY, 9, 9, steelGrad);
+
+      // الرجلان على الأرض بوضع ثابت
+      drawShadedLimb(ctx, hipX, hipY, hipX + 26, hipY - 6, 15, 12, tightGrad);
+      drawShadedLimb(ctx, hipX + 26, hipY - 6, hipX + 22, floorY, 11, 8, skinGrad);
+      drawShadedLimb(ctx, hipX + 22, floorY, hipX + 42, floorY, 6.5, 5, "#e2e8f0");
+
+      // الجذع والكتف والرأس
+      drawShadedLimb(ctx, hipX, hipY, shoulderX, shoulderY, 15, 19, skinGrad);
+      ctx.fillStyle = skinGrad;
+      ctx.beginPath();
+      ctx.arc(shoulderX + 6, shoulderY - 18, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(shoulderX + 8, shoulderY - 21, 13, Math.PI * 1.05, Math.PI * 2.15);
+      ctx.fill();
+
+      let handX = shoulderX + 55;
+      let handY = shoulderY + 6;
+      let elbowX = shoulderX + 26;
+      let elbowY = shoulderY + 22;
 
       if (type === "press") {
         handX = shoulderX + 22 + wave * 68;
         handY = shoulderY + 8 - wave * 12;
         elbowX = shoulderX + 8 + wave * 34;
         elbowY = shoulderY + 24 - wave * 10;
+      } else if (type === "shoulderpress") {
+        handX = shoulderX + 16 + wave * 20;
+        handY = shoulderY - 12 - wave * 54;
+        elbowX = shoulderX + 30;
+        elbowY = shoulderY - 6 - wave * 28;
       } else if (type === "pulldown") {
         handX = shoulderX + 24;
-        handY = 44 + wave * 62;
+        handY = 52 + wave * 58;
         elbowX = shoulderX + 42;
         elbowY = (shoulderY + handY) / 2;
-        // حبل / سلك علوي
-        ctx.strokeStyle = "#ffb300";
-        ctx.lineWidth = 2;
+
+        // كابل السحب العلوي
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(handX, 20);
+        ctx.moveTo(handX, 32);
         ctx.lineTo(handX, handY);
         ctx.stroke();
+
+        // بار السحب
+        ctx.strokeStyle = "#ff5722";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(handX - 18, handY);
+        ctx.lineTo(handX + 18, handY);
+        ctx.stroke();
       } else {
-        // row / سحب أفقي
-        handX = shoulderX + 88 - wave * 54;
-        handY = shoulderY + 16;
+        // تجديف أرضي بالكيبل
+        handX = shoulderX + 86 - wave * 52;
+        handY = shoulderY + 14;
         elbowX = shoulderX + 56 - wave * 28;
         elbowY = shoulderY + 28;
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(340, handY);
+        ctx.lineTo(handX, handY);
+        ctx.stroke();
       }
 
-      ctx.strokeStyle = "#ff5722";
-      ctx.lineWidth = 4;
+      // الذراع والساعد والكف بتظليل عضلي واضح
+      drawShadedLimb(ctx, shoulderX, shoulderY, elbowX, elbowY, 10, 8.5, skinGrad);
+      drawShadedLimb(ctx, elbowX, elbowY, handX, handY, 8, 6.5, skinGrad);
+      ctx.fillStyle = "#ff5722";
       ctx.beginPath();
-      ctx.moveTo(shoulderX, shoulderY);
-      ctx.lineTo(elbowX, elbowY);
-      ctx.lineTo(handX, handY);
-      ctx.stroke();
-
-      ctx.fillStyle = "#00e676";
-      ctx.beginPath();
-      ctx.arc(handX, handY, 6, 0, Math.PI * 2);
+      ctx.arc(handX, handY, 6.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // شريط التقدم الزمني أسفل الإطار
+    // شريط التقدم أسفل اللوحة
     ctx.fillStyle = "#1e293b";
-    ctx.fillRect(20, h - 12, w - 40, 5);
-    ctx.fillStyle = "#ff5722";
-    ctx.fillRect(20, h - 12, (w - 40) * wave, 5);
+    ctx.fillRect(18, h - 13, w - 36, 6);
+    const barGrad = ctx.createLinearGradient(18, 0, w - 18, 0);
+    barGrad.addColorStop(0, "#ff5722");
+    barGrad.addColorStop(1, "#00e676");
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(18, h - 13, (w - 36) * wave, 6);
   }
 
   let lastFrameTime = 0;
@@ -1576,9 +1702,9 @@
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
       if (motionPlaying) {
-        motionPhaseT += dt * 2.4 * motionSpeed;
+        motionPhaseT += dt * 2.3 * motionSpeed;
       }
-      drawMotionFrame(motionPhaseT, currentMotionExercise ? currentMotionExercise.motionType : "press");
+      drawRealisticMotionFrame(motionPhaseT, currentMotionExercise ? currentMotionExercise.motionType : "press");
       if (document.getElementById("motionModal").classList.contains("open")) {
         motionAnimId = requestAnimationFrame(step);
       }
