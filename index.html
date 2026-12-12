@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #04 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #05 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -517,21 +517,22 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 300px;
-      border-radius: 10px;
+      height: 320px;
+      border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 24%, #1b283d 0%, #0d131f 68%, #070a10 100%);
+      background: radial-gradient(circle at 50% 24%, #1e2d45 0%, #0d131f 68%, #070a10 100%);
       position: relative;
       touch-action: none;
       cursor: grab;
+      border: 1px solid #2a3952;
     }
     .stage-3d-viewport:active { cursor: grabbing; }
     .muscle-hud {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(255, 87, 34, 0.55);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 87, 34, 0.65);
       color: #ffab91;
       padding: 4px 9px;
       border-radius: 8px;
@@ -540,11 +541,27 @@
       pointer-events: none;
       z-index: 4;
     }
+    .muscle-legend {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.66rem;
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
     .glb-status-tag {
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
       padding: 3px 8px;
@@ -655,7 +672,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #04 / 30 • 100% متراكمة</span>
+      <span>تحسين #05 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -967,7 +984,10 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📷 صورة الوجبة + تحليل ذكي تلقائي</span></div>
+      <div class="card-title">
+        <span>📷 صورة الوجبة + تحليل ذكي تلقائي</span>
+        <button type="button" class="btn-mini" onclick="resetPhotoMealFields()">تصفير الحقول</button>
+      </div>
       <input type="file" id="mealCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleMealImage(event)" />
       <input type="file" id="mealGalInput" accept="image/*" style="display:none;" onchange="handleMealImage(event)" />
 
@@ -1013,7 +1033,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">04/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">05/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1141,7 +1161,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #04 / 30 • 100% متراكمة • حفظ مباشر AI + ضبط الراحة + 3D</div>
+      <div class="stage-3d-hint">تحسين #05 / 30 • 100% متراكمة • استوديو 3D عضلي أدق + عضلات مساعدة</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1208,8 +1228,8 @@
         glbUrl: "",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
-        muscle: "الصدر (Chest)",
-        hudLabel: "⚡ الصدر (Pectorals)",
+        muscle: "الصدر + الترايسبس والأكتاف الأمامية",
+        hudLabel: "⚡ الصدر • مساعد: الترايسبس والأكتاف",
         sets: 3,
         reps: "8-12",
         steps: [
@@ -1226,8 +1246,8 @@
         glbUrl: "",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
-        muscle: "الظهر العريض (Lats)",
-        hudLabel: "⚡ الظهر العريض (Latissimus Dorsi)",
+        muscle: "الظهر العريض + البايسبس والخلفي",
+        hudLabel: "⚡ الظهر العريض • مساعد: البايسبس",
         sets: 3,
         reps: "10-12",
         steps: [
@@ -1244,8 +1264,8 @@
         glbUrl: "",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
-        muscle: "الأكتاف (Shoulders)",
-        hudLabel: "⚡ الأكتاف (Deltoids)",
+        muscle: "الأكتاف + الترايسبس والعلوي",
+        hudLabel: "⚡ الأكتاف • مساعد: الترايسبس",
         sets: 3,
         reps: "8-12",
         steps: [
@@ -1262,8 +1282,8 @@
         glbUrl: "",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
-        muscle: "منتصف الظهر (Back)",
-        hudLabel: "⚡ منتصف الظهر (Mid-Back / Rhomboids)",
+        muscle: "منتصف الظهر + الظهر العريض والبايسبس",
+        hudLabel: "⚡ منتصف الظهر • مساعد: اللاتس والبايسبس",
         sets: 3,
         reps: "10-12",
         steps: [
@@ -1280,8 +1300,8 @@
         glbUrl: "",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
-        muscle: "الترايسبس (Triceps)",
-        hudLabel: "⚡ الترايسبس (Triceps Brachii)",
+        muscle: "الترايسبس (ثبات الكتف)",
+        hudLabel: "⚡ الترايسبس • ثبات الكتف والجذع",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1298,8 +1318,8 @@
         glbUrl: "",
         name: "مرجحة بايسبس بالكيبل (Cable Bicep Curl)",
         session: "Upper",
-        muscle: "البايسبس (Biceps)",
-        hudLabel: "⚡ البايسبس (Biceps Brachii)",
+        muscle: "البايسبس + الساعد",
+        hudLabel: "⚡ البايسبس • مساعد: الساعد",
         sets: 3,
         reps: "10-15",
         steps: [
@@ -1317,8 +1337,8 @@
         glbUrl: "",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
-        muscle: "الأرجل الأمامية والمؤخرة (Legs)",
-        hudLabel: "⚡ الأرجل الأمامية (Quadriceps & Glutes)",
+        muscle: "الأرجل الأمامية + المؤخرة والخلفية",
+        hudLabel: "⚡ الأرجل الأمامية • مساعد: المؤخرة",
         sets: 4,
         reps: "8-12",
         steps: [
@@ -1335,8 +1355,8 @@
         glbUrl: "",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
-        muscle: "العضلة الرباعية (Quads)",
-        hudLabel: "⚡ العضلة الرباعية (Quadriceps)",
+        muscle: "العضلة الرباعية (عزل أمامي)",
+        hudLabel: "⚡ العضلة الرباعية • عزل أمامي",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1353,8 +1373,8 @@
         glbUrl: "",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
-        muscle: "العضلة الخلفية (Hamstrings)",
-        hudLabel: "⚡ العضلة الخلفية (Hamstrings)",
+        muscle: "العضلة الخلفية + السمانة",
+        hudLabel: "⚡ العضلة الخلفية • مساعد: السمانة",
         sets: 3,
         reps: "10-15",
         steps: [
@@ -1371,8 +1391,8 @@
         glbUrl: "",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
-        muscle: "السمانة (Calves)",
-        hudLabel: "⚡ السمانة (Gastrocnemius & Soleus)",
+        muscle: "السمانة (البطات)",
+        hudLabel: "⚡ السمانة • أقصى مدى علوي",
         sets: 4,
         reps: "12-15",
         steps: [
@@ -1389,8 +1409,8 @@
         glbUrl: "",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
-        muscle: "البطن (Abs)",
-        hudLabel: "⚡ عضلات البطن (Rectus Abdominis)",
+        muscle: "عضلات البطن (Core)",
+        hudLabel: "⚡ عضلات البطن • انقباض الجذع",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1406,8 +1426,8 @@
         glbUrl: "",
         name: "سكوات / ضغط سفلي للأرجل والمؤخرة",
         session: "Lower",
-        muscle: "الأرجل والمؤخرة (Quads & Glutes)",
-        hudLabel: "⚡ الأرجل والمؤخرة (Legs & Glutes)",
+        muscle: "الأرجل والمؤخرة + الجذع",
+        hudLabel: "⚡ الأرجل والمؤخرة • مساعد: الجذع",
         sets: 3,
         reps: "8-12",
         steps: [
@@ -1638,7 +1658,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "04/30",
+      improvement: "05/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1647,7 +1667,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-04-of-30-${todayStr}.json`;
+    a.download = `muscle-man-05-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1704,7 +1724,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-04-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-05-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1897,7 +1917,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #04 / 30 • 100% متراكمة • حفظ مباشر AI + ضبط الراحة + 3D`;
+      `تحسين #05 / 30 • 100% متراكمة • استوديو 3D عضلي أدق + عضلات مساعدة`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1988,7 +2008,7 @@
   let g3dLastTs = null;
   let orbitYaw = Math.PI * 0.82;
   let orbitPitch = 0.22;
-  let orbitRadius = 5.65;
+  let orbitRadius = 5.45;
   let manualCameraOverride = false;
   let dragStart = null;
 
@@ -2041,7 +2061,7 @@
 
   function zoom3DCamera(delta) {
     manualCameraOverride = true;
-    orbitRadius = Math.max(3.4, Math.min(8.4, orbitRadius + delta));
+    orbitRadius = Math.max(3.2, Math.min(8.4, orbitRadius + delta));
     update3DCameraPosition();
   }
 
@@ -2050,15 +2070,15 @@
     if (preset === "back") {
       orbitYaw = Math.PI * 0.84;
       orbitPitch = 0.22;
-      orbitRadius = 5.65;
+      orbitRadius = 5.45;
     } else if (preset === "side") {
       orbitYaw = Math.PI * 0.48;
       orbitPitch = 0.2;
-      orbitRadius = 5.85;
+      orbitRadius = 5.65;
     } else {
       orbitYaw = 0.22;
       orbitPitch = 0.22;
-      orbitRadius = 5.75;
+      orbitRadius = 5.55;
     }
     update3DCameraPosition();
   }
@@ -2209,10 +2229,15 @@
     hud.textContent = exObj.hudLabel || exObj.muscle;
     viewport.appendChild(hud);
 
+    const legend = document.createElement("div");
+    legend.className = "muscle-legend";
+    legend.innerHTML = `<span><strong style="color:#ff6e40;">●</strong> أساسية</span><span><strong style="color:#38bdf8;">●</strong> مساعدة</span>`;
+    viewport.appendChild(legend);
+
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #04/30";
+    statusBadge.textContent = "Studio 3D • تحسين #05/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2232,7 +2257,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.22;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2257,25 +2282,25 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
+      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.02);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
       keyLight.position.set(2.8, 5.4, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.0);
       rimLight.position.set(-3.2, 3.4, 4.2);
       scene.add(rimLight);
 
-      const warmGlow = new THREE.PointLight(0xff5722, 1.85, 5.5);
+      const warmGlow = new THREE.PointLight(0xff5722, 2.0, 5.5);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.65, 3.6);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.72, 3.8);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2283,8 +2308,8 @@
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
           color: 0x0f172a,
-          roughness: 0.68,
-          metalness: 0.24
+          roughness: 0.65,
+          metalness: 0.26
         })
       );
       floorMesh.rotation.x = -Math.PI / 2;
@@ -2299,12 +2324,12 @@
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.34, metalness: 0.05 });
       const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.38, metalness: 0.08 });
       const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.44, metalness: 0.28 });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.85, roughness: 0.24, metalness: 0.08 });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5, roughness: 0.28, metalness: 0.1 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.9, roughness: 0.22, metalness: 0.08 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.12 });
       const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.34, metalness: 0.82 });
       const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.18, metalness: 0.92 });
       const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.62, metalness: 0.14 });
-      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.38 });
+      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.7, roughness: 0.22, metalness: 0.38 });
 
       const root = new THREE.Group();
       scene.add(root);
@@ -2368,12 +2393,22 @@
         shoulderGroup.position.set(side * 0.35, 0.54, 0);
         torsoGroup.add(shoulderGroup);
 
-        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.118, 24, 20), (isShoulder || isLatsOrBack) ? primaryHeatMat : skinMat);
+        const delt = new THREE.Mesh(
+          new THREE.SphereGeometry(0.118, 24, 20),
+          isShoulder ? primaryHeatMat : ((isLatsOrBack || isChest) ? secondaryHeatMat : skinMat)
+        );
         delt.scale.set(1.08, 1.18, 1.08);
         delt.castShadow = true;
         shoulderGroup.add(delt);
 
-        const upperArm = createProLimb(0.084, 0.088, 0.064, 0.36, isTricep ? primaryHeatMat : skinMat, jointMat);
+        const upperArm = createProLimb(
+          0.084,
+          0.088,
+          0.064,
+          0.36,
+          isTricep ? primaryHeatMat : ((isChest || isShoulder || isLatsOrBack) ? secondaryHeatMat : skinMat),
+          jointMat
+        );
         shoulderGroup.add(upperArm);
 
         const elbowGroup = new THREE.Group();
@@ -2404,7 +2439,7 @@
         kneeGroup.position.set(0, -0.46, 0);
         hipGroup.add(kneeGroup);
 
-        const calf = createProLimb(0.088, 0.095, 0.056, 0.44, isCalf ? primaryHeatMat : skinMat, jointMat);
+        const calf = createProLimb(0.088, 0.095, 0.056, 0.44, isCalf ? primaryHeatMat : (mode3d === "leg_curl" ? secondaryHeatMat : skinMat), jointMat);
         kneeGroup.add(calf);
 
         const foot = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.068, 0.25), darkTrimMat);
@@ -2514,9 +2549,10 @@
         warmGlow,
         update(t) {
           const phase = (Math.sin(t * 2.5) + 1) * 0.5;
-          const pulse = 0.58 + phase * 0.68;
+          const pulse = 0.62 + phase * 0.72;
           primaryHeatMat.emissiveIntensity = pulse;
-          warmGlow.intensity = 1.45 + phase * 0.95;
+          secondaryHeatMat.emissiveIntensity = 0.45 + phase * 0.45;
+          warmGlow.intensity = 1.55 + phase * 1.0;
 
           const phaseLabel = document.getElementById("g3dPhaseLabel");
           if (phaseLabel) {
@@ -2658,7 +2694,7 @@
       renderer.domElement.addEventListener("wheel", (e) => {
         e.preventDefault();
         manualCameraOverride = true;
-        orbitRadius = Math.max(3.6, Math.min(8.2, orbitRadius + e.deltaY * 0.004));
+        orbitRadius = Math.max(3.2, Math.min(8.4, orbitRadius + e.deltaY * 0.004));
         update3DCameraPosition();
       }, { passive: false });
 
@@ -2789,7 +2825,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #04/30");
+      setGlbStatusText("Studio 3D • تحسين #05/30");
     }
   }
 
@@ -2901,6 +2937,17 @@
     document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">اكتب مكونات الوجبة بالأعلى...</span>`;
     updateFreeMealTargetDelta();
     showToast("تم تفريغ حقل الوجبة");
+  }
+
+  function resetPhotoMealFields() {
+    document.getElementById("imgNote").value = "";
+    document.getElementById("photoCalInput").value = "";
+    document.getElementById("photoProInput").value = "";
+    document.getElementById("aiResultBox").style.display = "none";
+    const directBtn = document.getElementById("btnSaveAnalyzedDirect");
+    if (directBtn) directBtn.style.display = "none";
+    updatePhotoMealTargetDelta();
+    showToast("تم تصفير حقول وجبة الصورة");
   }
 
   function stepFreeMealCal(delta) {
@@ -3627,12 +3674,13 @@
     const targetPro = state.targets.pro || 120;
     const targetWater = state.targets.water || 8;
     const water = state.waterByDate[selectedDateStr] || 0;
+    const totalTrainDays = new Set(state.workouts.map(w => w.date).filter(Boolean)).size;
 
     const pulseEl = document.getElementById("dayQuickPulse");
     if (pulseEl) {
       pulseEl.innerHTML = `
         <span>⚡ نبض اليوم: <strong>${totalCal}</strong> س • <strong>${totalPro}</strong>غ بروتين • <strong>${water}/${targetWater}</strong> ماء</span>
-        <span style="color:var(--blue); font-weight:700;">${dayWorkouts.length} تمارين (${daySets} مج)</span>`;
+        <span style="color:var(--accent-2); font-weight:700;">${dayWorkouts.length} تمارين • ${totalTrainDays} أيام تدريب</span>`;
     }
 
     const remPro = Math.round((targetPro - totalPro) * 10) / 10;
@@ -3960,6 +4008,7 @@
     saveAndLoadGlbModel,
     applyMealPreset,
     clearFreeMealDraft,
+    resetPhotoMealFields,
     parseFreeMeal,
     stepFreeMealCal,
     stepFreeMealPro,
