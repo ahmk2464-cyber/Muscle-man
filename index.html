@@ -608,7 +608,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #014 • GLB + Studio 3D</span>
+      <span>تحسين #015 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -950,7 +950,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #014 • متوسط آخر 7 قياسات + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #015 • متوسط الخصر والوزن (7) + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1373,7 +1373,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-014';
+      const CACHE_NAME = 'muscle-man-iter-015';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1552,7 +1552,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #014 • متوسط آخر 7 قياسات + GLB • يدعم .glb`;
+      `تحسين #015 • متوسط الخصر والوزن (7) + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1804,7 +1804,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #014";
+    statusBadge.textContent = "Studio 3D • تحسين #015";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2376,7 +2376,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #014");
+      setGlbStatusText("Studio 3D • تحسين #015");
     }
   }
 
@@ -2878,8 +2878,23 @@
       .filter(w => typeof w === "number" && !isNaN(w))
       .slice(0, 7);
 
-    const avg7Line = recentWeights.length > 0
-      ? `<div style="margin-top:3px; color:var(--accent-2);">متوسط آخر ${recentWeights.length} ${recentWeights.length === 1 ? "قياس" : "قياسات"} وزن: <strong>${Math.round((recentWeights.reduce((a, b) => a + b, 0) / recentWeights.length) * 10) / 10} كغ</strong></div>`
+    const recentWaists = state.measurements
+      .map(m => m.waist)
+      .filter(w => typeof w === "number" && !isNaN(w))
+      .slice(0, 7);
+
+    const avgParts = [];
+    if (recentWeights.length > 0) {
+      const avgW = Math.round((recentWeights.reduce((a, b) => a + b, 0) / recentWeights.length) * 10) / 10;
+      avgParts.push(`الوزن (${recentWeights.length}): <strong>${avgW} كغ</strong>`);
+    }
+    if (recentWaists.length > 0) {
+      const avgWaist = Math.round((recentWaists.reduce((a, b) => a + b, 0) / recentWaists.length) * 10) / 10;
+      avgParts.push(`الخصر (${recentWaists.length}): <strong>${avgWaist} سم</strong>`);
+    }
+
+    const avg7Line = avgParts.length > 0
+      ? `<div style="margin-top:3px; color:var(--accent-2);">متوسط آخر القياسات — ${avgParts.join(" • ")}</div>`
       : "";
 
     box.innerHTML = `
