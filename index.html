@@ -685,7 +685,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #033 • GLB + Studio 3D</span>
+      <span>تحسين #034 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -893,10 +893,18 @@
           <div>
             <label>السعرات المقدرة</label>
             <input type="number" id="freeCalInput" value="0" oninput="updateFreeMealTargetDelta()" />
+            <div class="qty-quick-row">
+              <button type="button" class="btn-mini" onclick="stepFreeMealCal(100)">+100</button>
+              <button type="button" class="btn-mini" onclick="stepFreeMealCal(250)">+250</button>
+            </div>
           </div>
           <div>
             <label>البروتين المقدر (غ)</label>
             <input type="number" id="freeProInput" step="0.5" value="0" oninput="updateFreeMealTargetDelta()" />
+            <div class="qty-quick-row">
+              <button type="button" class="btn-mini" onclick="stepFreeMealPro(15)">+15</button>
+              <button type="button" class="btn-mini" onclick="stepFreeMealPro(30)">+30</button>
+            </div>
           </div>
         </div>
         <div class="meal-delta-note" id="freeMealTargetDelta">أدخل وجبة لمعرفة أثرها على متبقي اليوم</div>
@@ -1062,7 +1070,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #033 • مجموعات سريعة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #034 • وجبات سريعة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1486,7 +1494,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-033';
+      const CACHE_NAME = 'muscle-man-iter-034';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1676,7 +1684,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #033 • مجموعات سريعة + GLB • يدعم .glb`;
+      `تحسين #034 • وجبات سريعة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1957,7 +1965,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #033";
+    statusBadge.textContent = "Studio 3D • تحسين #034";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2529,7 +2537,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #033");
+      setGlbStatusText("Studio 3D • تحسين #034");
     }
   }
 
@@ -2621,6 +2629,22 @@
       : `تحقق هدف البروتين (${Math.abs(remProAfter)} غ فائض)`;
 
     return `بعد هذه الوجبة: ${calPart} • ${proPart}`;
+  }
+
+  function stepFreeMealCal(delta) {
+    const inp = document.getElementById("freeCalInput");
+    if (!inp) return;
+    const cur = Number(inp.value || 0);
+    inp.value = Math.max(0, cur + delta);
+    updateFreeMealTargetDelta();
+  }
+
+  function stepFreeMealPro(delta) {
+    const inp = document.getElementById("freeProInput");
+    if (!inp) return;
+    const cur = Number(inp.value || 0);
+    inp.value = Math.max(0, Math.round((cur + delta) * 10) / 10);
+    updateFreeMealTargetDelta();
   }
 
   function updateFreeMealTargetDelta() {
@@ -3352,6 +3376,8 @@
     resetCameraView,
     saveAndLoadGlbModel,
     parseFreeMeal,
+    stepFreeMealCal,
+    stepFreeMealPro,
     updateFreeMealTargetDelta,
     setQuickFoodQty,
     updateQuickMealTargetDelta,
