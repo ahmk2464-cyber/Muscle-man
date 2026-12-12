@@ -608,7 +608,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #015 • GLB + Studio 3D</span>
+      <span>تحسين #016 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -950,7 +950,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #015 • متوسط الخصر والوزن (7) + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #016 • حجم التمارين اليومي + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1373,7 +1373,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-015';
+      const CACHE_NAME = 'muscle-man-iter-016';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1552,7 +1552,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #015 • متوسط الخصر والوزن (7) + GLB • يدعم .glb`;
+      `تحسين #016 • حجم التمارين اليومي + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1804,7 +1804,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #015";
+    statusBadge.textContent = "Studio 3D • تحسين #016";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2376,7 +2376,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #015");
+      setGlbStatusText("Studio 3D • تحسين #016");
     }
   }
 
@@ -3043,13 +3043,16 @@
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
     const dayWorkoutsCount = dayWorkouts.length;
     const dayTotalSets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
+    const dayTotalVolume = Math.round(dayWorkouts.reduce((sum, w) => sum + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
+
     const dayWorkoutsBadge = document.getElementById("dayWorkoutsCountBadge");
     if (dayWorkoutsBadge) {
       dayWorkoutsBadge.textContent = `${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين اليوم" : "تمارين اليوم"}`;
     }
     const dayVolSummary = document.getElementById("dayWorkoutVolumeSummary");
     if (dayVolSummary) {
-      dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}`;
+      const volPart = dayTotalVolume > 0 ? ` • الحجم: ${dayTotalVolume} كغ×مجموعة` : "";
+      dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}${volPart}`;
     }
 
     const wLog = document.getElementById("workoutsLog");
