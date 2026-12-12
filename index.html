@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #03 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #04 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -137,6 +137,21 @@
     .chip-upper { background: rgba(255,87,34,0.2); color: #ff8a65; border: 1px solid rgba(255,87,34,0.4); }
     .chip-lower { background: rgba(0,230,118,0.16); color: #69f0ae; border: 1px solid rgba(0,230,118,0.35); }
     .chip-rest { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+
+    .pulse-strip {
+      margin-bottom: 12px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-box {
@@ -583,7 +598,8 @@
       font-size: 0.84rem;
       line-height: 1.65;
     }
-    .guide-steps li { margin-right: 16px; margin-bottom: 4px; }
+    .guide-steps li { margin-right: 16px; margin-bottom: 6px; cursor: pointer; padding: 3px 6px; border-radius: 7px; }
+    .guide-steps li.active-step { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; font-weight: 700; }
     .mistake-note {
       margin-top: 8px;
       padding: 8px 10px;
@@ -639,7 +655,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #03 / 30 • 100% متراكمة</span>
+      <span>تحسين #04 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -657,6 +673,10 @@
           <small id="bannerDayActivity">النشاط: ...</small>
         </div>
         <span id="bannerDayBadge" class="day-chip chip-rest">...</span>
+      </div>
+
+      <div class="pulse-strip" id="dayQuickPulse">
+        <span>⚡ نبض اليوم: جاري التحديث...</span>
       </div>
 
       <div class="stats-grid">
@@ -777,6 +797,8 @@
           <button type="button" class="btn-mini" onclick="startRestTimer(60)">60ث</button>
           <button type="button" class="btn-mini" onclick="startRestTimer(90)">90ث</button>
           <button type="button" class="btn-mini" onclick="startRestTimer(120)">120ث</button>
+          <button type="button" class="btn-mini" onclick="adjustRestTimer(-15)">-15ث</button>
+          <button type="button" class="btn-mini" onclick="adjustRestTimer(15)">+15ث</button>
           <button type="button" class="btn-mini" onclick="restartSelectedRestTimer()">↻ إعادة</button>
           <button type="button" class="btn-mini" onclick="stopRestTimer()">إيقاف</button>
         </div>
@@ -983,6 +1005,7 @@
       <input type="password" id="geminiApiKey" placeholder="مفتاح Gemini API (اختياري)" onchange="saveApiKey()" />
       <button type="button" class="btn btn-secondary" onclick="analyzeMealPhoto()">🔍 تحليل الصورة وتعبئة السعرات تلقائياً</button>
       <div id="aiResultBox" class="ai-result"></div>
+      <button type="button" class="btn btn-green" id="btnSaveAnalyzedDirect" style="display:none;" onclick="savePhotoMeal()">⚡ حفظ وجبة التحليل مباشرة</button>
     </div>
   </section>
 
@@ -990,7 +1013,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">03/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">04/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1096,6 +1119,7 @@
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
           <button type="button" class="btn-mini" id="g3dAutoSpinBtn" onclick="toggle3DAutoSpin()">🔄 دوران</button>
+          <button type="button" class="btn-mini" onclick="cycleActiveStep()">الخطوة التالية ▸</button>
         </div>
         <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء</span>
       </div>
@@ -1117,7 +1141,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #03 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D</div>
+      <div class="stage-3d-hint">تحسين #04 / 30 • 100% متراكمة • حفظ مباشر AI + ضبط الراحة + 3D</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1485,6 +1509,16 @@
     }, 1000);
   }
 
+  function adjustRestTimer(deltaSec) {
+    restRemainingSec = Math.max(5, restRemainingSec + deltaSec);
+    const disp = document.getElementById("restTimerDisplay");
+    if (disp) {
+      disp.classList.remove("done");
+      disp.textContent = formatSec(restRemainingSec);
+    }
+    showToast(`${deltaSec > 0 ? "+" : ""}${deltaSec}ث على مؤقت الراحة`);
+  }
+
   function restartSelectedRestTimer() {
     startRestTimer(restPresetSec);
     showToast(`↻ أعدنا مؤقت الراحة (${restPresetSec}ث)`);
@@ -1604,7 +1638,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "03/30",
+      improvement: "04/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1613,7 +1647,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-03-of-30-${todayStr}.json`;
+    a.download = `muscle-man-04-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1670,7 +1704,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-03-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-04-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1863,7 +1897,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #03 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D`;
+      `تحسين #04 / 30 • 100% متراكمة • حفظ مباشر AI + ضبط الراحة + 3D`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1937,6 +1971,7 @@
   }
 
   let activeGuideEx = null;
+  let activeStepIdx = 0;
   let g3dRenderer = null;
   let g3dScene = null;
   let g3dCamera = null;
@@ -2040,6 +2075,26 @@
     g3dAutoSpin = !g3dAutoSpin;
     const btn = document.getElementById("g3dAutoSpinBtn");
     if (btn) btn.classList.toggle("active-filter", g3dAutoSpin);
+  }
+
+  function renderGuideStepsHighlight() {
+    if (!activeGuideEx) return;
+    const listEl = document.getElementById("g3dStepsList");
+    listEl.innerHTML = activeGuideEx.steps.map((s, idx) =>
+      `<li class="${idx === activeStepIdx ? "active-step" : ""}" onclick="setActiveStep(${idx})">${s}</li>`
+    ).join("");
+  }
+
+  function setActiveStep(idx) {
+    if (!activeGuideEx || !activeGuideEx.steps.length) return;
+    activeStepIdx = idx % activeGuideEx.steps.length;
+    renderGuideStepsHighlight();
+  }
+
+  function cycleActiveStep() {
+    if (!activeGuideEx || !activeGuideEx.steps.length) return;
+    activeStepIdx = (activeStepIdx + 1) % activeGuideEx.steps.length;
+    renderGuideStepsHighlight();
   }
 
   function createLatheMuscle(profilePoints, material, scaleX = 1, scaleZ = 1) {
@@ -2157,7 +2212,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #03/30";
+    statusBadge.textContent = "Studio 3D • تحسين #04/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2734,7 +2789,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #03/30");
+      setGlbStatusText("Studio 3D • تحسين #04/30");
     }
   }
 
@@ -2745,14 +2800,14 @@
       : (idOrObj || all[1]);
 
     activeGuideEx = ex;
+    activeStepIdx = 0;
     document.getElementById("g3dTitle").textContent = ex.name;
     const badge = document.getElementById("g3dMuscleBadge");
     badge.textContent = ex.muscle;
     badge.className = `day-chip ${ex.session === "Upper" ? "chip-upper" : "chip-lower"}`;
     document.getElementById("g3dSubInfo").textContent = `${ex.session} • ${ex.sets} مجموعات × ${ex.reps} تكرار`;
 
-    document.getElementById("g3dStepsList").innerHTML =
-      ex.steps.map(s => `<li>${s}</li>`).join("");
+    renderGuideStepsHighlight();
     document.getElementById("g3dMistakeBox").textContent = `⚠️ تنبيه مهم: ${ex.mistake}`;
     document.getElementById("glbUrlInput").value = getGlbUrlForExercise(ex);
 
@@ -3069,6 +3124,8 @@
     if (wrap) wrap.style.display = "none";
     document.getElementById("mealCamInput").value = "";
     document.getElementById("mealGalInput").value = "";
+    const directBtn = document.getElementById("btnSaveAnalyzedDirect");
+    if (directBtn) directBtn.style.display = "none";
   }
 
   function savePhotoMeal() {
@@ -3093,6 +3150,7 @@
     document.getElementById("imgNote").value = "";
     document.getElementById("photoCalInput").value = "";
     document.getElementById("photoProInput").value = "";
+    document.getElementById("aiResultBox").style.display = "none";
     updatePhotoMealTargetDelta();
     persist();
     showToast("✅ تم حفظ الوجبة المصوّرة");
@@ -3141,6 +3199,7 @@
   async function analyzeMealPhoto() {
     const apiKey = document.getElementById("geminiApiKey").value.trim();
     const box = document.getElementById("aiResultBox");
+    const directBtn = document.getElementById("btnSaveAnalyzedDirect");
     if (!apiKey) {
       box.style.display = "block";
       box.textContent = "أدخل مفتاح Gemini API أولاً، أو احفظ الوجبة بالصورة مباشرة بالأعلى دون إنترنت.";
@@ -3156,6 +3215,7 @@
 
     box.style.display = "block";
     box.textContent = "⏳ جاري تحليل الوجبة وتقدير السعرات والبروتين...";
+    if (directBtn) directBtn.style.display = "none";
 
     try {
       const base64Data = currentMealPhotoDataUrl.split(",")[1];
@@ -3184,6 +3244,7 @@
           if (parsed.cal > 0) document.getElementById("photoCalInput").value = parsed.cal;
           if (parsed.pro > 0) document.getElementById("photoProInput").value = parsed.pro;
           updatePhotoMealTargetDelta();
+          if (directBtn) directBtn.style.display = "block";
           showToast("✨ تم استخراج السعرات والبروتين تلقائياً");
         }
       } else {
@@ -3565,6 +3626,14 @@
     const targetCal = state.targets.cal || 1800;
     const targetPro = state.targets.pro || 120;
     const targetWater = state.targets.water || 8;
+    const water = state.waterByDate[selectedDateStr] || 0;
+
+    const pulseEl = document.getElementById("dayQuickPulse");
+    if (pulseEl) {
+      pulseEl.innerHTML = `
+        <span>⚡ نبض اليوم: <strong>${totalCal}</strong> س • <strong>${totalPro}</strong>غ بروتين • <strong>${water}/${targetWater}</strong> ماء</span>
+        <span style="color:var(--blue); font-weight:700;">${dayWorkouts.length} تمارين (${daySets} مج)</span>`;
+    }
 
     const remPro = Math.round((targetPro - totalPro) * 10) / 10;
 
@@ -3686,7 +3755,6 @@
       waterSetsBadge.textContent = `${daySets} ${daySets === 1 ? "مجموعة" : "مجموعات"}`;
     }
 
-    const water = state.waterByDate[selectedDateStr] || 0;
     const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
     document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
     document.getElementById("waterPct").textContent = `${waterPct}%`;
@@ -3884,6 +3952,8 @@
     restart3DAnim,
     cycle3DSpeed,
     toggle3DAutoSpin,
+    setActiveStep,
+    cycleActiveStep,
     setCameraPreset,
     zoom3DCamera,
     resetCameraView,
@@ -3908,6 +3978,7 @@
     analyzeMealPhoto,
     changeWater,
     startRestTimer,
+    adjustRestTimer,
     restartSelectedRestTimer,
     stopRestTimer,
     addWorkout,
