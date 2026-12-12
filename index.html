@@ -693,7 +693,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #039 • GLB + Studio 3D</span>
+      <span>تحسين #040 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -884,6 +884,7 @@
       <div class="card-title">
         <span>📈 سجل التمارين والآلات</span>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="dayWorkoutsPhotoSetsBadge" class="photo-badge" style="display:none;">📷 0 مج</span>
           <span id="dayWorkoutsPhotoBadge" class="photo-badge">📷 0 صور</span>
           <span id="dayWorkoutsCountBadge" class="day-chip chip-upper">0 تمارين اليوم</span>
         </div>
@@ -1106,7 +1107,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #039 • ماكروز الصور + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #040 • ملخص صور الآلات + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1530,7 +1531,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-039';
+      const CACHE_NAME = 'muscle-man-iter-040';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1720,7 +1721,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #039 • ماكروز الصور + GLB • يدعم .glb`;
+      `تحسين #040 • ملخص صور الآلات + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2001,7 +2002,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #039";
+    statusBadge.textContent = "Studio 3D • تحسين #040";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2573,7 +2574,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #039");
+      setGlbStatusText("Studio 3D • تحسين #040");
     }
   }
 
@@ -3298,7 +3299,10 @@
     const dayPhotoPro = Math.round(dayPhotoMeals.reduce((s, m) => s + (Number(m.pro) || 0), 0) * 10) / 10;
 
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
-    const dayWorkoutsPhotoCount = dayWorkouts.filter(w => Boolean(w.img)).length;
+    const dayPhotoWorkouts = dayWorkouts.filter(w => Boolean(w.img));
+    const dayWorkoutsPhotoCount = dayPhotoWorkouts.length;
+    const dayPhotoSets = dayPhotoWorkouts.reduce((s, w) => s + (Number(w.sets) || 0), 0);
+    const dayPhotoVol = Math.round(dayPhotoWorkouts.reduce((s, w) => s + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
     const daySets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const totalCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const totalPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
@@ -3425,6 +3429,17 @@
     const dayWorkoutsPhotoBadge = document.getElementById("dayWorkoutsPhotoBadge");
     if (dayWorkoutsPhotoBadge) {
       dayWorkoutsPhotoBadge.textContent = `📷 ${dayWorkoutsPhotoCount} ${dayWorkoutsPhotoCount === 1 ? "صورة" : "صور"}`;
+    }
+    const dayWorkoutsPhotoSetsBadge = document.getElementById("dayWorkoutsPhotoSetsBadge");
+    if (dayWorkoutsPhotoSetsBadge) {
+      if (dayWorkoutsPhotoCount > 0) {
+        dayWorkoutsPhotoSetsBadge.style.display = "inline-block";
+        dayWorkoutsPhotoSetsBadge.textContent = dayPhotoVol > 0
+          ? `📷 ${dayPhotoSets} مج • ${dayPhotoVol} كغ`
+          : `📷 ${dayPhotoSets} مج`;
+      } else {
+        dayWorkoutsPhotoSetsBadge.style.display = "none";
+      }
     }
     const dayVolSummary = document.getElementById("dayWorkoutVolumeSummary");
     if (dayVolSummary) {
