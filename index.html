@@ -601,7 +601,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #007 • GLB + Studio 3D</span>
+      <span>تحسين #008 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -753,7 +753,10 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📈 سجل التمارين والآلات</span></div>
+      <div class="card-title">
+        <span>📈 سجل التمارين والآلات</span>
+        <span id="dayWorkoutsCountBadge" class="day-chip chip-upper">0 تمارين اليوم</span>
+      </div>
       <div id="workoutsLog"></div>
     </div>
 
@@ -933,7 +936,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #007 • عدّاد الوجبات وتذكير البروتين • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #008 • عدّاد تمارين اليوم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1356,7 +1359,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-007';
+      const CACHE_NAME = 'muscle-man-iter-008';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1516,7 +1519,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #007 • عدّاد الوجبات وتذكير البروتين • يدعم .glb`;
+      `تحسين #008 • عدّاد تمارين اليوم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1768,7 +1771,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #007";
+    statusBadge.textContent = "Studio 3D • تحسين #008";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2340,7 +2343,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #007");
+      setGlbStatusText("Studio 3D • تحسين #008");
     }
   }
 
@@ -2903,6 +2906,12 @@
           </div>
           <button class="btn-danger" onclick="deleteMeal(${m.id})">حذف</button>
         </div>`).join("");
+    }
+
+    const dayWorkoutsCount = state.workouts.filter(w => w.date === selectedDateStr).length;
+    const dayWorkoutsBadge = document.getElementById("dayWorkoutsCountBadge");
+    if (dayWorkoutsBadge) {
+      dayWorkoutsBadge.textContent = `${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين اليوم" : "تمارين اليوم"}`;
     }
 
     const wLog = document.getElementById("workoutsLog");
