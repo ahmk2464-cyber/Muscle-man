@@ -601,7 +601,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #006 • GLB + Studio 3D</span>
+      <span>تحسين #007 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -678,7 +678,10 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🧾 وجبات اليوم المسجلة</span></div>
+      <div class="card-title">
+        <span>🧾 وجبات اليوم المسجلة</span>
+        <span id="mealsCountBadge" class="day-chip chip-rest">0 وجبات</span>
+      </div>
       <div id="todayMealsList"></div>
     </div>
   </section>
@@ -930,7 +933,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #006 • ملخص القياسات + ضبط الكاميرا • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #007 • عدّاد الوجبات وتذكير البروتين • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1353,7 +1356,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-006';
+      const CACHE_NAME = 'muscle-man-iter-007';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1472,7 +1475,7 @@
         <div>
           <strong>${selInfo.dayName} (${selectedDateStr})</strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
-          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين</small>
+          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات</small>
         </div>
         <select style="width:auto; padding:6px 8px; font-size:0.78rem;" onchange="setCustomDayType('${selectedDateStr}', this.value)">
           <option value="" ${!state.customDayType[selectedDateStr] ? "selected" : ""}>حسب الجدول</option>
@@ -1513,7 +1516,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #006 • ملخص القياسات + 12 تمرين • يدعم .glb`;
+      `تحسين #007 • عدّاد الوجبات وتذكير البروتين • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1765,7 +1768,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #006";
+    statusBadge.textContent = "Studio 3D • تحسين #007";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2337,7 +2340,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #006");
+      setGlbStatusText("Studio 3D • تحسين #007");
     }
   }
 
@@ -2844,14 +2847,16 @@
     const targetPro = state.targets.pro || 120;
     const targetWater = state.targets.water || 8;
 
+    const remPro = Math.round((targetPro - totalPro) * 10) / 10;
+
     document.getElementById("calText").textContent = `${totalCal} / ${targetCal}`;
     document.getElementById("calRemText").textContent = totalCal <= targetCal
       ? `متبقي ${targetCal - totalCal} سعرة`
       : `تجاوزت الهدف بـ ${totalCal - targetCal} سعرة`;
 
     document.getElementById("proText").textContent = `${totalPro} / ${targetPro} غ`;
-    document.getElementById("proRemText").textContent = totalPro < targetPro
-      ? `متبقي ${Math.round((targetPro - totalPro) * 10) / 10} غ بروتين`
+    document.getElementById("proRemText").textContent = remPro > 0
+      ? `متبقي ${remPro} غ بروتين`
       : `ممتاز! حققت هدف البروتين`;
 
     const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
@@ -2860,6 +2865,18 @@
     document.getElementById("proPct").textContent = `${proPct}%`;
     document.getElementById("calBar").style.width = `${calPct}%`;
     document.getElementById("proBar").style.width = `${proPct}%`;
+
+    const tipEl = document.getElementById("smartTip");
+    if (tipEl) {
+      tipEl.textContent = remPro > 0
+        ? `تذكير البروتين: متبقي ${remPro} غ بروتين اليوم (${dayMeals.length} وجبات مسجلة) — ملعقة زيت الزيتون الكبيرة فيها ~120 سعرة.`
+        : `أحسنت! أكملت هدف البروتين اليوم (${dayMeals.length} وجبات مسجلة) — حافظ على توازن السعرات والترطيب.`;
+    }
+
+    const mealsBadge = document.getElementById("mealsCountBadge");
+    if (mealsBadge) {
+      mealsBadge.textContent = `${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}`;
+    }
 
     const water = state.waterByDate[selectedDateStr] || 0;
     const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
