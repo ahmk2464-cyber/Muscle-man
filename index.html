@@ -685,7 +685,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #032 • GLB + Studio 3D</span>
+      <span>تحسين #033 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -823,11 +823,16 @@
           <div class="qty-quick-row">
             <button type="button" class="btn-mini" onclick="stepWorkoutWeight(2.5)">+2.5</button>
             <button type="button" class="btn-mini" onclick="stepWorkoutWeight(5)">+5</button>
+            <button type="button" class="btn-mini" onclick="clearWorkoutWeight()">0</button>
           </div>
         </div>
         <div>
           <label>المجموعات</label>
           <input type="number" id="wSets" value="3" />
+          <div class="qty-quick-row">
+            <button type="button" class="btn-mini" onclick="stepWorkoutSets(1)">+1</button>
+            <button type="button" class="btn-mini" onclick="stepWorkoutSets(2)">+2</button>
+          </div>
         </div>
         <div>
           <label>التكرارات</label>
@@ -1057,7 +1062,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #032 • إضافة سريعة للوزن + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #033 • مجموعات سريعة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1481,7 +1486,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-032';
+      const CACHE_NAME = 'muscle-man-iter-033';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1671,7 +1676,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #032 • إضافة سريعة للوزن + GLB • يدعم .glb`;
+      `تحسين #033 • مجموعات سريعة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1711,6 +1716,20 @@
     if (!inp) return;
     const cur = parseFloat(inp.value) || 0;
     const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
+    inp.value = next;
+  }
+
+  function clearWorkoutWeight() {
+    const inp = document.getElementById("wWeight");
+    if (!inp) return;
+    inp.value = 0;
+  }
+
+  function stepWorkoutSets(delta) {
+    const inp = document.getElementById("wSets");
+    if (!inp) return;
+    const cur = parseInt(inp.value, 10) || 0;
+    const next = Math.max(1, cur + delta);
     inp.value = next;
   }
 
@@ -1938,7 +1957,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #032";
+    statusBadge.textContent = "Studio 3D • تحسين #033";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2510,7 +2529,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #032");
+      setGlbStatusText("Studio 3D • تحسين #033");
     }
   }
 
@@ -3318,6 +3337,8 @@
     setSuggestedPool,
     selectSuggestedExercise,
     stepWorkoutWeight,
+    clearWorkoutWeight,
+    stepWorkoutSets,
     onWorkoutExerciseInput,
     open3DGuide,
     open3DGuideByInput,
