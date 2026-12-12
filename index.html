@@ -693,7 +693,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #046 • GLB + Studio 3D</span>
+      <span>تحسين #047 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -1113,7 +1113,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #046 • نسبة صور التمارين + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #047 • مجموعات التمارين المصوّرة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1537,7 +1537,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-046';
+      const CACHE_NAME = 'muscle-man-iter-047';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1727,7 +1727,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #046 • نسبة صور التمارين + GLB • يدعم .glb`;
+      `تحسين #047 • مجموعات التمارين المصوّرة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2008,7 +2008,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #046";
+    statusBadge.textContent = "Studio 3D • تحسين #047";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2580,7 +2580,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #046");
+      setGlbStatusText("Studio 3D • تحسين #047");
     }
   }
 
@@ -3502,7 +3502,7 @@
     const dayVolSummary = document.getElementById("dayWorkoutVolumeSummary");
     if (dayVolSummary) {
       const volPart = dayTotalVolume > 0 ? ` • الحجم: ${dayTotalVolume} كغ×مجموعة` : "";
-      const photoPart = dayWorkoutsPhotoCount > 0 ? ` • ${dayWorkoutsPhotoCount} ${dayWorkoutsPhotoCount === 1 ? "صورة آلة" : "صور آلات"}` : "";
+      const photoPart = dayWorkoutsPhotoCount > 0 ? ` • 📷 ${dayWorkoutsPhotoSetsBadge ? `${dayPhotoSets} مج` : `${dayWorkoutsPhotoCount} ${dayWorkoutsPhotoCount === 1 ? "صورة آلة" : "صور آلات"}`}` : "";
       dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}${volPart}${photoPart}`;
     }
 
