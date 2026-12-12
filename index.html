@@ -451,33 +451,32 @@
       margin-top: 10px;
       text-align: center;
     }
+    .real-clip-box canvas.demo-anim-canvas {
+      width: 100%;
+      height: 215px;
+      border-radius: 10px;
+      background: #0d121c;
+      display: block;
+    }
     .real-clip-box video.clip-video {
       width: 100%;
-      max-height: 240px;
+      max-height: 230px;
       border-radius: 10px;
       background: #000;
       display: none;
     }
-    .offline-card-banner {
-      background: linear-gradient(135deg, rgba(255, 87, 34, 0.16), rgba(64, 196, 255, 0.12));
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: right;
-    }
-    .offline-card-banner strong { font-size: 1rem; color: #fff; display: block; }
-    .offline-card-banner .target-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(0, 230, 118, 0.16);
-      color: #69f0ae;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .player-bar {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .clip-caption {
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #1f2737;
       font-size: 0.78rem;
       color: #cbd5e1;
       display: flex;
@@ -542,12 +541,12 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Offline Video</span>
+      <span>Upper / Lower • Ready Offline Video</span>
     </div>
   </div>
   <div class="header-right">
     <div class="date-pill" id="headerDatePill"></div>
-    <div class="net-pill" id="netStatusPill">● متصل • IndexedDB</div>
+    <div class="net-pill" id="netStatusPill">● متصل • فيديو جاهز أوفلاين</div>
   </div>
 </header>
 
@@ -621,7 +620,7 @@
     </div>
   </section>
 
-  <!-- 2. التمارين والماشينات ومكتبة الفيديو الأوفلاين -->
+  <!-- 2. التمارين والماشينات وفيديو التمرين الجاهز -->
   <section id="tab-workout" class="tab-page">
     <div class="card">
       <div class="card-title">
@@ -631,10 +630,7 @@
           <button type="button" class="btn-mini" id="btnFilterLower" onclick="setSuggestedPool('Lower')">Lower</button>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <small id="suggestedSubtitle" style="color:var(--muted); flex:1;"></small>
-        <button type="button" class="btn-mini" id="cacheAllBtn" onclick="cacheAllDemoVideos()">🎬 تخزين الفيديوهات أوفلاين</button>
-      </div>
+      <small id="suggestedSubtitle" style="color:var(--muted); display:block; margin-bottom:8px;"></small>
       <small id="cacheStatusText" style="color:var(--accent-2); display:block; margin-bottom:6px;"></small>
       <div id="suggestedExercisesList"></div>
     </div>
@@ -650,7 +646,7 @@
       <label>اسم التمرين أو الآلة</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
-        <button type="button" class="btn-play" onclick="openOfflineGuideByInput()">🎬 فيديو ودليل</button>
+        <button type="button" class="btn-play" onclick="openOfflineGuideByInput()">▶ فيديو التمرين</button>
       </div>
       <div class="overload-box" id="overloadBox"></div>
 
@@ -680,11 +676,11 @@
 
       <div class="machine-match-box" id="machineMatchBox">
         <small style="color:var(--accent-2); font-weight:700; display:block; margin-bottom:6px;">
-          افتح مكتبة الفيديو الخاصة بالماشين لتصوير أو إضافة فيديو أوفلاين لها:
+          افتح فيديو التمرين الجاهز أو أضف فيديو خاصاً لهذه الماشين:
         </small>
         <select id="matchedMachineSelect"></select>
         <div style="margin-top:8px;">
-          <button type="button" class="btn-mini" style="width:100%;" onclick="showMatchedMachineGuide()">🎬 فتح فيديو ودليل الماشين</button>
+          <button type="button" class="btn-mini" style="width:100%;" onclick="showMatchedMachineGuide()">▶ فتح فيديو التمرين</button>
         </div>
       </div>
 
@@ -833,26 +829,32 @@
   </div>
 </div>
 
-<!-- نافذة لقطات الفيديو الحقيقية الأوفلاين ودليل التمرين -->
+<!-- نافذة فيديو التمرين الجاهز أوفلاين -->
 <div class="modal-backdrop" id="offlineGuideModal" onclick="closeOfflineGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
-      <span id="ogTitle">دليل وفيديو التمرين</span>
+      <span id="ogTitle">فيديو التمرين</span>
       <span id="ogMuscleBadge" class="day-chip chip-upper">...</span>
     </div>
     <small id="ogSubInfo" style="color: var(--muted); display: block;"></small>
 
     <div class="real-clip-box">
+      <!-- فيديو جاهز مدمج متحرك أوفلاين -->
+      <canvas id="ogDemoCanvas" class="demo-anim-canvas" width="480" height="215"></canvas>
+      <!-- فيديو مضاف من هاتفك أوفلاين -->
       <video id="ogVideo" class="clip-video" controls playsinline loop muted preload="metadata"></video>
 
-      <div id="ogFallbackCard" class="offline-card-banner">
-        <strong id="ogTargetMuscleTitle">العضلة المستهدفة: ...</strong>
-        <span class="target-badge" id="ogModeBadge">فيديو أوفلاين جاهز</span>
-        <p id="ogMovementSummary" style="margin-top:8px; font-size:0.84rem; color:#e2e8f0; line-height:1.55;"></p>
+      <div class="player-bar">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini" id="ogPlayToggleBtn" onclick="toggleDemoPlay()">⏸ إيقاف</button>
+          <button type="button" class="btn-mini" onclick="restartDemoAnim()">↻ إعادة</button>
+          <button type="button" class="btn-mini" id="ogSpeedBtn" onclick="cycleDemoSpeed()">1x</button>
+        </div>
+        <span id="ogPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">أداء التمرين...</span>
       </div>
 
       <div class="clip-caption">
-        <span id="ogClipCounter">فيديوهات أوفلاين: 0</span>
+        <span id="ogClipCounter">فيديو جاهز أوفلاين</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-mini" id="ogPrevBtn" onclick="prevSavedVideo()" style="display:none;">◀</button>
           <button type="button" class="btn-mini" id="ogNextBtn" onclick="nextSavedVideo()" style="display:none;">▶</button>
@@ -915,18 +917,16 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
-  // يمكن إضافة مسارات فيديو محلية في مستودعك مثل "./videos/chest_press.mp4" داخل demoVideos
   const EXERCISE_CATALOG = {
     Upper: [
       {
         id: "chest_press",
+        animType: "chest_press",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
         muscle: "الصدر (Chest)",
         sets: 3,
         reps: "8-12",
-        demoVideos: [],
-        movementSummary: "دفع المقابض للأمام من مستوى منتصف الصدر مع ثبات الكتفين على المسند.",
         steps: [
           "اضبط المقعد لتكون المقابض بمحاذاة منتصف الصدر.",
           "ثبّت الظهر والكتفين على المسند وادفع المقابض للأمام بزفير هادئ.",
@@ -936,13 +936,12 @@
       },
       {
         id: "lat_pulldown",
+        animType: "lat_pulldown",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
         muscle: "الظهر العريض (Lats)",
         sets: 3,
         reps: "10-12",
-        demoVideos: [],
-        movementSummary: "سحب البار العلوي نحو أعلى الصدر بتوجيه المرفقين للأسفل والجانب.",
         steps: [
           "ثبّت فخذيك تحت الوسادة وامسك البار أوسع قليلاً من الكتفين.",
           "اسحب البار نحو أعلى الصدر مع إنزال الكتفين للأسفل.",
@@ -952,13 +951,12 @@
       },
       {
         id: "shoulder_press",
+        animType: "shoulder_press",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
         muscle: "الأكتاف (Shoulders)",
         sets: 3,
         reps: "8-12",
-        demoVideos: [],
-        movementSummary: "دفع المقابض للأعلى فوق مستوى الكتف مع الحفاظ على استقامة الجذع.",
         steps: [
           "اجلس بثبات وأبقِ أسفل الظهر ملامساً للمسند.",
           "ادفع المقابض للأعلى حتى اقتراب الذراعين من الاستقامة المريحة.",
@@ -968,13 +966,12 @@
       },
       {
         id: "cable_row",
+        animType: "cable_row",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
         muscle: "منتصف الظهر (Back)",
         sets: 3,
         reps: "10-12",
-        demoVideos: [],
-        movementSummary: "سحب المقبض نحو البطن مع تقريب لوحي الكتف في نهاية التكرار.",
         steps: [
           "ثبّت قدميك وحافظ على استقامة الظهر أثناء السحب.",
           "اسحب المقبض نحو البطن وقرّب لوحي الكتف في نهاية الحركة.",
@@ -984,13 +981,12 @@
       },
       {
         id: "tricep_pushdown",
+        animType: "tricep_pushdown",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
         muscle: "الترايسبس (Triceps)",
         sets: 3,
         reps: "12-15",
-        demoVideos: [],
-        movementSummary: "دفع الكيبل للأسفل بثبات كامل للكوعين لإشراك خلف الذراع فقط.",
         steps: [
           "ثبّت كوعيك بجانب الجذع ولا تحركهما للأمام أو الخلف.",
           "ادفع الكيبل للأسفل حتى انقباض الترايسبس بوضوح.",
@@ -1002,13 +998,12 @@
     Lower: [
       {
         id: "leg_press",
+        animType: "leg_press",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
         sets: 4,
         reps: "8-12",
-        demoVideos: [],
-        movementSummary: "ثني الركبتين ودفع اللوحة بتحكم كامل مع إبقاء الحوض ثابتاً على المقعد.",
         steps: [
           "ضع قدميك بعرض الكتفين على اللوحة وثبّت الحوض والظهر على المقعد.",
           "أنزل اللوحة بتحكم حتى زاوية ركبة مريحة دون ارتفاع المقعدة.",
@@ -1018,13 +1013,12 @@
       },
       {
         id: "leg_extension",
+        animType: "leg_extension",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
         muscle: "العضلة الرباعية (Quads)",
         sets: 3,
         reps: "12-15",
-        demoVideos: [],
-        movementSummary: "مدّ الساقين للأعلى من وضعية الجلوس لاستهداف مقدمة الفخذ.",
         steps: [
           "اجلس واضبط محور الركبة مع مفصل الآلة والوسادة فوق الكاحل.",
           "مدّ رجليك للأعلى حتى عصر الأمامية ثم أنزلهما ببطء.",
@@ -1034,13 +1028,12 @@
       },
       {
         id: "leg_curl",
+        animType: "leg_curl",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
         muscle: "العضلة الخلفية (Hamstrings)",
         sets: 3,
         reps: "10-15",
-        demoVideos: [],
-        movementSummary: "ثني الساقين نحو الخلف/الأعلى لعصر العضلة الخلفية للفخذ.",
         steps: [
           "ثبّت جسمك واجعل الوسادة خلف الكاحل.",
           "اثنِ رجليك للخلف/للأعلى لانقباض الخلفية بالكامل.",
@@ -1050,13 +1043,12 @@
       },
       {
         id: "calf_raise",
+        animType: "calf_raise",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
         muscle: "السمانة (Calves)",
         sets: 4,
         reps: "12-15",
-        demoVideos: [],
-        movementSummary: "الصعود على أطراف القدمين والهبوط البطيء بالكعبين لتمديد وعصر السمانة.",
         steps: [
           "ضع مقدمة القدمين على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
           "اهبط بالكعبين ببطء ثم اصعد على أطراف الأصابع لأقصى مدى.",
@@ -1066,13 +1058,12 @@
       },
       {
         id: "ab_crunch",
+        animType: "ab_crunch",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
         muscle: "البطن (Abs)",
         sets: 3,
         reps: "12-15",
-        demoVideos: [],
-        movementSummary: "انقباض عضلات البطن ولفّ الجذع للأمام بتحكم دون شد الرقبة.",
         steps: [
           "انقبض بالبطن ولفّ الجذع للأمام مع زفير هادئ.",
           "عد ببطء مع إبقاء عضلات البطن مشدودة."
@@ -1114,7 +1105,7 @@
     measurements: [],
     waterByDate: {},
     customDayType: {},
-    localVideos: {}, // { exerciseId: [ { name, type, blob } ] } لقطات فيديو حقيقية مخزّنة أوفلاين
+    localVideos: {},
     apiKey: ""
   };
 
@@ -1215,10 +1206,10 @@
   function updateNetworkPill() {
     const el = document.getElementById("netStatusPill");
     if (navigator.onLine) {
-      el.textContent = "● متصل • فيديو أوفلاين";
+      el.textContent = "● متصل • فيديو جاهز أوفلاين";
       el.classList.remove("offline");
     } else {
-      el.textContent = "○ أوفلاين • فيديو محلي";
+      el.textContent = "○ أوفلاين • فيديو جاهز يعمل";
       el.classList.add("offline");
     }
   }
@@ -1228,7 +1219,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-offline-v6';
+      const CACHE_NAME = 'muscle-man-offline-v7';
       self.addEventListener('install', (e) => {
         e.waitUntil(
           caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
@@ -1380,44 +1371,9 @@
 
   function updateCacheSummaryText() {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    const withVideoCount = all.filter(ex => getSavedVideosForExercise(ex.id).length > 0 || (ex.demoVideos && ex.demoVideos.length > 0)).length;
+    const customCount = all.filter(ex => getSavedVideosForExercise(ex.id).length > 0).length;
     document.getElementById("cacheStatusText").textContent =
-      `مكتبة الفيديو الأوفلاين: ${withVideoCount} / ${all.length} تمارين فيها فيديوهات جاهزة`;
-  }
-
-  // تخزين الفيديوهات المحددة في demoVideos داخل IndexedDB للعمل أوفلاين
-  async function cacheAllDemoVideos() {
-    const btn = document.getElementById("cacheAllBtn");
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    let readyCount = 0;
-
-    for (const ex of all) {
-      if (getSavedVideosForExercise(ex.id).length > 0) {
-        readyCount++;
-        continue;
-      }
-      for (const url of (ex.demoVideos || [])) {
-        try {
-          const resp = await fetch(url);
-          if (!resp.ok) continue;
-          const blob = await resp.blob();
-          if (!state.localVideos[ex.id]) state.localVideos[ex.id] = [];
-          state.localVideos[ex.id].push({
-            name: url.split("/").pop() || "clip.mp4",
-            type: blob.type || "video/mp4",
-            blob
-          });
-          readyCount++;
-        } catch (_) {}
-      }
-    }
-
-    persist();
-    btn.textContent = "🎬 تخزين الفيديوهات أوفلاين";
-    document.getElementById("cacheStatusText").textContent =
-      readyCount > 0
-        ? `تم تأكيد ${readyCount} تمرين بفيديوهات أوفلاين — يمكنك أيضاً تصوير أو إضافة فيديو لأي ماشين من "🎬 فيديو ودليل".`
-        : `لا توجد ملفات فيديو مرفقة بعد — اضغط "🎬 فيديو ودليل" على أي تمرين لتصوير أو اختيار فيديو أوفلاين.`;
+      `فيديو جاهز أوفلاين لكل ${all.length} تمارين • فيديوهات مضافة من هاتفك: ${customCount}`;
   }
 
   function renderSuggestedExercises() {
@@ -1431,12 +1387,12 @@
     const isRestDay = !activeSuggestedPool && dayInfo.type === "Rest";
     document.getElementById("suggestedSubtitle").textContent = isRestDay
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
-      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🎬 فيديو ودليل":`;
+      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "▶ فيديو التمرين":`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
-      const vCount = getSavedVideosForExercise(ex.id).length + ((ex.demoVideos && ex.demoVideos.length) || 0);
-      const badge = vCount > 0 ? ` • ${vCount} فيديو أوفلاين` : " • أضف فيديو أوفلاين";
+      const vCount = getSavedVideosForExercise(ex.id).length;
+      const badge = vCount > 0 ? ` • فيديو جاهز + ${vCount} فيديو هاتف` : " • فيديو جاهز أوفلاين";
       return `
         <div class="suggested-item">
           <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
@@ -1444,7 +1400,7 @@
             <small>${ex.muscle} • ${ex.sets}×${ex.reps}${badge}</small>
           </div>
           <div class="suggested-actions">
-            <button type="button" class="btn-play" onclick="openOfflineGuide('${ex.id}')">🎬 فيديو ودليل</button>
+            <button type="button" class="btn-play" onclick="openOfflineGuide('${ex.id}')">▶ فيديو التمرين</button>
           </div>
         </div>`;
     }).join("");
@@ -1464,10 +1420,15 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // عارض الفيديو الحقيقي الأوفلاين ودليل التمرين
+  // مشغّل الفيديو الجاهز المدمج (Canvas متحرك أوفلاين) + فيديوهات الهاتف المحفوظة في IndexedDB
   let activeGuideEx = null;
-  let activeVideoIndex = 0;
+  let activeClipIdx = 0; // 0 = الفيديو الجاهز المدمج، 1..N = فيديوهات الهاتف
   let activeObjectUrl = null;
+  let animRafId = null;
+  let animTime = 0;
+  let animPlaying = true;
+  let animSpeed = 1;
+  let lastFrameTs = null;
 
   function clearVideoObjectUrl() {
     if (activeObjectUrl) {
@@ -1476,18 +1437,267 @@
     }
   }
 
-  function getAllVideosForGuide(ex) {
-    const saved = getSavedVideosForExercise(ex.id).map((item, i) => ({
-      label: item.name || `فيديو أوفلاين ${i + 1}`,
-      src: item.blob ? URL.createObjectURL(item.blob) : item.url,
-      isBlob: Boolean(item.blob)
-    }));
-    const demos = (ex.demoVideos || []).map((url, i) => ({
-      label: `فيديو جاهز ${i + 1}`,
-      src: url,
-      isBlob: false
-    }));
-    return [...saved, ...demos];
+  function stopDemoLoop() {
+    if (animRafId) {
+      cancelAnimationFrame(animRafId);
+      animRafId = null;
+    }
+    lastFrameTs = null;
+  }
+
+  function drawStickBody(ctx, hipX, hipY, torsoAngle, armAngle, legAngle, muscleGlow, animType) {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const shoulderX = hipX + Math.sin(torsoAngle) * 56;
+    const shoulderY = hipY - Math.cos(torsoAngle) * 56;
+    const headX = shoulderX + Math.sin(torsoAngle) * 18;
+    const headY = shoulderY - Math.cos(torsoAngle) * 18;
+
+    // الرِجل
+    const kneeX = hipX + Math.cos(legAngle) * 44;
+    const kneeY = hipY + Math.sin(legAngle) * 44;
+    const footX = kneeX + Math.cos(legAngle + 0.55) * 38;
+    const footY = kneeY + Math.sin(legAngle + 0.55) * 38;
+
+    ctx.strokeStyle = animType.startsWith("leg_") || animType === "calf_raise" ? muscleGlow : "#94a3b8";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(footX, footY);
+    ctx.stroke();
+
+    // الجذع
+    ctx.strokeStyle = (animType.includes("row") || animType.includes("lat") || animType === "ab_crunch") ? muscleGlow : "#cbd5e1";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(shoulderX, shoulderY);
+    ctx.stroke();
+
+    // الذراع
+    const elbowX = shoulderX + Math.cos(armAngle) * 34;
+    const elbowY = shoulderY + Math.sin(armAngle) * 34;
+    const handX = elbowX + Math.cos(armAngle + 0.65) * 32;
+    const handY = elbowY + Math.sin(armAngle + 0.65) * 32;
+
+    ctx.strokeStyle = (animType.includes("chest") || animType.includes("shoulder") || animType.includes("tricep")) ? muscleGlow : "#e2e8f0";
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+
+    // الرأس
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(headX, headY, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // إشارة العضلة المستهدفة
+    ctx.fillStyle = muscleGlow;
+    ctx.beginPath();
+    if (animType.includes("chest")) ctx.arc(shoulderX + 8, shoulderY + 12, 8, 0, Math.PI * 2);
+    else if (animType.includes("lat") || animType.includes("row")) ctx.arc(shoulderX - 6, shoulderY + 16, 8, 0, Math.PI * 2);
+    else if (animType.includes("shoulder")) ctx.arc(shoulderX, shoulderY, 8, 0, Math.PI * 2);
+    else if (animType.includes("tricep")) ctx.arc(elbowX, elbowY, 7, 0, Math.PI * 2);
+    else if (animType.includes("leg") || animType.includes("calf")) ctx.arc(kneeX, kneeY, 8, 0, Math.PI * 2);
+    else ctx.arc(hipX + 6, hipY - 24, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return { shoulderX, shoulderY, handX, handY, footX, footY };
+  }
+
+  function renderDemoFrame(ts) {
+    const canvas = document.getElementById("ogDemoCanvas");
+    if (!canvas || !activeGuideEx) return;
+
+    if (lastFrameTs !== null && animPlaying) {
+      animTime += ((ts - lastFrameTs) / 1000) * animSpeed;
+    }
+    lastFrameTs = ts;
+
+    // دورة حركة سلسة (0 -> 1 -> 0)
+    const wave = 0.5 - 0.5 * Math.cos(animTime * 2.2);
+    const phaseEl = document.getElementById("ogPhaseLabel");
+    if (phaseEl) {
+      phaseEl.textContent = wave > 0.55 ? "دفع / انقباض (زفير)" : "عودة بتحكم (شهيق)";
+    }
+
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // أرضية الصالة
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#263248";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, h - 26);
+    ctx.lineTo(w - 20, h - 26);
+    ctx.stroke();
+
+    // اسم التمرين والعضلة في أعلى الفيديو
+    ctx.fillStyle = "#9aa4b5";
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`فيديو جاهز أوفلاين • ${activeGuideEx.muscle}`, w - 16, 22);
+
+    const glow = "#ff5722";
+    const t = activeGuideEx.animType || "chest_press";
+
+    if (t === "chest_press") {
+      // مقعد + مسند + مقبض يتحرك للأمام
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(150, h - 78, 12, 52);
+      ctx.fillRect(110, h - 84, 85, 10);
+      const pts = drawStickBody(ctx, 135, h - 84, -0.15, -0.25 + wave * 0.45, 0.25, glow, t);
+      ctx.strokeStyle = "#40c4ff";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pts.handX, h - 135);
+      ctx.lineTo(pts.handX, h - 26);
+      ctx.stroke();
+    } else if (t === "lat_pulldown") {
+      // برج السحب العلوي + بار ينزل للصدر
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(260, 34);
+      ctx.lineTo(260, h - 26);
+      ctx.moveTo(210, 34);
+      ctx.lineTo(260, 34);
+      ctx.stroke();
+
+      const pts = drawStickBody(ctx, 215, h - 72, 0.08, -1.15 + wave * 0.75, 0.35, glow, t);
+      const barY = 52 + wave * 52;
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(pts.handX - 30, barY);
+      ctx.lineTo(pts.handX + 30, barY);
+      ctx.stroke();
+    } else if (t === "shoulder_press") {
+      const pts = drawStickBody(ctx, 230, h - 76, 0, -0.4 - wave * 0.95, 0.35, glow, t);
+      ctx.fillStyle = "#40c4ff";
+      ctx.fillRect(pts.handX - 14, pts.handY - 5, 28, 8);
+    } else if (t === "cable_row") {
+      const pts = drawStickBody(ctx, 240, h - 62, 0.15 - wave * 0.2, 0.55 - wave * 0.55, 0.35, glow, t);
+      ctx.strokeStyle = "#40c4ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(90, h - 85);
+      ctx.lineTo(pts.handX, pts.handY);
+      ctx.stroke();
+    } else if (t === "tricep_pushdown") {
+      const pts = drawStickBody(ctx, 225, h - 70, 0.1, 0.3, 0.3, glow, t);
+      const cableEndY = pts.shoulderY + 25 + wave * 42;
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(225, 36);
+      ctx.lineTo(pts.handX, cableEndY);
+      ctx.stroke();
+    } else if (t === "leg_press") {
+      // ماشين دفش الأرجل المائلة
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(110, h - 35);
+      ctx.lineTo(295, 65);
+      ctx.stroke();
+
+      const pts = drawStickBody(ctx, 165, h - 68, -0.65, 0.4, 0.15 + wave * 0.55, glow, t);
+      const plateX = 245 + wave * 25;
+      const plateY = 105 - wave * 15;
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(plateX - 18, plateY - 22);
+      ctx.lineTo(plateX + 18, plateY + 22);
+      ctx.stroke();
+    } else if (t === "leg_extension") {
+      const pts = drawStickBody(ctx, 185, h - 76, -0.1, 0.4, 0.95 - wave * 0.75, glow, t);
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pts.footX - 8, pts.footY);
+      ctx.lineTo(pts.footX + 8, pts.footY);
+      ctx.stroke();
+    } else if (t === "leg_curl") {
+      const pts = drawStickBody(ctx, 210, h - 68, 1.35, 0.2, 0.1 + wave * 0.65, glow, t);
+      ctx.strokeStyle = "#00e676";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pts.footX, pts.footY - 8);
+      ctx.lineTo(pts.footX, pts.footY + 8);
+      ctx.stroke();
+    } else if (t === "calf_raise") {
+      const lift = wave * 12;
+      drawStickBody(ctx, 230, h - 76 - lift, 0, 0.35, 0.35 - lift * 0.01, glow, t);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(210, h - 34, 48, 8);
+    } else {
+      const pts = drawStickBody(ctx, 220, h - 66, -0.1 + wave * 0.45, -0.4 - wave * 0.35, 0.35, glow, t);
+      ctx.strokeStyle = "#40c4ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pts.handX, pts.handY);
+      ctx.lineTo(pts.handX, pts.handY + 10);
+      ctx.stroke();
+    }
+
+    animRafId = requestAnimationFrame(renderDemoFrame);
+  }
+
+  function startDemoLoop() {
+    stopDemoLoop();
+    animPlaying = true;
+    document.getElementById("ogPlayToggleBtn").textContent = "⏸ إيقاف";
+    animRafId = requestAnimationFrame(renderDemoFrame);
+  }
+
+  function toggleDemoPlay() {
+    if (activeClipIdx > 0) {
+      const v = document.getElementById("ogVideo");
+      if (v.paused) {
+        v.play().catch(() => {});
+        document.getElementById("ogPlayToggleBtn").textContent = "⏸ إيقاف";
+      } else {
+        v.pause();
+        document.getElementById("ogPlayToggleBtn").textContent = "▶ تشغيل";
+      }
+      return;
+    }
+    animPlaying = !animPlaying;
+    lastFrameTs = null;
+    document.getElementById("ogPlayToggleBtn").textContent = animPlaying ? "⏸ إيقاف" : "▶ تشغيل";
+  }
+
+  function restartDemoAnim() {
+    if (activeClipIdx > 0) {
+      const v = document.getElementById("ogVideo");
+      v.currentTime = 0;
+      v.play().catch(() => {});
+      return;
+    }
+    animTime = 0;
+    lastFrameTs = null;
+    animPlaying = true;
+    document.getElementById("ogPlayToggleBtn").textContent = "⏸ إيقاف";
+  }
+
+  function cycleDemoSpeed() {
+    animSpeed = animSpeed === 1 ? 1.5 : (animSpeed === 1.5 ? 0.6 : 1);
+    document.getElementById("ogSpeedBtn").textContent = `${animSpeed}x`;
+    const v = document.getElementById("ogVideo");
+    if (v && activeClipIdx > 0) v.playbackRate = animSpeed;
   }
 
   function resolveExerciseGuide(text) {
@@ -1504,68 +1714,61 @@
     return {
       ...all[0],
       id: "custom_offline",
-      name: text || all[0].name,
-      demoVideos: [],
-      movementSummary: "حافظ على ثبات الجذع وتحكم في سرعة النزول والصعود طوال التكرار.",
-      steps: [
-        "اضبط المقعد أو المسند بما يناسب طولك قبل بدء المجموعة.",
-        "ابدأ الحركة بتحكم عضلي مع زفير هادئ في مرحلة الدفع أو السحب.",
-        "أعد الوزن ببطء (2-3 ثوانٍ) دون ارتطام أو فقدان الثبات."
-      ],
-      mistake: "تجنب استخدام الاندفاع السريع أو تقويس أسفل الظهر."
+      animType: "chest_press",
+      name: text || all[0].name
     };
   }
 
-  function renderOfflineGuideVideo() {
+  function renderOfflineGuideClip() {
     if (!activeGuideEx) return;
     clearVideoObjectUrl();
+    stopDemoLoop();
 
+    const canvasEl = document.getElementById("ogDemoCanvas");
     const videoEl = document.getElementById("ogVideo");
-    const fallbackEl = document.getElementById("ogFallbackCard");
     const prevBtn = document.getElementById("ogPrevBtn");
     const nextBtn = document.getElementById("ogNextBtn");
+    const customList = getSavedVideosForExercise(activeGuideEx.id);
+    const totalClips = 1 + customList.length;
 
-    document.getElementById("ogTargetMuscleTitle").textContent = `العضلة المستهدفة: ${activeGuideEx.muscle}`;
-    document.getElementById("ogMovementSummary").textContent = activeGuideEx.movementSummary || "";
+    activeClipIdx = ((activeClipIdx % totalClips) + totalClips) % totalClips;
+    prevBtn.style.display = totalClips > 1 ? "inline-block" : "none";
+    nextBtn.style.display = totalClips > 1 ? "inline-block" : "none";
 
-    const clips = getAllVideosForGuide(activeGuideEx);
-    // حرّر أي Object URL إضافي غير المستخدم حالياً
-    const idx = clips.length > 0 ? (((activeVideoIndex % clips.length) + clips.length) % clips.length) : 0;
-    clips.forEach((c, i) => {
-      if (c.isBlob && i !== idx && c.src) URL.revokeObjectURL(c.src);
-    });
-
-    if (clips.length > 0) {
-      activeVideoIndex = idx;
-      const current = clips[idx];
-      if (current.isBlob) activeObjectUrl = current.src;
-
-      fallbackEl.style.display = "none";
-      videoEl.style.display = "block";
-      videoEl.src = current.src;
-      videoEl.load();
-      videoEl.play().catch(() => {});
-
-      document.getElementById("ogClipCounter").textContent = `فيديو ${idx + 1} / ${clips.length} • ${current.label} (أوفلاين)`;
-      document.getElementById("ogModeBadge").textContent = "يعمل أوفلاين";
-      prevBtn.style.display = clips.length > 1 ? "inline-block" : "none";
-      nextBtn.style.display = clips.length > 1 ? "inline-block" : "none";
-    } else {
+    if (activeClipIdx === 0) {
       videoEl.pause();
       videoEl.removeAttribute("src");
       videoEl.style.display = "none";
-      fallbackEl.style.display = "block";
-      document.getElementById("ogClipCounter").textContent = "لا يوجد فيديو محفوظ بعد — صوّر أو اختر فيديو أوفلاين";
-      document.getElementById("ogModeBadge").textContent = "أوفلاين • جاهز لإضافة فيديو";
-      prevBtn.style.display = "none";
-      nextBtn.style.display = "none";
+      canvasEl.style.display = "block";
+      document.getElementById("ogClipCounter").textContent =
+        customList.length > 0
+          ? `فيديو جاهز أوفلاين (1 / ${totalClips}) — اضغط ▶ للتبديل لفيديو الهاتف`
+          : `فيديو جاهز أوفلاين • يعمل بلا إنترنت`;
+      startDemoLoop();
+    } else {
+      canvasEl.style.display = "none";
+      const item = customList[activeClipIdx - 1];
+      const src = item.blob ? URL.createObjectURL(item.blob) : item.url;
+      if (item.blob) activeObjectUrl = src;
+      videoEl.style.display = "block";
+      videoEl.src = src;
+      videoEl.playbackRate = animSpeed;
+      videoEl.load();
+      videoEl.play().catch(() => {});
+      document.getElementById("ogPlayToggleBtn").textContent = "⏸ إيقاف";
+      document.getElementById("ogPhaseLabel").textContent = item.name || "فيديو محفوظ أوفلاين";
+      document.getElementById("ogClipCounter").textContent =
+        `فيديو هاتف (${activeClipIdx + 1} / ${totalClips}) • محفوظ أوفلاين`;
     }
   }
 
   function openOfflineGuide(idOrName) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     activeGuideEx = all.find(x => x.id === idOrName) || resolveExerciseGuide(idOrName);
-    activeVideoIndex = 0;
+    activeClipIdx = 0;
+    animTime = 0;
+    animSpeed = 1;
+    document.getElementById("ogSpeedBtn").textContent = "1x";
 
     document.getElementById("ogTitle").textContent = activeGuideEx.name;
     document.getElementById("ogMuscleBadge").textContent = activeGuideEx.muscle;
@@ -1577,8 +1780,8 @@
     document.getElementById("ogMistakeBox").textContent =
       `تنبيه مهم: ${activeGuideEx.mistake}`;
 
-    renderOfflineGuideVideo();
     document.getElementById("offlineGuideModal").classList.add("open");
+    renderOfflineGuideClip();
   }
 
   function openOfflineGuideByInput() {
@@ -1588,13 +1791,13 @@
   }
 
   function nextSavedVideo() {
-    activeVideoIndex++;
-    renderOfflineGuideVideo();
+    activeClipIdx++;
+    renderOfflineGuideClip();
   }
 
   function prevSavedVideo() {
-    activeVideoIndex--;
-    renderOfflineGuideVideo();
+    activeClipIdx--;
+    renderOfflineGuideClip();
   }
 
   function triggerRecordVideo() {
@@ -1610,14 +1813,14 @@
     if (!file || !activeGuideEx) return;
 
     if (!state.localVideos[activeGuideEx.id]) state.localVideos[activeGuideEx.id] = [];
-    state.localVideos[activeGuideEx.id].push({
-      name: file.name || "لقطة فيديو",
+    state.localVideos[activeGuideEx.id].unshift({
+      name: file.name || "فيديو التمرين",
       type: file.type || "video/mp4",
       blob: file
     });
-    activeVideoIndex = 0;
+    activeClipIdx = 1;
     persist();
-    renderOfflineGuideVideo();
+    renderOfflineGuideClip();
     e.target.value = "";
   }
 
@@ -1632,10 +1835,9 @@
   }
 
   function closeOfflineGuideModal() {
+    stopDemoLoop();
     const videoEl = document.getElementById("ogVideo");
-    if (videoEl) {
-      videoEl.pause();
-    }
+    if (videoEl) videoEl.pause();
     clearVideoObjectUrl();
     document.getElementById("offlineGuideModal").classList.remove("open");
   }
