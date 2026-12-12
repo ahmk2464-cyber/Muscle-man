@@ -665,7 +665,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #027 • GLB + Studio 3D</span>
+      <span>تحسين #028 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -718,6 +718,7 @@
         <span>💧 شرب الماء اليوم</span>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span id="waterMealsBadge" class="done-mini-badge">0 وجبات</span>
+          <span id="waterWorkoutsBadge" class="workout-mini-badge">0 تمارين</span>
           <span id="waterCountText">0 / 8 أكواب</span>
         </div>
       </div>
@@ -1028,7 +1029,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #027 • شارة الوجبات في بطاقة الماء + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #028 • شارة التمارين في بطاقة الماء + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1452,7 +1453,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-027';
+      const CACHE_NAME = 'muscle-man-iter-028';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1641,7 +1642,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #027 • شارة الوجبات في بطاقة الماء + GLB • يدعم .glb`;
+      `تحسين #028 • شارة التمارين في بطاقة الماء + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1900,7 +1901,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #027";
+    statusBadge.textContent = "Studio 3D • تحسين #028";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2472,7 +2473,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #027");
+      setGlbStatusText("Studio 3D • تحسين #028");
     }
   }
 
@@ -3121,6 +3122,7 @@
     badge.className = "day-chip " + (selInfo.type === "Upper" ? "chip-upper" : (selInfo.type === "Lower" ? "chip-lower" : "chip-rest"));
 
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
+    const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
     const totalCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const totalPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
 
@@ -3164,6 +3166,11 @@
       waterMealsBadge.textContent = `${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}`;
     }
 
+    const waterWorkoutsBadge = document.getElementById("waterWorkoutsBadge");
+    if (waterWorkoutsBadge) {
+      waterWorkoutsBadge.textContent = `${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}`;
+    }
+
     const water = state.waterByDate[selectedDateStr] || 0;
     const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
     document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
@@ -3196,7 +3203,6 @@
         </div>`).join("");
     }
 
-    const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
     const dayWorkoutsCount = dayWorkouts.length;
     const dayTotalSets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const dayTotalVolume = Math.round(dayWorkouts.reduce((sum, w) => sum + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
