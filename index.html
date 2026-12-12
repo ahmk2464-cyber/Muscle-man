@@ -252,6 +252,19 @@
     .suggested-info small { color: var(--muted); font-size: 0.75rem; display: block; margin-top: 2px; }
     .suggested-actions { display: flex; gap: 6px; align-items: center; }
 
+    .done-mini-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(0, 230, 118, 0.16);
+      color: #69f0ae;
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     .machine-match-box {
       margin-top: 10px;
       background: #11151d;
@@ -620,7 +633,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #019 • GLB + Studio 3D</span>
+      <span>تحسين #021 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -711,7 +724,10 @@
   <section id="tab-workout" class="tab-page">
     <div class="card">
       <div class="card-title">
-        <span id="suggestedTitle">🎯 تمارين وماشينات متوقعة لليوم</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="suggestedTitle">🎯 تمارين وماشينات متوقعة لليوم</span>
+          <span id="suggestedDoneBadge" class="day-chip chip-rest">0 منجز اليوم</span>
+        </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn-mini" id="btnFilterUpper" onclick="setSuggestedPool('Upper')">Upper</button>
           <button type="button" class="btn-mini" id="btnFilterLower" onclick="setSuggestedPool('Lower')">Lower</button>
@@ -969,7 +985,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #019 • طي سجل القياسات + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #021 • مؤشر إنجاز التمرين + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1393,7 +1409,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-019';
+      const CACHE_NAME = 'muscle-man-iter-021';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1562,6 +1578,14 @@
     const dayInfo = getDayInfo(selectedDateStr);
     const pool = getEffectivePool();
     const list = EXERCISE_CATALOG[pool] || [];
+    const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const doneTodayCount = dayWorkouts.length;
+
+    const doneBadge = document.getElementById("suggestedDoneBadge");
+    if (doneBadge) {
+      doneBadge.textContent = `${doneTodayCount} منجز اليوم`;
+      doneBadge.className = `day-chip ${doneTodayCount > 0 ? "chip-lower" : "chip-rest"}`;
+    }
 
     document.getElementById("btnFilterUpper").classList.toggle("active-filter", pool === "Upper");
     document.getElementById("btnFilterLower").classList.toggle("active-filter", pool === "Lower");
@@ -1572,19 +1596,26 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #019 • طي سجل القياسات + GLB • يدعم .glb`;
+      `تحسين #021 • مؤشر إنجاز التمرين + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
-    container.innerHTML = list.map(ex => `
-      <div class="suggested-item">
-        <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
-          <strong>${ex.name}</strong>
-          <small>${ex.muscle} • ${ex.sets}×${ex.reps}</small>
-        </div>
-        <div class="suggested-actions">
-          <button type="button" class="btn-play" onclick="open3DGuide('${ex.id}')">🧊 عرض 3D</button>
-        </div>
-      </div>`).join("");
+    container.innerHTML = list.map(ex => {
+      const exLower = ex.name.toLowerCase();
+      const isLogged = dayWorkouts.some(w => {
+        const wLower = (w.exercise || "").toLowerCase();
+        return wLower.includes(exLower) || exLower.includes(wLower);
+      });
+      return `
+        <div class="suggested-item">
+          <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
+            <strong>${ex.name}${isLogged ? `<span class="done-mini-badge">✓ مسجل</span>` : ""}</strong>
+            <small>${ex.muscle} • ${ex.sets}×${ex.reps}</small>
+          </div>
+          <div class="suggested-actions">
+            <button type="button" class="btn-play" onclick="open3DGuide('${ex.id}')">🧊 عرض 3D</button>
+          </div>
+        </div>`;
+    }).join("");
   }
 
   function selectSuggestedExercise(id) {
@@ -1824,7 +1855,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #019";
+    statusBadge.textContent = "Studio 3D • تحسين #021";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2396,7 +2427,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #019");
+      setGlbStatusText("Studio 3D • تحسين #021");
     }
   }
 
