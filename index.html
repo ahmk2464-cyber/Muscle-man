@@ -333,6 +333,18 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .photo-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(255, 179, 0, 0.16);
+      color: #ffd54f;
+      border: 1px solid rgba(255, 179, 0, 0.35);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
     .chip-upper { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .chip-lower { background: rgba(0, 230, 118, 0.16); color: #69f0ae; }
     .chip-rest { background: rgba(154, 164, 181, 0.16); color: #cbd5e1; }
@@ -608,7 +620,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #016 • GLB + Studio 3D</span>
+      <span>تحسين #017 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -950,7 +962,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #016 • حجم التمارين اليومي + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #017 • شارة الصور + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1373,7 +1385,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-016';
+      const CACHE_NAME = 'muscle-man-iter-017';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1552,7 +1564,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #016 • حجم التمارين اليومي + GLB • يدعم .glb`;
+      `تحسين #017 • شارة الصور + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1804,7 +1816,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #016";
+    statusBadge.textContent = "Studio 3D • تحسين #017";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2376,7 +2388,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #016");
+      setGlbStatusText("Studio 3D • تحسين #017");
     }
   }
 
@@ -3032,7 +3044,7 @@
           <div class="list-item-left">
             ${m.img ? `<img src="${m.img}" class="item-thumb" onclick="openModal('${m.img}')" />` : ""}
             <div>
-              <strong>${m.name}</strong>
+              <strong>${m.name}${m.img ? `<span class="photo-badge">📷 صورة</span>` : ""}</strong>
               <small>${m.cal} سعرة • ${m.pro} غ بروتين</small>
             </div>
           </div>
@@ -3064,7 +3076,7 @@
           <div class="list-item-left">
             ${w.img ? `<img src="${w.img}" class="item-thumb" onclick="openModal('${w.img}')" />` : ""}
             <div>
-              <strong>${w.exercise} <span class="day-chip ${w.session === "Upper" ? "chip-upper" : "chip-lower"}">${w.session}</span></strong>
+              <strong>${w.exercise} <span class="day-chip ${w.session === "Upper" ? "chip-upper" : "chip-lower"}">${w.session}</span>${w.img ? `<span class="photo-badge">📷 صورة</span>` : ""}</strong>
               <small>${w.date} • ${w.weight ? w.weight + " كغ • " : ""}${w.sets} مجموعات × ${w.reps}</small>
             </div>
           </div>
