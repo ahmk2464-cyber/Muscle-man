@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #13 / 30 (نسب تراكمية أُس 2)</title>
+  <title>Muscle Man — تحسين #14 / 30 (نسب تراكمية أُس 2)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -710,7 +710,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #13 / 30 • تراكم أُس 2: 3D (1000%)^8 • التطبيق (200%)^8</span>
+      <span>تحسين #14 / 30 • تراكم أُس 2: 3D (1000%)^16 • التطبيق (200%)^16</span>
     </div>
   </div>
   <div class="header-right">
@@ -1080,7 +1080,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">13/30 • تراكمي ^2</span>
+        <span class="day-chip chip-upper">14/30 • تراكمي ^2</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1102,6 +1102,7 @@
           <input type="number" id="mWeight" step="0.1" placeholder="80.0" />
           <div class="qty-quick-row">
             <button type="button" class="btn-mini" onclick="stepMeasureWeight(0.5)">+0.5</button>
+            <button type="button" class="btn-mini" onclick="stepMeasureWeight(1)">+1</button>
           </div>
         </div>
         <div>
@@ -1218,7 +1219,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #13 / 30 • تراكم أُس 2: 3D (1000%)^8 • التطبيق (200%)^8</div>
+      <div class="stage-3d-hint">تحسين #14 / 30 • تراكم أُس 2: 3D (1000%)^16 • التطبيق (200%)^16</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1715,8 +1716,8 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "13/30",
-      mode: "cumulative ^2: 3D (1000%)^8 + App (200%)^8",
+      improvement: "14/30",
+      mode: "cumulative ^2: 3D (1000%)^16 + App (200%)^16",
       exportedAt: new Date().toISOString(),
       data: state
     };
@@ -1724,7 +1725,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-13-of-30-${todayStr}.json`;
+    a.download = `muscle-man-14-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1781,7 +1782,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-13-of-30-pow2';
+      const CACHE_NAME = 'muscle-man-14-of-30-pow2';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1977,7 +1978,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #13 / 30 • تراكم أُس 2: 3D (1000%)^8 • التطبيق (200%)^8`;
+      `تحسين #14 / 30 • تراكم أُس 2: 3D (1000%)^16 • التطبيق (200%)^16`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2376,7 +2377,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "#13/30 • ^2";
+    statusBadge.textContent = "#14/30 • ^2";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2396,7 +2397,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.36;
+      renderer.toneMappingExposure = 1.38;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2435,11 +2436,11 @@
       rimLight.position.set(-3.2, 3.5, 4.2);
       scene.add(rimLight);
 
-      const warmGlow = new THREE.PointLight(0xff5722, 2.45, 6.2);
+      const warmGlow = new THREE.PointLight(0xff5722, 2.5, 6.2);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.96, 4.5);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.98, 4.5);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2471,12 +2472,12 @@
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.32, metalness: 0.06 });
       const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.08 });
       const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.3 });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 1.02, roughness: 0.2, metalness: 0.1 });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.74, roughness: 0.24, metalness: 0.14 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 1.04, roughness: 0.2, metalness: 0.1 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.76, roughness: 0.24, metalness: 0.14 });
       const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.32, metalness: 0.85 });
       const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.16, metalness: 0.94 });
       const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.16 });
-      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.42 });
+      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.82, roughness: 0.2, metalness: 0.42 });
 
       const root = new THREE.Group();
       scene.add(root);
@@ -2781,10 +2782,10 @@
           const cosVal = Math.cos(t * 2.5);
           const phase = (sinVal + 1) * 0.5;
           const pct = Math.round(phase * 100);
-          const pulse = 0.68 + phase * 0.78;
+          const pulse = 0.72 + phase * 0.82;
           primaryHeatMat.emissiveIntensity = pulse;
-          secondaryHeatMat.emissiveIntensity = 0.5 + phase * 0.5;
-          warmGlow.intensity = 1.7 + phase * 1.1;
+          secondaryHeatMat.emissiveIntensity = 0.52 + phase * 0.54;
+          warmGlow.intensity = 1.8 + phase * 1.15;
           weightStack.position.y = 1.04 + phase * 0.48;
 
           const meterEl = document.getElementById("g3dContractionBar");
