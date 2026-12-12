@@ -685,7 +685,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #035 • GLB + Studio 3D</span>
+      <span>تحسين #036 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -977,7 +977,10 @@
   <section id="tab-stats" class="tab-page">
     <div class="card">
       <div class="card-title">
-        <span>📏 تسجيل الوزن ومحيط الخصر</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span>📏 تسجيل الوزن ومحيط الخصر</span>
+          <span id="measuresCountBadge" class="day-chip chip-rest">0 قياسات</span>
+        </div>
         <button type="button" class="btn-mini" id="btnToggleMeasureLog" onclick="toggleMeasurementsLog()">إخفاء السجل</button>
       </div>
       <div class="row-2">
@@ -1077,7 +1080,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #035 • قياسات سريعة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #036 • قياسات سريعة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1501,7 +1504,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-035';
+      const CACHE_NAME = 'muscle-man-iter-036';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1691,7 +1694,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #035 • قياسات سريعة + GLB • يدعم .glb`;
+      `تحسين #036 • قياسات سريعة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1972,7 +1975,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #035";
+    statusBadge.textContent = "Studio 3D • تحسين #036";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2544,7 +2547,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #035");
+      setGlbStatusText("Studio 3D • تحسين #036");
     }
   }
 
@@ -3092,6 +3095,13 @@
   }
 
   function renderLatestMeasurementSummary() {
+    const countBadge = document.getElementById("measuresCountBadge");
+    if (countBadge) {
+      const mLen = state.measurements.length;
+      countBadge.textContent = `${mLen} ${mLen === 1 ? "قياس" : "قياسات"}`;
+      countBadge.className = `day-chip ${mLen > 0 ? "chip-lower" : "chip-rest"}`;
+    }
+
     const box = document.getElementById("latestMeasureSummary");
     if (!box) return;
     if (!state.measurements.length) {
@@ -3101,6 +3111,8 @@
 
     const latest = state.measurements[0];
     const prev = state.measurements[1] || null;
+    const earliestWithWeight = [...state.measurements].reverse().find(m => typeof m.weight === "number" && !isNaN(m.weight)) || null;
+    const earliestWithWaist = [...state.measurements].reverse().find(m => typeof m.waist === "number" && !isNaN(m.waist)) || null;
 
     const wText = latest.weight !== null ? `${latest.weight} كغ` : "—";
     const waistText = latest.waist !== null ? `${latest.waist} سم` : "—";
@@ -3111,6 +3123,14 @@
     const waistDiff = (latest.waist !== null && prev && prev.waist !== null)
       ? latest.waist - prev.waist
       : null;
+
+    const totalParts = [];
+    if (latest.weight !== null && earliestWithWeight && state.measurements.length > 1) {
+      totalParts.push(`الوزن: <strong>${formatDelta(latest.weight - earliestWithWeight.weight, "كغ")}</strong>`);
+    }
+    if (latest.waist !== null && earliestWithWaist && state.measurements.length > 1) {
+      totalParts.push(`الخصر: <strong>${formatDelta(latest.waist - earliestWithWaist.waist, "سم")}</strong>`);
+    }
 
     const recentWeights = state.measurements
       .map(m => m.weight)
@@ -3132,6 +3152,10 @@
       avgParts.push(`الخصر (${recentWaists.length}): <strong>${avgWaist} سم</strong>`);
     }
 
+    const totalDiffLine = totalParts.length > 0
+      ? `<div style="margin-top:3px; color:#7dd3fc;">الفارق الكلي منذ البداية — ${totalParts.join(" • ")}</div>`
+      : "";
+
     const avg7Line = avgParts.length > 0
       ? `<div style="margin-top:3px; color:var(--accent-2);">متوسط آخر القياسات — ${avgParts.join(" • ")}</div>`
       : "";
@@ -3140,6 +3164,7 @@
       <div>
         <strong style="color:var(--text);">أحدث قياس (${latest.date}):</strong>
         <div style="margin-top:3px;">الوزن: <strong>${wText}</strong> (${formatDelta(wDiff, "كغ")}) • الخصر: <strong>${waistText}</strong> (${formatDelta(waistDiff, "سم")})</div>
+        ${totalDiffLine}
         ${avg7Line}
       </div>`;
   }
