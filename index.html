@@ -633,7 +633,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #021 • GLB + Studio 3D</span>
+      <span>تحسين #022 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -985,7 +985,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #021 • مؤشر إنجاز التمرين + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #022 • ملخص تمارين اليوم في التقويم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1409,7 +1409,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-021';
+      const CACHE_NAME = 'muscle-man-iter-022';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1539,6 +1539,7 @@
 
     const selInfo = getDayInfo(selectedDateStr);
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
+    const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
     const dayCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const dayPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
 
@@ -1547,7 +1548,7 @@
         <div>
           <strong>${selInfo.dayName} (${selectedDateStr})</strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
-          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات</small>
+          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين</small>
         </div>
         <select style="width:auto; padding:6px 8px; font-size:0.78rem;" onchange="setCustomDayType('${selectedDateStr}', this.value)">
           <option value="" ${!state.customDayType[selectedDateStr] ? "selected" : ""}>حسب الجدول</option>
@@ -1596,7 +1597,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #021 • مؤشر إنجاز التمرين + GLB • يدعم .glb`;
+      `تحسين #022 • ملخص تمارين اليوم في التقويم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1855,7 +1856,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #021";
+    statusBadge.textContent = "Studio 3D • تحسين #022";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2427,7 +2428,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #021");
+      setGlbStatusText("Studio 3D • تحسين #022");
     }
   }
 
