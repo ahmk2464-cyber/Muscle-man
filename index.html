@@ -418,7 +418,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -443,39 +443,42 @@
       border-radius: 10px;
     }
 
-    .real-clip-box {
-      background: #0b0e14;
-      border: 1px solid #2b354a;
+    .stage-3d-box {
+      background: #090d16;
+      border: 1px solid #2b3852;
       border-radius: 14px;
       padding: 10px;
       margin-top: 10px;
-      text-align: center;
     }
-    .real-clip-box video.clip-video {
+    .stage-3d-viewport {
       width: 100%;
-      max-height: 250px;
+      height: 255px;
       border-radius: 10px;
-      background: #000;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #182238 0%, #090d16 75%);
+      position: relative;
+      touch-action: none;
+    }
+    .stage-3d-fallback {
+      padding: 14px;
+      font-size: 0.82rem;
+      color: #ffd54f;
+      line-height: 1.6;
       display: none;
     }
-    .empty-real-video {
-      background: #111724;
-      border: 1px dashed #334155;
-      border-radius: 10px;
-      padding: 18px 12px;
-      color: #cbd5e1;
-      font-size: 0.84rem;
-      line-height: 1.6;
-    }
-    .clip-caption {
+    .player-bar {
       margin-top: 8px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+    }
+    .stage-3d-hint {
+      margin-top: 6px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-align: center;
     }
 
     .guide-steps {
@@ -525,6 +528,7 @@
     nav button.active { color: var(--accent); font-weight: 700; }
     nav button span.ico { font-size: 1.25rem; }
   </style>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 
@@ -533,12 +537,12 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Real Video Offline</span>
+      <span>Upper / Lower • 3D Exercise Guide</span>
     </div>
   </div>
   <div class="header-right">
     <div class="date-pill" id="headerDatePill"></div>
-    <div class="net-pill" id="netStatusPill">● متصل • فيديو واقعي أوفلاين</div>
+    <div class="net-pill" id="netStatusPill">● متصل • 3D أوفلاين</div>
   </div>
 </header>
 
@@ -612,7 +616,7 @@
     </div>
   </section>
 
-  <!-- 2. التمارين والماشينات وفيديو التمرين الواقعي -->
+  <!-- 2. التمارين والماشينات وعرض 3D -->
   <section id="tab-workout" class="tab-page">
     <div class="card">
       <div class="card-title">
@@ -622,10 +626,7 @@
           <button type="button" class="btn-mini" id="btnFilterLower" onclick="setSuggestedPool('Lower')">Lower</button>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <small id="suggestedSubtitle" style="color:var(--muted); flex:1;"></small>
-        <button type="button" class="btn-mini" id="cacheAllBtn" onclick="cacheRepoRealVideos()">💾 تخزين الفيديوهات أوفلاين</button>
-      </div>
+      <small id="suggestedSubtitle" style="color:var(--muted); display:block; margin-bottom:8px;"></small>
       <small id="cacheStatusText" style="color:var(--accent-2); display:block; margin-bottom:6px;"></small>
       <div id="suggestedExercisesList"></div>
     </div>
@@ -641,7 +642,7 @@
       <label>اسم التمرين أو الآلة</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
-        <button type="button" class="btn-play" onclick="openOfflineGuideByInput()">▶ فيديو واقعي</button>
+        <button type="button" class="btn-play" onclick="open3DGuideByInput()">🧊 عرض 3D</button>
       </div>
       <div class="overload-box" id="overloadBox"></div>
 
@@ -671,11 +672,11 @@
 
       <div class="machine-match-box" id="machineMatchBox">
         <small style="color:var(--accent-2); font-weight:700; display:block; margin-bottom:6px;">
-          افتح مشغّل الفيديو الواقعي لهذه الماشين لتشغيل أو إضافة فيديو واقعي أوفلاين:
+          افتح العرض التعليمي ثلاثي الأبعاد لهذه الماشين:
         </small>
         <select id="matchedMachineSelect"></select>
         <div style="margin-top:8px;">
-          <button type="button" class="btn-mini" style="width:100%;" onclick="showMatchedMachineGuide()">▶ فتح فيديو الماشين الواقعي</button>
+          <button type="button" class="btn-mini" style="width:100%;" onclick="showMatchedMachine3D()">🧊 فتح العرض ثلاثي الأبعاد 3D</button>
         </div>
       </div>
 
@@ -824,42 +825,39 @@
   </div>
 </div>
 
-<!-- نافذة الفيديو الواقعي الأوفلاين ودليل التمرين -->
-<div class="modal-backdrop" id="offlineGuideModal" onclick="closeOfflineGuideModal()">
+<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D -->
+<div class="modal-backdrop" id="guide3DModal" onclick="close3DGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
-      <span id="ogTitle">فيديو التمرين الواقعي</span>
-      <span id="ogMuscleBadge" class="day-chip chip-upper">...</span>
+      <span id="g3dTitle">عرض التمرين 3D</span>
+      <span id="g3dMuscleBadge" class="day-chip chip-upper">...</span>
     </div>
-    <small id="ogSubInfo" style="color: var(--muted); display: block;"></small>
+    <small id="g3dSubInfo" style="color: var(--muted); display: block;"></small>
 
-    <div class="real-clip-box">
-      <video id="ogVideo" class="clip-video" controls playsinline loop muted preload="metadata"></video>
-
-      <div id="ogEmptyBox" class="empty-real-video">
-        <strong style="display:block; color:#fff; margin-bottom:4px;">لا يوجد فيديو واقعي مرفق لهذا التمرين بعد</strong>
-        <span>صوّر التمرين بالكاميرا أو اختر ملف فيديو واقعي (MP4/MOV) من هاتفك ليُحفظ ويشتغل أوفلاين، أو أضف مسار فيديو جاهز في <code>repoVideos</code> داخل الكود.</span>
+    <div class="stage-3d-box">
+      <div id="stage3DViewport" class="stage-3d-viewport"></div>
+      <div id="stage3DFallback" class="stage-3d-fallback">
+        تعذر تشغيل WebGL على هذا المتصفح حالياً؛ يمكنك اتباع خطوات الأداء والتنبيهات في الأسفل.
       </div>
 
-      <div class="clip-caption">
-        <span id="ogClipCounter">0 فيديو واقعي</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-mini" id="ogPrevBtn" onclick="prevSavedVideo()" style="display:none;">◀</button>
-          <button type="button" class="btn-mini" id="ogNextBtn" onclick="nextSavedVideo()" style="display:none;">▶</button>
-          <button type="button" class="btn-mini" onclick="triggerRecordVideo()">🎬 صوّر فيديو</button>
-          <button type="button" class="btn-mini btn-green" onclick="triggerPickVideo()">📁 فيديو واقعي من الهاتف</button>
+      <div class="player-bar">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini" id="g3dPlayBtn" onclick="toggle3DPlay()">⏸ إيقاف</button>
+          <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
+          <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
+          <button type="button" class="btn-mini" onclick="reset3DCamera()">🎯 زاوية أمامية</button>
         </div>
+        <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء</span>
       </div>
-      <input type="file" id="ogRecordVideoInput" accept="video/*" capture="environment" style="display:none;" onchange="handleAddVideoToExercise(event)" />
-      <input type="file" id="ogPickVideoInput" accept="video/*" style="display:none;" onchange="handleAddVideoToExercise(event)" />
+      <div class="stage-3d-hint">اسحب بإصبعك داخل مشهد 3D لتدوير الكاميرا وفحص الزوايا والمفاصل</div>
     </div>
 
-    <ul class="guide-steps" id="ogStepsList"></ul>
-    <div class="mistake-note" id="ogMistakeBox"></div>
+    <ul class="guide-steps" id="g3dStepsList"></ul>
+    <div class="mistake-note" id="g3dMistakeBox"></div>
 
     <div class="row-2" style="margin-top: 10px;">
-      <button type="button" class="btn" style="margin-top:0;" onclick="applyOfflineGuideExercise()">✓ اعتمد التمرين للتسجيل</button>
-      <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="closeOfflineGuideModal()">إغلاق</button>
+      <button type="button" class="btn" style="margin-top:0;" onclick="apply3DExercise()">✓ اعتمد التمرين للتسجيل</button>
+      <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="close3DGuideModal()">إغلاق</button>
     </div>
   </div>
 </div>
@@ -905,17 +903,16 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
-  // ضع هنا مسارات ملفات الفيديو الواقعية (MP4) الموجودة في مستودعك مثل "./videos/chest_press.mp4"
   const EXERCISE_CATALOG = {
     Upper: [
       {
         id: "chest_press",
+        mode3d: "chest_press",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
         muscle: "الصدر (Chest)",
         sets: 3,
         reps: "8-12",
-        repoVideos: [],
         steps: [
           "اضبط المقعد لتكون المقابض بمحاذاة منتصف الصدر.",
           "ثبّت الظهر والكتفين على المسند وادفع المقابض للأمام بزفير هادئ.",
@@ -925,12 +922,12 @@
       },
       {
         id: "lat_pulldown",
+        mode3d: "lat_pulldown",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
         muscle: "الظهر العريض (Lats)",
         sets: 3,
         reps: "10-12",
-        repoVideos: [],
         steps: [
           "ثبّت فخذيك تحت الوسادة وامسك البار أوسع قليلاً من الكتفين.",
           "اسحب البار نحو أعلى الصدر مع إنزال الكتفين للأسفل.",
@@ -940,12 +937,12 @@
       },
       {
         id: "shoulder_press",
+        mode3d: "shoulder_press",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
         muscle: "الأكتاف (Shoulders)",
         sets: 3,
         reps: "8-12",
-        repoVideos: [],
         steps: [
           "اجلس بثبات وأبقِ أسفل الظهر ملامساً للمسند.",
           "ادفع المقابض للأعلى حتى اقتراب الذراعين من الاستقامة المريحة.",
@@ -955,12 +952,12 @@
       },
       {
         id: "cable_row",
+        mode3d: "cable_row",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
         muscle: "منتصف الظهر (Back)",
         sets: 3,
         reps: "10-12",
-        repoVideos: [],
         steps: [
           "ثبّت قدميك وحافظ على استقامة الظهر أثناء السحب.",
           "اسحب المقبض نحو البطن وقرّب لوحي الكتف في نهاية الحركة.",
@@ -970,12 +967,12 @@
       },
       {
         id: "tricep_pushdown",
+        mode3d: "tricep_pushdown",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
         muscle: "الترايسبس (Triceps)",
         sets: 3,
         reps: "12-15",
-        repoVideos: [],
         steps: [
           "ثبّت كوعيك بجانب الجذع ولا تحركهما للأمام أو الخلف.",
           "ادفع الكيبل للأسفل حتى انقباض الترايسبس بوضوح.",
@@ -987,12 +984,12 @@
     Lower: [
       {
         id: "leg_press",
+        mode3d: "leg_press",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
         sets: 4,
         reps: "8-12",
-        repoVideos: [],
         steps: [
           "ضع قدميك بعرض الكتفين على اللوحة وثبّت الحوض والظهر على المقعد.",
           "أنزل اللوحة بتحكم حتى زاوية ركبة مريحة دون ارتفاع المقعدة.",
@@ -1002,12 +999,12 @@
       },
       {
         id: "leg_extension",
+        mode3d: "leg_extension",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
         muscle: "العضلة الرباعية (Quads)",
         sets: 3,
         reps: "12-15",
-        repoVideos: [],
         steps: [
           "اجلس واضبط محور الركبة مع مفصل الآلة والوسادة فوق الكاحل.",
           "مدّ رجليك للأعلى حتى عصر الأمامية ثم أنزلهما ببطء.",
@@ -1017,12 +1014,12 @@
       },
       {
         id: "leg_curl",
+        mode3d: "leg_curl",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
         muscle: "العضلة الخلفية (Hamstrings)",
         sets: 3,
         reps: "10-15",
-        repoVideos: [],
         steps: [
           "ثبّت جسمك واجعل الوسادة خلف الكاحل.",
           "اثنِ رجليك للخلف/للأعلى لانقباض الخلفية بالكامل.",
@@ -1032,12 +1029,12 @@
       },
       {
         id: "calf_raise",
+        mode3d: "calf_raise",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
         muscle: "السمانة (Calves)",
         sets: 4,
         reps: "12-15",
-        repoVideos: [],
         steps: [
           "ضع مقدمة القدمين على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
           "اهبط بالكعبين ببطء ثم اصعد على أطراف الأصابع لأقصى مدى.",
@@ -1047,12 +1044,12 @@
       },
       {
         id: "ab_crunch",
+        mode3d: "ab_crunch",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
         muscle: "البطن (Abs)",
         sets: 3,
         reps: "12-15",
-        repoVideos: [],
         steps: [
           "انقبض بالبطن ولفّ الجذع للأمام مع زفير هادئ.",
           "عد ببطء مع إبقاء عضلات البطن مشدودة."
@@ -1094,7 +1091,6 @@
     measurements: [],
     waterByDate: {},
     customDayType: {},
-    localVideos: {},
     apiKey: ""
   };
 
@@ -1149,15 +1145,13 @@
         state = {
           ...DEFAULT_STATE,
           ...savedIdb,
-          customDayType: savedIdb.customDayType || {},
-          localVideos: savedIdb.localVideos || {}
+          customDayType: savedIdb.customDayType || {}
         };
       } else if (legacyData) {
         state = {
           ...DEFAULT_STATE,
           ...legacyData,
-          customDayType: legacyData.customDayType || {},
-          localVideos: legacyData.localVideos || {}
+          customDayType: legacyData.customDayType || {}
         };
         await idbPutState(idbInstance, state);
       }
@@ -1166,8 +1160,7 @@
         state = {
           ...DEFAULT_STATE,
           ...legacyData,
-          customDayType: legacyData.customDayType || {},
-          localVideos: legacyData.localVideos || {}
+          customDayType: legacyData.customDayType || {}
         };
       }
     }
@@ -1184,8 +1177,7 @@
       const lite = {
         ...state,
         meals: state.meals.map(({ img, ...rest }) => rest),
-        workouts: state.workouts.map(({ img, ...rest }) => rest),
-        localVideos: {}
+        workouts: state.workouts.map(({ img, ...rest }) => rest)
       };
       localStorage.setItem("muscle_man_state", JSON.stringify(lite));
     } catch (_) {}
@@ -1195,10 +1187,10 @@
   function updateNetworkPill() {
     const el = document.getElementById("netStatusPill");
     if (navigator.onLine) {
-      el.textContent = "● متصل • فيديو واقعي أوفلاين";
+      el.textContent = "● متصل • 3D أوفلاين";
       el.classList.remove("offline");
     } else {
-      el.textContent = "○ أوفلاين • فيديو محلي";
+      el.textContent = "○ أوفلاين • 3D يعمل";
       el.classList.add("offline");
     }
   }
@@ -1208,10 +1200,16 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-offline-v8';
+      const CACHE_NAME = 'muscle-man-3d-offline-v1';
+      const ASSETS = [
+        './',
+        './index.html',
+        './manifest.json',
+        'https://unpkg.com/three@0.160.0/build/three.min.js'
+      ];
       self.addEventListener('install', (e) => {
         e.waitUntil(
-          caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
+          caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((u) => fetch(u).then((r) => r.ok ? cache.put(u, r) : null).catch(() => null))))
         );
         self.skipWaiting();
       });
@@ -1226,7 +1224,7 @@
         e.respondWith(
           caches.match(e.request).then((cached) => {
             const netFetch = fetch(e.request).then((res) => {
-              if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
+              if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors' || res.type === 'opaque')) {
                 const clone = res.clone();
                 caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
               }
@@ -1353,66 +1351,6 @@
     return "Upper";
   }
 
-  function getSavedVideosForExercise(exId) {
-    const arr = (state.localVideos && state.localVideos[exId]) || [];
-    return Array.isArray(arr) ? arr : [];
-  }
-
-  function getAllRealVideos(ex) {
-    const saved = getSavedVideosForExercise(ex.id).map((item, i) => ({
-      label: item.name || `فيديو أوفلاين ${i + 1}`,
-      src: item.blob ? URL.createObjectURL(item.blob) : item.url,
-      isBlob: Boolean(item.blob)
-    }));
-    const repo = (ex.repoVideos || []).map((url, i) => ({
-      label: `فيديو المستودع ${i + 1}`,
-      src: url,
-      isBlob: false
-    }));
-    return [...saved, ...repo];
-  }
-
-  function updateCacheSummaryText() {
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    const readyCount = all.filter(ex => getSavedVideosForExercise(ex.id).length > 0 || (ex.repoVideos && ex.repoVideos.length > 0)).length;
-    document.getElementById("cacheStatusText").textContent =
-      `الفيديوهات الواقعية الجاهزة أوفلاين: ${readyCount} / ${all.length} تمارين`;
-  }
-
-  async function cacheRepoRealVideos() {
-    const btn = document.getElementById("cacheAllBtn");
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    let savedCount = 0;
-
-    for (const ex of all) {
-      if (getSavedVideosForExercise(ex.id).length > 0) {
-        savedCount++;
-        continue;
-      }
-      for (const url of (ex.repoVideos || [])) {
-        try {
-          const resp = await fetch(url);
-          if (!resp.ok) continue;
-          const blob = await resp.blob();
-          if (!state.localVideos[ex.id]) state.localVideos[ex.id] = [];
-          state.localVideos[ex.id].push({
-            name: url.split("/").pop() || "real_video.mp4",
-            type: blob.type || "video/mp4",
-            blob
-          });
-          savedCount++;
-        } catch (_) {}
-      }
-    }
-
-    persist();
-    btn.textContent = "💾 تخزين الفيديوهات أوفلاين";
-    document.getElementById("cacheStatusText").textContent =
-      savedCount > 0
-        ? `تم تخزين ${savedCount} فيديو واقعي أوفلاين — ويمكنك إضافة فيديو واقعي لأي تمرين مباشرة من زر "▶ فيديو واقعي".`
-        : `لا توجد ملفات فيديو في repoVideos بعد — اضغط "▶ فيديو واقعي" على أي تمرين لتصوير أو اختيار فيديو واقعي من هاتفك.`;
-  }
-
   function renderSuggestedExercises() {
     const dayInfo = getDayInfo(selectedDateStr);
     const pool = getEffectivePool();
@@ -1424,25 +1362,22 @@
     const isRestDay = !activeSuggestedPool && dayInfo.type === "Rest";
     document.getElementById("suggestedSubtitle").textContent = isRestDay
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
-      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "▶ فيديو واقعي":`;
+      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
+
+    document.getElementById("cacheStatusText").textContent =
+      `عرض ثلاثي الأبعاد 3D متاح لكل ${EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length} تمارين وآلات (أوفلاين بعد التحميل)`;
 
     const container = document.getElementById("suggestedExercisesList");
-    container.innerHTML = list.map(ex => {
-      const vCount = getSavedVideosForExercise(ex.id).length + ((ex.repoVideos && ex.repoVideos.length) || 0);
-      const badge = vCount > 0 ? ` • ${vCount} فيديو واقعي` : " • أضف فيديو واقعي";
-      return `
-        <div class="suggested-item">
-          <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
-            <strong>${ex.name}</strong>
-            <small>${ex.muscle} • ${ex.sets}×${ex.reps}${badge}</small>
-          </div>
-          <div class="suggested-actions">
-            <button type="button" class="btn-play" onclick="openOfflineGuide('${ex.id}')">▶ فيديو واقعي</button>
-          </div>
-        </div>`;
-    }).join("");
-
-    updateCacheSummaryText();
+    container.innerHTML = list.map(ex => `
+      <div class="suggested-item">
+        <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
+          <strong>${ex.name}</strong>
+          <small>${ex.muscle} • ${ex.sets}×${ex.reps}</small>
+        </div>
+        <div class="suggested-actions">
+          <button type="button" class="btn-play" onclick="open3DGuide('${ex.id}')">🧊 عرض 3D</button>
+        </div>
+      </div>`).join("");
   }
 
   function selectSuggestedExercise(id) {
@@ -1457,18 +1392,23 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  // محرك العرض التعليمي ثلاثي الأبعاد Three.js
   let activeGuideEx = null;
-  let activeVideoIndex = 0;
-  let activeObjectUrl = null;
+  let g3dRenderer = null;
+  let g3dScene = null;
+  let g3dCamera = null;
+  let g3dRig = null;
+  let g3dRaf = null;
+  let g3dTime = 0;
+  let g3dPlaying = true;
+  let g3dSpeed = 1;
+  let g3dLastTs = null;
+  let orbitYaw = 0.55;
+  let orbitPitch = 0.24;
+  let orbitRadius = 4.6;
+  let dragStart = null;
 
-  function clearVideoObjectUrl() {
-    if (activeObjectUrl) {
-      URL.revokeObjectURL(activeObjectUrl);
-      activeObjectUrl = null;
-    }
-  }
-
-  function resolveExerciseGuide(text) {
+  function resolve3DExercise(text) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     const q = (text || "").trim().toLowerCase();
     if (q) {
@@ -1479,128 +1419,429 @@
       );
       if (match) return match;
     }
-    return {
-      ...all[0],
-      id: "custom_offline",
-      name: text || all[0].name,
-      repoVideos: []
-    };
+    return all[0];
   }
 
-  function renderOfflineGuideVideo() {
-    if (!activeGuideEx) return;
-    clearVideoObjectUrl();
+  function update3DCameraPosition() {
+    if (!g3dCamera) return;
+    const clampedPitch = Math.max(-0.25, Math.min(1.1, orbitPitch));
+    const cx = orbitRadius * Math.cos(clampedPitch) * Math.sin(orbitYaw);
+    const cy = 1.25 + orbitRadius * Math.sin(clampedPitch);
+    const cz = orbitRadius * Math.cos(clampedPitch) * Math.cos(orbitYaw);
+    g3dCamera.position.set(cx, cy, cz);
+    g3dCamera.lookAt(0, 1.15, 0);
+  }
 
-    const videoEl = document.getElementById("ogVideo");
-    const emptyEl = document.getElementById("ogEmptyBox");
-    const prevBtn = document.getElementById("ogPrevBtn");
-    const nextBtn = document.getElementById("ogNextBtn");
+  function reset3DCamera() {
+    orbitYaw = 0.55;
+    orbitPitch = 0.24;
+    orbitRadius = 4.6;
+    update3DCameraPosition();
+  }
 
-    const clips = getAllRealVideos(activeGuideEx);
-    const idx = clips.length > 0 ? (((activeVideoIndex % clips.length) + clips.length) % clips.length) : 0;
-    clips.forEach((c, i) => {
-      if (c.isBlob && i !== idx && c.src) URL.revokeObjectURL(c.src);
-    });
+  function build3DExerciseScene(mode3d) {
+    const viewport = document.getElementById("stage3DViewport");
+    const fallback = document.getElementById("stage3DFallback");
+    viewport.innerHTML = "";
+    fallback.style.display = "none";
 
-    if (clips.length > 0) {
-      activeVideoIndex = idx;
-      const current = clips[idx];
-      if (current.isBlob) activeObjectUrl = current.src;
+    if (!window.THREE) {
+      fallback.style.display = "block";
+      return null;
+    }
 
-      emptyEl.style.display = "none";
-      videoEl.style.display = "block";
-      videoEl.src = current.src;
-      videoEl.load();
-      videoEl.play().catch(() => {});
+    try {
+      const width = viewport.clientWidth || 440;
+      const height = viewport.clientHeight || 255;
 
-      document.getElementById("ogClipCounter").textContent = `فيديو واقعي ${idx + 1} / ${clips.length} • ${current.label} (أوفلاين)`;
-      prevBtn.style.display = clips.length > 1 ? "inline-block" : "none";
-      nextBtn.style.display = clips.length > 1 ? "inline-block" : "none";
-    } else {
-      videoEl.pause();
-      videoEl.removeAttribute("src");
-      videoEl.style.display = "none";
-      emptyEl.style.display = "block";
-      document.getElementById("ogClipCounter").textContent = "0 فيديو واقعي محفوظ";
-      prevBtn.style.display = "none";
-      nextBtn.style.display = "none";
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      viewport.appendChild(renderer.domElement);
+
+      const ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+      dirLight.position.set(3, 6, 4);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(0x40c4ff, 0.6);
+      rimLight.position.set(-4, 2, -3);
+      scene.add(rimLight);
+
+      // أرضية شبكية ثلاثية الأبعاد
+      const grid = new THREE.GridHelper(6, 12, 0x334155, 0x1e293b);
+      grid.position.y = 0;
+      scene.add(grid);
+
+      // خامات الجسم والعضلة المستهدفة والآلة
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.1 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.2 });
+      const muscleMat = new THREE.MeshStandardMaterial({
+        color: 0xff5722,
+        emissive: 0xff3d00,
+        emissiveIntensity: 0.45,
+        roughness: 0.35
+      });
+      const machineMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.6 });
+      const cableMat = new THREE.MeshStandardMaterial({ color: 0x00e676, roughness: 0.3, metalness: 0.4 });
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      // بناء مجسم بشري ثلاثي الأبعاد بمفاصل حقيقية
+      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.26), bodyMat);
+      pelvis.position.set(0, 1.0, 0);
+      root.add(pelvis);
+
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0, 1.1, 0);
+      root.add(torsoGroup);
+
+      const chestMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.56, 0.28),
+        (mode3d === "chest_press" || mode3d === "cable_row" || mode3d === "lat_pulldown" || mode3d === "ab_crunch")
+          ? muscleMat
+          : bodyMat
+      );
+      chestMesh.position.set(0, 0.28, 0);
+      torsoGroup.add(chestMesh);
+
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), bodyMat);
+      headMesh.position.set(0, 0.75, 0);
+      torsoGroup.add(headMesh);
+
+      function createArm(side) {
+        const shoulderGroup = new THREE.Group();
+        shoulderGroup.position.set(side * 0.3, 0.48, 0);
+        torsoGroup.add(shoulderGroup);
+
+        const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), jointMat);
+        shoulderGroup.add(shoulderJoint);
+
+        const upperArm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.068, 0.062, 0.36, 14),
+          (mode3d === "shoulder_press" || mode3d === "tricep_pushdown") ? muscleMat : bodyMat
+        );
+        upperArm.position.set(0, -0.18, 0);
+        shoulderGroup.add(upperArm);
+
+        const elbowGroup = new THREE.Group();
+        elbowGroup.position.set(0, -0.36, 0);
+        shoulderGroup.add(elbowGroup);
+
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), jointMat);
+        elbowGroup.add(elbowJoint);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.34, 14), bodyMat);
+        forearm.position.set(0, -0.17, 0);
+        elbowGroup.add(forearm);
+
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12), cableMat);
+        handle.rotation.z = Math.PI / 2;
+        handle.position.set(0, -0.34, 0);
+        elbowGroup.add(handle);
+
+        return { shoulderGroup, elbowGroup };
+      }
+
+      function createLeg(side) {
+        const hipGroup = new THREE.Group();
+        hipGroup.position.set(side * 0.14, 0.96, 0);
+        root.add(hipGroup);
+
+        const thigh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.09, 0.075, 0.46, 14),
+          (mode3d === "leg_press" || mode3d === "leg_extension" || mode3d === "leg_curl") ? muscleMat : bodyMat
+        );
+        thigh.position.set(0, -0.23, 0);
+        hipGroup.add(thigh);
+
+        const kneeGroup = new THREE.Group();
+        kneeGroup.position.set(0, -0.46, 0);
+        hipGroup.add(kneeGroup);
+
+        const calf = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.07, 0.052, 0.44, 14),
+          mode3d === "calf_raise" ? muscleMat : bodyMat
+        );
+        calf.position.set(0, -0.22, 0);
+        kneeGroup.add(calf);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.28), jointMat);
+        foot.position.set(0, -0.45, 0.07);
+        kneeGroup.add(foot);
+
+        return { hipGroup, kneeGroup };
+      }
+
+      const leftArm = createArm(-1);
+      const rightArm = createArm(1);
+      const leftLeg = createLeg(-1);
+      const rightLeg = createLeg(1);
+
+      // عناصر الآلة حسب التمرين
+      const machineGroup = new THREE.Group();
+      root.add(machineGroup);
+
+      const seatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.56), machineMat);
+      seatMesh.position.set(0, 0.85, 0);
+      machineGroup.add(seatMesh);
+
+      const backrestMesh = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.09), machineMat);
+      backrestMesh.position.set(0, 1.24, -0.22);
+      machineGroup.add(backrestMesh);
+
+      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.15, 14), cableMat);
+      barMesh.rotation.z = Math.PI / 2;
+      barMesh.position.set(0, 1.4, 0.45);
+      machineGroup.add(barMesh);
+
+      if (mode3d === "leg_press") {
+        root.position.set(0, -0.25, 0);
+        torsoGroup.rotation.x = -0.55;
+        leftLeg.hipGroup.rotation.x = -1.2;
+        rightLeg.hipGroup.rotation.x = -1.2;
+        barMesh.scale.set(1.2, 1, 1);
+      } else if (mode3d === "leg_curl") {
+        torsoGroup.rotation.x = 1.35;
+        pelvis.position.set(0, 0.95, -0.15);
+        torsoGroup.position.set(0, 1.0, -0.15);
+      }
+
+      g3dScene = scene;
+      g3dCamera = camera;
+      g3dRenderer = renderer;
+      g3dRig = {
+        mode3d,
+        root,
+        torsoGroup,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        barMesh
+      };
+
+      reset3DCamera();
+      return { scene, camera, renderer };
+    } catch (_) {
+      fallback.style.display = "block";
+      return null;
     }
   }
 
-  function openOfflineGuide(idOrName) {
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    activeGuideEx = all.find(x => x.id === idOrName) || resolveExerciseGuide(idOrName);
-    activeVideoIndex = 0;
+  function apply3DPose(t) {
+    if (!g3dRig) return;
+    const w = 0.5 - 0.5 * Math.cos(t * 2.1); // 0 -> 1 -> 0
+    const phaseEl = document.getElementById("g3dPhaseLabel");
+    if (phaseEl) {
+      phaseEl.textContent = w > 0.55 ? "دفع / انقباض (زفير)" : "عودة بتحكم (شهيق)";
+    }
 
-    document.getElementById("ogTitle").textContent = activeGuideEx.name;
-    document.getElementById("ogMuscleBadge").textContent = activeGuideEx.muscle;
-    document.getElementById("ogSubInfo").textContent =
+    const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh } = g3dRig;
+
+    // وضع افتراضي محايد
+    torsoGroup.rotation.set(0, 0, 0);
+    leftArm.shoulderGroup.rotation.set(0, 0, 0);
+    rightArm.shoulderGroup.rotation.set(0, 0, 0);
+    leftArm.elbowGroup.rotation.set(0, 0, 0);
+    rightArm.elbowGroup.rotation.set(0, 0, 0);
+    leftLeg.hipGroup.rotation.set(0, 0, 0);
+    rightLeg.hipGroup.rotation.set(0, 0, 0);
+    leftLeg.kneeGroup.rotation.set(0, 0, 0);
+    rightLeg.kneeGroup.rotation.set(0, 0, 0);
+
+    if (mode3d === "chest_press") {
+      leftArm.shoulderGroup.rotation.x = -1.15 - w * 0.45;
+      rightArm.shoulderGroup.rotation.x = -1.15 - w * 0.45;
+      leftArm.elbowGroup.rotation.x = -1.25 + w * 0.95;
+      rightArm.elbowGroup.rotation.x = -1.25 + w * 0.95;
+      barMesh.position.set(0, 1.38, 0.32 + w * 0.34);
+    } else if (mode3d === "lat_pulldown") {
+      leftArm.shoulderGroup.rotation.x = -2.55 + w * 1.45;
+      rightArm.shoulderGroup.rotation.x = -2.55 + w * 1.45;
+      leftArm.elbowGroup.rotation.x = -0.25 - w * 0.95;
+      rightArm.elbowGroup.rotation.x = -0.25 - w * 0.95;
+      torsoGroup.rotation.x = 0.08 + w * 0.14;
+      barMesh.position.set(0, 2.15 - w * 0.85, 0.35);
+    } else if (mode3d === "shoulder_press") {
+      leftArm.shoulderGroup.rotation.x = -1.1 - w * 1.55;
+      rightArm.shoulderGroup.rotation.x = -1.1 - w * 1.55;
+      leftArm.elbowGroup.rotation.x = -1.2 + w * 0.95;
+      rightArm.elbowGroup.rotation.x = -1.2 + w * 0.95;
+      barMesh.position.set(0, 1.65 + w * 0.68, 0.25);
+    } else if (mode3d === "cable_row") {
+      torsoGroup.rotation.x = 0.25 - w * 0.32;
+      leftArm.shoulderGroup.rotation.x = -0.95 + w * 0.85;
+      rightArm.shoulderGroup.rotation.x = -0.95 + w * 0.85;
+      leftArm.elbowGroup.rotation.x = -0.35 - w * 0.9;
+      rightArm.elbowGroup.rotation.x = -0.35 - w * 0.9;
+      barMesh.position.set(0, 1.15, 0.68 - w * 0.38);
+    } else if (mode3d === "tricep_pushdown") {
+      leftArm.shoulderGroup.rotation.x = -0.25;
+      rightArm.shoulderGroup.rotation.x = -0.25;
+      leftArm.elbowGroup.rotation.x = -1.35 + w * 1.15;
+      rightArm.elbowGroup.rotation.x = -1.35 + w * 1.15;
+      barMesh.position.set(0, 1.12 - w * 0.28, 0.42);
+    } else if (mode3d === "leg_press") {
+      torsoGroup.rotation.x = -0.55;
+      leftArm.shoulderGroup.rotation.x = -0.65;
+      rightArm.shoulderGroup.rotation.x = -0.65;
+      leftLeg.hipGroup.rotation.x = -1.35 + w * 0.45;
+      rightLeg.hipGroup.rotation.x = -1.35 + w * 0.45;
+      leftLeg.kneeGroup.rotation.x = 1.45 - w * 1.05;
+      rightLeg.kneeGroup.rotation.x = 1.45 - w * 1.05;
+      barMesh.position.set(0, 0.95 + w * 0.22, 0.72 + w * 0.25);
+    } else if (mode3d === "leg_extension") {
+      leftArm.shoulderGroup.rotation.x = -0.4;
+      rightArm.shoulderGroup.rotation.x = -0.4;
+      leftLeg.hipGroup.rotation.x = -1.45;
+      rightLeg.hipGroup.rotation.x = -1.45;
+      leftLeg.kneeGroup.rotation.x = 1.35 - w * 1.15;
+      rightLeg.kneeGroup.rotation.x = 1.35 - w * 1.15;
+      barMesh.position.set(0, 0.55 + w * 0.35, 0.85);
+    } else if (mode3d === "leg_curl") {
+      torsoGroup.rotation.x = 1.35;
+      leftLeg.hipGroup.rotation.x = 0.2;
+      rightLeg.hipGroup.rotation.x = 0.2;
+      leftLeg.kneeGroup.rotation.x = 0.2 + w * 1.25;
+      rightLeg.kneeGroup.rotation.x = 0.2 + w * 1.25;
+      barMesh.position.set(0, 0.65 + w * 0.25, -0.65);
+    } else if (mode3d === "calf_raise") {
+      leftLeg.kneeGroup.rotation.x = 0.05;
+      rightLeg.kneeGroup.rotation.x = 0.05;
+      g3dRig.root.position.y = w * 0.1;
+      barMesh.position.set(0, 1.55 + w * 0.1, 0);
+    } else {
+      torsoGroup.rotation.x = w * 0.42;
+      leftArm.shoulderGroup.rotation.x = -1.3;
+      rightArm.shoulderGroup.rotation.x = -1.3;
+      leftArm.elbowGroup.rotation.x = -1.1;
+      rightArm.elbowGroup.rotation.x = -1.1;
+      barMesh.position.set(0, 1.55 - w * 0.15, 0.35);
+    }
+  }
+
+  function loop3D(ts) {
+    if (g3dLastTs !== null && g3dPlaying) {
+      g3dTime += ((ts - g3dLastTs) / 1000) * g3dSpeed;
+    }
+    g3dLastTs = ts;
+    apply3DPose(g3dTime);
+    if (g3dRenderer && g3dScene && g3dCamera) {
+      g3dRenderer.render(g3dScene, g3dCamera);
+    }
+    g3dRaf = requestAnimationFrame(loop3D);
+  }
+
+  function start3DLoop() {
+    stop3DLoop();
+    g3dPlaying = true;
+    document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
+    g3dRaf = requestAnimationFrame(loop3D);
+  }
+
+  function stop3DLoop() {
+    if (g3dRaf) {
+      cancelAnimationFrame(g3dRaf);
+      g3dRaf = null;
+    }
+    g3dLastTs = null;
+  }
+
+  function toggle3DPlay() {
+    g3dPlaying = !g3dPlaying;
+    g3dLastTs = null;
+    document.getElementById("g3dPlayBtn").textContent = g3dPlaying ? "⏸ إيقاف" : "▶ تشغيل";
+  }
+
+  function restart3DAnim() {
+    g3dTime = 0;
+    g3dLastTs = null;
+    g3dPlaying = true;
+    document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
+    apply3DPose(0);
+  }
+
+  function cycle3DSpeed() {
+    g3dSpeed = g3dSpeed === 1 ? 1.5 : (g3dSpeed === 1.5 ? 0.6 : 1);
+    document.getElementById("g3dSpeedBtn").textContent = `${g3dSpeed}x`;
+  }
+
+  function bind3DTouchOrbit() {
+    const vp = document.getElementById("stage3DViewport");
+    if (!vp || vp.dataset.boundOrbit) return;
+    vp.dataset.boundOrbit = "1";
+
+    vp.addEventListener("pointerdown", (e) => {
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      dragStart = { x: e.clientX, y: e.clientY };
+      orbitYaw += dx * 0.012;
+      orbitPitch += dy * 0.008;
+      update3DCameraPosition();
+    });
+    window.addEventListener("pointerup", () => {
+      dragStart = null;
+    });
+  }
+
+  function open3DGuide(idOrName) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    activeGuideEx = all.find(x => x.id === idOrName) || resolve3DExercise(idOrName);
+    g3dTime = 0;
+    g3dSpeed = 1;
+    document.getElementById("g3dSpeedBtn").textContent = "1x";
+
+    document.getElementById("g3dTitle").textContent = activeGuideEx.name;
+    document.getElementById("g3dMuscleBadge").textContent = activeGuideEx.muscle;
+    document.getElementById("g3dSubInfo").textContent =
       `الحصة: ${activeGuideEx.session} • المجموعات: ${activeGuideEx.sets} × ${activeGuideEx.reps}`;
 
-    document.getElementById("ogStepsList").innerHTML =
+    document.getElementById("g3dStepsList").innerHTML =
       activeGuideEx.steps.map(s => `<li>${s}</li>`).join("");
-    document.getElementById("ogMistakeBox").textContent =
+    document.getElementById("g3dMistakeBox").textContent =
       `تنبيه مهم: ${activeGuideEx.mistake}`;
 
-    renderOfflineGuideVideo();
-    document.getElementById("offlineGuideModal").classList.add("open");
+    document.getElementById("guide3DModal").classList.add("open");
+    bind3DTouchOrbit();
+    build3DExerciseScene(activeGuideEx.mode3d || activeGuideEx.id);
+    apply3DPose(0);
+    start3DLoop();
   }
 
-  function openOfflineGuideByInput() {
+  function open3DGuideByInput() {
     const val = document.getElementById("wExercise").value.trim();
     const match = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.name === val);
-    openOfflineGuide(match ? match.id : (val || "chest_press"));
+    open3DGuide(match ? match.id : (val || "chest_press"));
   }
 
-  function nextSavedVideo() {
-    activeVideoIndex++;
-    renderOfflineGuideVideo();
-  }
-
-  function prevSavedVideo() {
-    activeVideoIndex--;
-    renderOfflineGuideVideo();
-  }
-
-  function triggerRecordVideo() {
-    document.getElementById("ogRecordVideoInput").click();
-  }
-
-  function triggerPickVideo() {
-    document.getElementById("ogPickVideoInput").click();
-  }
-
-  function handleAddVideoToExercise(e) {
-    const file = e.target.files[0];
-    if (!file || !activeGuideEx) return;
-
-    if (!state.localVideos[activeGuideEx.id]) state.localVideos[activeGuideEx.id] = [];
-    state.localVideos[activeGuideEx.id].unshift({
-      name: file.name || "فيديو واقعي",
-      type: file.type || "video/mp4",
-      blob: file
-    });
-    activeVideoIndex = 0;
-    persist();
-    renderOfflineGuideVideo();
-    e.target.value = "";
-  }
-
-  function applyOfflineGuideExercise() {
+  function apply3DExercise() {
     if (!activeGuideEx) return;
     document.getElementById("wSession").value = activeGuideEx.session;
     document.getElementById("wExercise").value = activeGuideEx.name;
     document.getElementById("wSets").value = activeGuideEx.sets;
     document.getElementById("wReps").value = activeGuideEx.reps;
     updateOverloadHint();
-    closeOfflineGuideModal();
+    close3DGuideModal();
   }
 
-  function closeOfflineGuideModal() {
-    const videoEl = document.getElementById("ogVideo");
-    if (videoEl) videoEl.pause();
-    clearVideoObjectUrl();
-    document.getElementById("offlineGuideModal").classList.remove("open");
+  function close3DGuideModal() {
+    stop3DLoop();
+    if (g3dRenderer && g3dRenderer.domElement) {
+      g3dRenderer.dispose();
+    }
+    g3dRenderer = null;
+    g3dScene = null;
+    g3dCamera = null;
+    g3dRig = null;
+    document.getElementById("guide3DModal").classList.remove("open");
   }
 
   function populateMachineMatcher() {
@@ -1609,7 +1850,7 @@
     sel.innerHTML = all.map(ex => `<option value="${ex.id}">${ex.name} — ${ex.muscle}</option>`).join("");
   }
 
-  function showMatchedMachineGuide() {
+  function showMatchedMachine3D() {
     const id = document.getElementById("matchedMachineSelect").value;
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     const ex = all.find(x => x.id === id);
@@ -1618,7 +1859,7 @@
       document.getElementById("wExercise").value = ex.name;
       updateOverloadHint();
     }
-    openOfflineGuide(id);
+    open3DGuide(id);
   }
 
   function initSelects() {
