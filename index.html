@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #08 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #09 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -517,14 +517,14 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 330px;
+      height: 336px;
       border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 24%, #1e2d45 0%, #0d131f 68%, #070a10 100%);
+      background: radial-gradient(circle at 50% 22%, #233552 0%, #0d131f 68%, #070a10 100%);
       position: relative;
       touch-action: none;
       cursor: grab;
-      border: 1px solid #2a3952;
+      border: 1px solid #2d3d59;
     }
     .stage-3d-viewport:active { cursor: grabbing; }
     .muscle-hud {
@@ -700,7 +700,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #08 / 30 • 100% متراكمة</span>
+      <span>تحسين #09 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -883,6 +883,11 @@
         <div>
           <label>التكرارات</label>
           <input type="text" id="wReps" value="8-10" />
+          <div class="qty-quick-row">
+            <button type="button" class="btn-mini" onclick="setWorkoutReps('8-10')">8-10</button>
+            <button type="button" class="btn-mini" onclick="setWorkoutReps('10-12')">10-12</button>
+            <button type="button" class="btn-mini" onclick="setWorkoutReps('12-15')">12-15</button>
+          </div>
         </div>
       </div>
 
@@ -1061,7 +1066,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">08/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">09/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1072,6 +1077,7 @@
       <div class="card-title">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span>📏 تسجيل الوزن ومحيط الخصر</span>
+          <span id="latestWeightPill" class="workout-mini-badge" style="display:none;">-- كغ</span>
           <span id="measuresCountBadge" class="day-chip chip-rest">0 قياسات</span>
         </div>
         <button type="button" class="btn-mini" id="btnToggleMeasureLog" onclick="toggleMeasurementsLog()">إخفاء السجل</button>
@@ -1171,12 +1177,13 @@
           <button type="button" class="btn-mini" id="g3dPlayBtn" onclick="toggle3DPlay()">⏸ إيقاف</button>
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
+          <button type="button" class="btn-mini active-filter" id="g3dMuscleToggleBtn" onclick="toggle3DMuscleHighlight()">🔥 العضلات</button>
           <button type="button" class="btn-mini" id="g3dAutoSpinBtn" onclick="toggle3DAutoSpin()">🔄 دوران</button>
-          <button type="button" class="btn-mini" id="g3dAutoStepBtn" class="active-filter" onclick="enableAutoStepSync()">⚡ تلقائي</button>
+          <button type="button" class="btn-mini active-filter" id="g3dAutoStepBtn" onclick="enableAutoStepSync()">⚡ تلقائي</button>
           <button type="button" class="btn-mini" onclick="step3DExercise(1)">تالي ▶</button>
           <button type="button" class="btn-mini" onclick="cycleActiveStep()">الخطوة التالية ▸</button>
         </div>
-        <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء • 0%</span>
+        <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء • 0% • 2-0-2</span>
       </div>
 
       <div class="angle-bar">
@@ -1197,7 +1204,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #08 / 30 • 100% متراكمة • استوديو 3D عضلي + عدّاد تكرارات ومزامنة الخطوات</div>
+      <div class="stage-3d-hint">تحسين #09 / 30 • 100% متراكمة • استوديو 3D عضلي احترافي + إيقاع 2-0-2 وتبديل العضلات</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1694,7 +1701,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "08/30",
+      improvement: "09/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1703,7 +1710,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-08-of-30-${todayStr}.json`;
+    a.download = `muscle-man-09-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1760,7 +1767,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-08-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-09-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1953,7 +1960,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #08 / 30 • 100% متراكمة • استوديو 3D عضلي + عدّاد تكرارات ومزامنة الخطوات`;
+      `تحسين #09 / 30 • 100% متراكمة • استوديو 3D عضلي احترافي + إيقاع 2-0-2 وتبديل العضلات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2010,6 +2017,13 @@
     inp.value = next;
   }
 
+  function setWorkoutReps(val) {
+    const inp = document.getElementById("wReps");
+    if (!inp) return;
+    inp.value = val;
+    showToast(`التكرارات: ${val}`);
+  }
+
   function onWorkoutExerciseInput() {
     const val = document.getElementById("wExercise").value.trim();
     const matched = resolve3DExercise(val);
@@ -2042,6 +2056,7 @@
   let g3dRepCount = 1;
   let g3dPlaying = true;
   let g3dAutoSpin = false;
+  let g3dHighlightMuscles = true;
   let g3dSpeed = 1;
   let g3dLastTs = null;
   let orbitYaw = Math.PI * 0.82;
@@ -2137,6 +2152,16 @@
     g3dAutoSpin = !g3dAutoSpin;
     const btn = document.getElementById("g3dAutoSpinBtn");
     if (btn) btn.classList.toggle("active-filter", g3dAutoSpin);
+  }
+
+  function toggle3DMuscleHighlight() {
+    g3dHighlightMuscles = !g3dHighlightMuscles;
+    const btn = document.getElementById("g3dMuscleToggleBtn");
+    if (btn) btn.classList.toggle("active-filter", g3dHighlightMuscles);
+    if (g3dRig && typeof g3dRig.setMuscleHighlight === "function") {
+      g3dRig.setMuscleHighlight(g3dHighlightMuscles);
+    }
+    showToast(g3dHighlightMuscles ? "🔥 تم تفعيل إبراز العضلات" : "🧊 تم تخفيف إبراز العضلات");
   }
 
   function step3DExercise(dir) {
@@ -2309,7 +2334,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #08/30";
+    statusBadge.textContent = "Studio 3D • تحسين #09/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2319,7 +2344,7 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 330;
+      const height = viewport.clientHeight || 336;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
@@ -2329,7 +2354,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.24;
+      renderer.toneMappingExposure = 1.26;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2339,7 +2364,7 @@
         g3dResizeObserver = new ResizeObserver(() => {
           if (!g3dRenderer || !g3dCamera) return;
           const nw = viewport.clientWidth || 440;
-          const nh = viewport.clientHeight || 330;
+          const nh = viewport.clientHeight || 336;
           g3dCamera.aspect = nw / nh;
           g3dCamera.updateProjectionMatrix();
           g3dRenderer.setSize(nw, nh);
@@ -2354,25 +2379,25 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.05);
+      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.08);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.7);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
       keyLight.position.set(2.8, 5.4, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.05);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
       rimLight.position.set(-3.2, 3.4, 4.2);
       scene.add(rimLight);
 
-      const warmGlow = new THREE.PointLight(0xff5722, 2.0, 5.5);
+      const warmGlow = new THREE.PointLight(0xff5722, 2.1, 5.5);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.78, 4.0);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.82, 4.0);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2422,6 +2447,15 @@
       const isThigh = (mode3d === "leg_press" || mode3d === "leg_extension" || mode3d === "leg_curl");
       const isCalf = (mode3d === "calf_raise");
 
+      const primaryMeshes = [];
+      const secondaryMeshes = [];
+
+      function registerMuscleMesh(mesh, role) {
+        if (role === "primary") primaryMeshes.push(mesh);
+        else if (role === "secondary") secondaryMeshes.push(mesh);
+        return mesh;
+      }
+
       const pelvis = createLatheMuscle([[0.19, 0.84], [0.26, 0.94], [0.24, 1.04], [0.17, 1.08]], skinMat, 1.15, 0.86);
       root.add(pelvis);
 
@@ -2434,7 +2468,13 @@
       torsoGroup.position.set(0, 1.04, 0);
       root.add(torsoGroup);
 
-      const sculptedTorso = createLatheMuscle([[0.21, 0.0], [0.23, 0.16], [0.27, 0.34], [0.34, 0.52], [0.31, 0.62], [0.14, 0.66]], isAbs ? primaryHeatMat : skinMat, 1.16, 0.78);
+      const sculptedTorso = createLatheMuscle(
+        [[0.21, 0.0], [0.23, 0.16], [0.27, 0.34], [0.34, 0.52], [0.31, 0.62], [0.14, 0.66]],
+        isAbs ? primaryHeatMat : skinMat,
+        1.16,
+        0.78
+      );
+      if (isAbs) registerMuscleMesh(sculptedTorso, "primary");
       torsoGroup.add(sculptedTorso);
 
       [-1, 1].forEach((side) => {
@@ -2443,6 +2483,7 @@
         latMuscle.position.set(side * 0.165, 0.36, -0.145);
         latMuscle.rotation.z = side * -0.24;
         latMuscle.castShadow = true;
+        registerMuscleMesh(latMuscle, isLatsOrBack ? "primary" : "secondary");
         torsoGroup.add(latMuscle);
 
         const trapCap = new THREE.Mesh(new THREE.SphereGeometry(0.142, 24, 20), isLatsOrBack ? secondaryHeatMat : skinMat);
@@ -2450,12 +2491,14 @@
         trapCap.position.set(side * 0.155, 0.59, -0.075);
         trapCap.rotation.z = side * -0.18;
         trapCap.castShadow = true;
+        if (isLatsOrBack) registerMuscleMesh(trapCap, "secondary");
         torsoGroup.add(trapCap);
 
         const pecMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 18), isChest ? primaryHeatMat : skinMat);
         pecMuscle.scale.set(1.15, 0.75, 0.55);
         pecMuscle.position.set(side * 0.11, 0.47, 0.145);
         pecMuscle.castShadow = true;
+        if (isChest) registerMuscleMesh(pecMuscle, "primary");
         torsoGroup.add(pecMuscle);
       });
 
@@ -2473,22 +2516,22 @@
         shoulderGroup.position.set(side * 0.35, 0.54, 0);
         torsoGroup.add(shoulderGroup);
 
-        const delt = new THREE.Mesh(
-          new THREE.SphereGeometry(0.118, 24, 20),
-          isShoulder ? primaryHeatMat : ((isLatsOrBack || isChest) ? secondaryHeatMat : skinMat)
-        );
+        const deltRole = isShoulder ? "primary" : ((isLatsOrBack || isChest) ? "secondary" : "none");
+        const deltMat = deltRole === "primary" ? primaryHeatMat : (deltRole === "secondary" ? secondaryHeatMat : skinMat);
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.118, 24, 20), deltMat);
         delt.scale.set(1.08, 1.18, 1.08);
         delt.castShadow = true;
+        if (deltRole !== "none") registerMuscleMesh(delt, deltRole);
         shoulderGroup.add(delt);
 
-        const upperArm = createProLimb(
-          0.084,
-          0.088,
-          0.064,
-          0.36,
-          isTricep ? primaryHeatMat : ((isChest || isShoulder || isLatsOrBack) ? secondaryHeatMat : skinMat),
-          jointMat
-        );
+        const armRole = isTricep ? "primary" : ((isChest || isShoulder || isLatsOrBack) ? "secondary" : "none");
+        const armMat = armRole === "primary" ? primaryHeatMat : (armRole === "secondary" ? secondaryHeatMat : skinMat);
+        const upperArm = createProLimb(0.084, 0.088, 0.064, 0.36, armMat, jointMat);
+        if (armRole !== "none") {
+          upperArm.traverse((c) => {
+            if (c.isMesh && c.material === armMat) registerMuscleMesh(c, armRole);
+          });
+        }
         shoulderGroup.add(upperArm);
 
         const elbowGroup = new THREE.Group();
@@ -2512,14 +2555,28 @@
         hipGroup.position.set(side * 0.148, 0.92, 0);
         root.add(hipGroup);
 
-        const thigh = createProLimb(0.122, 0.128, 0.084, 0.46, isThigh ? primaryHeatMat : skinMat, jointMat);
+        const thighRole = isThigh ? "primary" : "none";
+        const thighMat = thighRole === "primary" ? primaryHeatMat : skinMat;
+        const thigh = createProLimb(0.122, 0.128, 0.084, 0.46, thighMat, jointMat);
+        if (thighRole === "primary") {
+          thigh.traverse((c) => {
+            if (c.isMesh && c.material === thighMat) registerMuscleMesh(c, "primary");
+          });
+        }
         hipGroup.add(thigh);
 
         const kneeGroup = new THREE.Group();
         kneeGroup.position.set(0, -0.46, 0);
         hipGroup.add(kneeGroup);
 
-        const calf = createProLimb(0.088, 0.095, 0.056, 0.44, isCalf ? primaryHeatMat : (mode3d === "leg_curl" ? secondaryHeatMat : skinMat), jointMat);
+        const calfRole = isCalf ? "primary" : (mode3d === "leg_curl" ? "secondary" : "none");
+        const calfMat = calfRole === "primary" ? primaryHeatMat : (calfRole === "secondary" ? secondaryHeatMat : skinMat);
+        const calf = createProLimb(0.088, 0.095, 0.056, 0.44, calfMat, jointMat);
+        if (calfRole !== "none") {
+          calf.traverse((c) => {
+            if (c.isMesh && c.material === calfMat) registerMuscleMesh(c, calfRole);
+          });
+        }
         kneeGroup.add(calf);
 
         const foot = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.068, 0.25), darkTrimMat);
@@ -2543,6 +2600,14 @@
       barMesh.castShadow = true;
       machineGroup.add(barMesh);
 
+      [-0.62, 0.62].forEach((xPos) => {
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 22), machineSteelMat);
+        plate.rotation.z = Math.PI / 2;
+        plate.position.set(xPos, 0, 0);
+        plate.castShadow = true;
+        barMesh.add(plate);
+      });
+
       const cableL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
       const cableR = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
       machineGroup.add(cableL, cableR);
@@ -2551,6 +2616,11 @@
       towerPost.position.set(0, 1.19, -0.78);
       towerPost.castShadow = true;
       machineGroup.add(towerPost);
+
+      const pulleyTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 18), chromeMat);
+      pulleyTop.rotation.z = Math.PI / 2;
+      pulleyTop.position.set(0, 2.32, -0.74);
+      machineGroup.add(pulleyTop);
 
       const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.56), padMat);
       seatPad.position.set(0, 0.68, 0.02);
@@ -2627,6 +2697,11 @@
         primaryHeatMat,
         secondaryHeatMat,
         warmGlow,
+        setMuscleHighlight(enabled) {
+          primaryMeshes.forEach((m) => { m.material = enabled ? primaryHeatMat : skinMat; });
+          secondaryMeshes.forEach((m) => { m.material = enabled ? secondaryHeatMat : skinMat; });
+          warmGlow.visible = enabled;
+        },
         update(t) {
           const cyclePhase = (t * 2.5) / (Math.PI * 2);
           const repNum = Math.max(1, Math.floor(cyclePhase) + 1);
@@ -2636,7 +2711,9 @@
             if (repEl) repEl.textContent = `تكرار #${g3dRepCount}`;
           }
 
-          const phase = (Math.sin(t * 2.5) + 1) * 0.5;
+          const sinVal = Math.sin(t * 2.5);
+          const cosVal = Math.cos(t * 2.5);
+          const phase = (sinVal + 1) * 0.5;
           const pct = Math.round(phase * 100);
           const pulse = 0.62 + phase * 0.72;
           primaryHeatMat.emissiveIntensity = pulse;
@@ -2658,7 +2735,8 @@
 
           const phaseLabel = document.getElementById("g3dPhaseLabel");
           if (phaseLabel) {
-            phaseLabel.textContent = `${phase > 0.55 ? "انقباض العضلة ⚡" : "إرجاع بتحكم ↺"} • ${pct}%`;
+            const strokeTag = cosVal >= 0 ? "انقباض ⚡" : "إرجاع ↺";
+            phaseLabel.textContent = `${strokeTag} • ${pct}% • 2-0-2`;
           }
 
           if (mode3d === "lat_pulldown") {
@@ -2768,6 +2846,8 @@
           }
         }
       };
+
+      rig.setMuscleHighlight(g3dHighlightMuscles);
 
       function startDrag(clientX, clientY) {
         dragStart = { x: clientX, y: clientY, yaw: orbitYaw, pitch: orbitPitch };
@@ -2932,7 +3012,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #08/30");
+      setGlbStatusText("Studio 3D • تحسين #09/30");
     }
   }
 
@@ -2960,11 +3040,14 @@
     g3dRepCount = 1;
     g3dPlaying = true;
     g3dAutoSpin = false;
+    g3dHighlightMuscles = true;
     g3dSpeed = 1;
     document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
     document.getElementById("g3dSpeedBtn").textContent = "1x";
     const spinBtn = document.getElementById("g3dAutoSpinBtn");
     if (spinBtn) spinBtn.classList.remove("active-filter");
+    const muscleBtn = document.getElementById("g3dMuscleToggleBtn");
+    if (muscleBtn) muscleBtn.classList.add("active-filter");
 
     document.getElementById("guide3DModal").classList.add("open");
     build3DExerciseScene(ex);
@@ -3029,7 +3112,11 @@
       ? `يتبقى ${remProAfter} غ بروتين`
       : `تحقق هدف البروتين (${Math.abs(remProAfter)} غ فائض)`;
 
-    return `بعد هذه الوجبة: ${calPart} • ${proPart}`;
+    const densityPart = mealCal > 0 && mealPro > 0
+      ? ` • كثافة البروتين: ${Math.round((mealPro / mealCal) * 1000) / 10}غ/100س`
+      : "";
+
+    return `بعد هذه الوجبة: ${calPart} • ${proPart}${densityPart}`;
   }
 
   function applyMealPreset(text, cal, pro) {
@@ -3612,6 +3699,17 @@
       countBadge.className = `day-chip ${mLen > 0 ? "chip-lower" : "chip-rest"}`;
     }
 
+    const latestW = state.measurements.find(m => typeof m.weight === "number" && !isNaN(m.weight));
+    const wPill = document.getElementById("latestWeightPill");
+    if (wPill) {
+      if (latestW) {
+        wPill.style.display = "inline-block";
+        wPill.textContent = `${latestW.weight} كغ`;
+      } else {
+        wPill.style.display = "none";
+      }
+    }
+
     const box = document.getElementById("latestMeasureSummary");
     if (!box) return;
     if (!state.measurements.length) {
@@ -4101,6 +4199,7 @@
     stepWorkoutWeight,
     clearWorkoutWeight,
     stepWorkoutSets,
+    setWorkoutReps,
     onWorkoutExerciseInput,
     open3DGuide,
     open3DGuideByInput,
@@ -4111,6 +4210,7 @@
     toggle3DPlay,
     restart3DAnim,
     cycle3DSpeed,
+    toggle3DMuscleHighlight,
     toggle3DAutoSpin,
     enableAutoStepSync,
     setActiveStep,
