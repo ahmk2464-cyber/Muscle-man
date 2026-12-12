@@ -620,7 +620,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #018 • GLB + Studio 3D</span>
+      <span>تحسين #019 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -875,7 +875,10 @@
 
   <section id="tab-stats" class="tab-page">
     <div class="card">
-      <div class="card-title"><span>📏 تسجيل الوزن ومحيط الخصر</span></div>
+      <div class="card-title">
+        <span>📏 تسجيل الوزن ومحيط الخصر</span>
+        <button type="button" class="btn-mini" id="btnToggleMeasureLog" onclick="toggleMeasurementsLog()">إخفاء السجل</button>
+      </div>
       <div class="row-2">
         <div>
           <label>الوزن الحالي (كغ)</label>
@@ -966,7 +969,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #018 • التزام التدريب + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #019 • طي سجل القياسات + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1268,6 +1271,7 @@
   let calYear = nowObj.getFullYear();
   let calMonth = nowObj.getMonth();
   let activeSuggestedPool = null;
+  let showMeasurementsLog = true;
 
   const DEFAULT_STATE = {
     targets: { cal: 1800, pro: 120, water: 8 },
@@ -1389,7 +1393,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-018';
+      const CACHE_NAME = 'muscle-man-iter-019';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1568,7 +1572,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #018 • التزام التدريب + GLB • يدعم .glb`;
+      `تحسين #019 • طي سجل القياسات + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1820,7 +1824,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #018";
+    statusBadge.textContent = "Studio 3D • تحسين #019";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2392,7 +2396,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #018");
+      setGlbStatusText("Studio 3D • تحسين #019");
     }
   }
 
@@ -2827,6 +2831,40 @@
     renderWeightChart();
   }
 
+  function toggleMeasurementsLog() {
+    showMeasurementsLog = !showMeasurementsLog;
+    renderMeasurementsLog();
+  }
+
+  function renderMeasurementsLog() {
+    const mLog = document.getElementById("measurementsLog");
+    const btn = document.getElementById("btnToggleMeasureLog");
+    if (!mLog) return;
+
+    if (btn) {
+      btn.textContent = showMeasurementsLog ? "إخفاء السجل" : `إظهار السجل (${state.measurements.length})`;
+    }
+
+    if (!showMeasurementsLog) {
+      mLog.style.display = "none";
+      return;
+    }
+
+    mLog.style.display = "block";
+    if (!state.measurements.length) {
+      mLog.innerHTML = `<small style="color:var(--muted);">لا توجد قياسات مسجلة بعد.</small>`;
+    } else {
+      mLog.innerHTML = state.measurements.map(m => `
+        <div class="list-item">
+          <div>
+            <strong>${m.weight ? m.weight + " كغ" : ""} ${m.weight && m.waist ? "•" : ""} ${m.waist ? m.waist + " سم خصر" : ""}</strong>
+            <small>${m.date}</small>
+          </div>
+          <button class="btn-danger" onclick="deleteMeasurement(${m.id})">حذف</button>
+        </div>`).join("");
+    }
+  }
+
   function saveTargets() {
     const cal = Number(document.getElementById("targetCalInput").value);
     const pro = Number(document.getElementById("targetProInput").value);
@@ -3048,6 +3086,7 @@
     renderSuggestedExercises();
     renderLatestMeasurementSummary();
     renderTrainingCommitmentSummary();
+    renderMeasurementsLog();
     updateFreeMealTargetDelta();
     updateQuickMealTargetDelta();
     updatePhotoMealTargetDelta();
@@ -3114,20 +3153,6 @@
         </div>`;
     }).join("");
 
-    const mLog = document.getElementById("measurementsLog");
-    if (!state.measurements.length) {
-      mLog.innerHTML = `<small style="color:var(--muted);">لا توجد قياسات مسجلة بعد.</small>`;
-    } else {
-      mLog.innerHTML = state.measurements.map(m => `
-        <div class="list-item">
-          <div>
-            <strong>${m.weight ? m.weight + " كغ" : ""} ${m.weight && m.waist ? "•" : ""} ${m.waist ? m.waist + " سم خصر" : ""}</strong>
-            <small>${m.date}</small>
-          </div>
-          <button class="btn-danger" onclick="deleteMeasurement(${m.id})">حذف</button>
-        </div>`).join("");
-    }
-
     document.getElementById("targetCalInput").value = targetCal;
     document.getElementById("targetProInput").value = targetPro;
     document.getElementById("targetWaterInput").value = targetWater;
@@ -3167,6 +3192,7 @@
     changeWater,
     addWorkout,
     addMeasurement,
+    toggleMeasurementsLog,
     saveTargets,
     deleteMeal,
     deleteWorkout,
