@@ -586,7 +586,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #004 • GLB + Studio 3D</span>
+      <span>تحسين #005 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -900,6 +900,7 @@
         <button type="button" class="btn-mini" onclick="setCameraPreset('back')">🔙 خلفي</button>
         <button type="button" class="btn-mini" onclick="setCameraPreset('side')">↔️ جانبي</button>
         <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
+        <button type="button" class="btn-mini" onclick="resetCameraView()">🎯 ضبط الكاميرا</button>
       </div>
 
       <div class="glb-box">
@@ -910,7 +911,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #004 • اسحب للتدوير + عجلة للزووم + تجاوب تلقائي • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #005 • ضبط الكاميرا + تجاوب تلقائي • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1333,7 +1334,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-004';
+      const CACHE_NAME = 'muscle-man-iter-005';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1492,9 +1493,8 @@
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
-    const totalCount = EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length;
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #004 • تجاوب تلقائي + 12 تمرين • يدعم .glb`;
+      `تحسين #005 • ضبط الكاميرا + 12 تمرين • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1623,6 +1623,14 @@
     update3DCameraPosition();
   }
 
+  function resetCameraView() {
+    if (activeGuideEx) {
+      setCameraPreset(activeGuideEx.defaultView || "back");
+    } else {
+      setCameraPreset("back");
+    }
+  }
+
   function createLatheMuscle(profilePoints, material, scaleX = 1, scaleZ = 1) {
     const pts = profilePoints.map(([r, y]) => new THREE.Vector2(Math.max(0.004, r), y));
     const geo = new THREE.LatheGeometry(pts, 28);
@@ -1738,7 +1746,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #004";
+    statusBadge.textContent = "Studio 3D • تحسين #005";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2331,7 +2339,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #004");
+      setGlbStatusText("Studio 3D • تحسين #005");
     }
   }
 
@@ -2889,6 +2897,7 @@
     close3DGuideModal,
     showMatchedMachine3D,
     setCameraPreset,
+    resetCameraView,
     toggle3DPlay,
     restart3DAnim,
     cycle3DSpeed,
