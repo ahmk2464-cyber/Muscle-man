@@ -608,7 +608,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #011 • GLB + Studio 3D</span>
+      <span>تحسين #012 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -807,18 +807,19 @@
     <div class="card">
       <div class="card-title"><span>🥚 أو اختر من القائمة السريعة</span></div>
       <label>اختر الطعام</label>
-      <select id="foodSelect"></select>
+      <select id="foodSelect" onchange="updateQuickMealTargetDelta()"></select>
 
       <div class="row-2">
         <div>
           <label>الكمية / الحصص</label>
-          <input type="number" id="foodQty" value="1" step="0.25" min="0.25" />
+          <input type="number" id="foodQty" value="1" step="0.25" min="0.25" oninput="updateQuickMealTargetDelta()" />
         </div>
         <div>
           <label>ملاحظة (اختياري)</label>
           <input type="text" id="foodNote" placeholder="فطور / عشاء..." />
         </div>
       </div>
+      <div class="meal-delta-note" id="quickMealTargetDelta"></div>
       <button class="btn" onclick="addMeal()">+ إضافة من القائمة</button>
     </div>
 
@@ -948,7 +949,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #011 • أثر الوجبة المصوّرة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #012 • أثر القائمة السريعة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1371,7 +1372,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-011';
+      const CACHE_NAME = 'muscle-man-iter-012';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1415,6 +1416,7 @@
     if (name === "workout") renderSuggestedExercises();
     if (name === "food") {
       updateFreeMealTargetDelta();
+      updateQuickMealTargetDelta();
       updatePhotoMealTargetDelta();
     }
   }
@@ -1549,7 +1551,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #011 • أثر الوجبة المصوّرة + GLB • يدعم .glb`;
+      `تحسين #012 • أثر القائمة السريعة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1801,7 +1803,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #011";
+    statusBadge.textContent = "Studio 3D • تحسين #012";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2373,7 +2375,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #011");
+      setGlbStatusText("Studio 3D • تحسين #012");
     }
   }
 
@@ -2480,6 +2482,21 @@
     }
 
     noteEl.textContent = buildTargetDeltaText(mealCal, mealPro);
+  }
+
+  function updateQuickMealTargetDelta() {
+    const noteEl = document.getElementById("quickMealTargetDelta");
+    if (!noteEl) return;
+
+    const idx = Number(document.getElementById("foodSelect").value || 0);
+    const qty = Math.max(0.25, Number(document.getElementById("foodQty").value || 1));
+    const item = FOOD_DB[idx] || FOOD_DB[0];
+    if (!item) return;
+
+    const mealCal = Math.round(item.cal * qty);
+    const mealPro = Math.round(item.pro * qty * 10) / 10;
+
+    noteEl.textContent = `${buildTargetDeltaText(mealCal, mealPro)} (الوجبة: ${mealCal} س | ${mealPro}غ)`;
   }
 
   function updatePhotoMealTargetDelta() {
@@ -2977,6 +2994,7 @@
     renderSuggestedExercises();
     renderLatestMeasurementSummary();
     updateFreeMealTargetDelta();
+    updateQuickMealTargetDelta();
     updatePhotoMealTargetDelta();
 
     const mealsList = document.getElementById("todayMealsList");
@@ -3073,6 +3091,7 @@
     saveAndLoadGlbModel,
     parseFreeMeal,
     updateFreeMealTargetDelta,
+    updateQuickMealTargetDelta,
     updatePhotoMealTargetDelta,
     addFreeMeal,
     addMeal,
