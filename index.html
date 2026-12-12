@@ -620,7 +620,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #017 • GLB + Studio 3D</span>
+      <span>تحسين #018 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -892,6 +892,10 @@
         <span>لا توجد قياسات مسجلة بعد</span>
       </div>
 
+      <div class="latest-measure-box" id="trainingCommitmentSummary">
+        <span>إجمالي أيام التدريب: 0 يوم • إجمالي التمارين: 0</span>
+      </div>
+
       <canvas id="weightChart" class="chart-box" width="520" height="175"></canvas>
       <div id="measurementsLog" style="margin-top: 10px;"></div>
     </div>
@@ -962,7 +966,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #017 • شارة الصور + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #018 • التزام التدريب + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1385,7 +1389,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-017';
+      const CACHE_NAME = 'muscle-man-iter-018';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1564,7 +1568,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #017 • شارة الصور + GLB • يدعم .glb`;
+      `تحسين #018 • التزام التدريب + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1816,7 +1820,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #017";
+    statusBadge.textContent = "Studio 3D • تحسين #018";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2388,7 +2392,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #017");
+      setGlbStatusText("Studio 3D • تحسين #018");
     }
   }
 
@@ -2917,6 +2921,18 @@
       </div>`;
   }
 
+  function renderTrainingCommitmentSummary() {
+    const box = document.getElementById("trainingCommitmentSummary");
+    if (!box) return;
+    const uniqueDays = new Set(state.workouts.map(w => w.date).filter(Boolean)).size;
+    const totalCount = state.workouts.length;
+    box.innerHTML = `
+      <div>
+        <strong style="color:var(--text);">التزام التدريب الإجمالي:</strong>
+        <span style="margin-right:6px;">أيام التدريب: <strong>${uniqueDays}</strong> ${uniqueDays === 1 ? "يوم" : "أيام"} • إجمالي التمارين: <strong>${totalCount}</strong></span>
+      </div>`;
+  }
+
   function renderWeightChart() {
     const canvas = document.getElementById("weightChart");
     if (!canvas) return;
@@ -3031,6 +3047,7 @@
     renderCalendar();
     renderSuggestedExercises();
     renderLatestMeasurementSummary();
+    renderTrainingCommitmentSummary();
     updateFreeMealTargetDelta();
     updateQuickMealTargetDelta();
     updatePhotoMealTargetDelta();
