@@ -310,6 +310,12 @@
       vertical-align: middle;
     }
 
+    .hydration-hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+    }
+
     .machine-match-box {
       margin-top: 10px;
       background: #11151d;
@@ -678,7 +684,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #029 • GLB + Studio 3D</span>
+      <span>تحسين #030 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -747,6 +753,7 @@
         <div class="progress-head"><span>نسبة الترطيب اليومي</span><span id="waterPct">0%</span></div>
         <div class="progress-bar"><div class="progress-fill blue" id="waterBar"></div></div>
       </div>
+      <div class="hydration-hint" id="hydrationSmartHint"></div>
     </div>
 
     <div class="card">
@@ -1043,7 +1050,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #029 • عداد المجموعات في بطاقة الماء + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #030 • مؤشر ترطيب ذكي + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1467,7 +1474,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-029';
+      const CACHE_NAME = 'muscle-man-iter-030';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1657,7 +1664,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #029 • عداد المجموعات في بطاقة الماء + GLB • يدعم .glb`;
+      `تحسين #030 • مؤشر ترطيب ذكي + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1916,7 +1923,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #029";
+    statusBadge.textContent = "Studio 3D • تحسين #030";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2488,7 +2495,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #029");
+      setGlbStatusText("Studio 3D • تحسين #030");
     }
   }
 
@@ -3197,6 +3204,20 @@
     document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
     document.getElementById("waterPct").textContent = `${waterPct}%`;
     document.getElementById("waterBar").style.width = `${waterPct}%`;
+
+    const hydrationHintEl = document.getElementById("hydrationSmartHint");
+    if (hydrationHintEl) {
+      const extraSetsCup = daySets >= 12 ? 1 : 0;
+      const suggestedTarget = targetWater + extraSetsCup;
+      const remWater = suggestedTarget - water;
+      if (remWater <= 0) {
+        hydrationHintEl.textContent = `ممتاز! حققت الترطيب المقترح (${water}/${suggestedTarget} أكواب) حتى مع ${daySets} مجموعة تدريبية.`;
+      } else if (extraSetsCup > 0) {
+        hydrationHintEl.textContent = `مقترح اليوم: ${suggestedTarget} أكواب (+1 كوب بسبب ${daySets} مجموعة) — متبقي ${remWater} ${remWater === 1 ? "كوب" : "أكواب"}.`;
+      } else {
+        hydrationHintEl.textContent = `متبقي ${remWater} ${remWater === 1 ? "كوب" : "أكواب"} لبلوغ هدف اليوم (${suggestedTarget} أكواب).`;
+      }
+    }
 
     renderCalendar();
     renderSuggestedExercises();
