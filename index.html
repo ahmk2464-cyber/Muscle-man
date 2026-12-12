@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #02 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #03 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -639,7 +639,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #02 / 30 • 100% متراكمة</span>
+      <span>تحسين #03 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -777,6 +777,7 @@
           <button type="button" class="btn-mini" onclick="startRestTimer(60)">60ث</button>
           <button type="button" class="btn-mini" onclick="startRestTimer(90)">90ث</button>
           <button type="button" class="btn-mini" onclick="startRestTimer(120)">120ث</button>
+          <button type="button" class="btn-mini" onclick="restartSelectedRestTimer()">↻ إعادة</button>
           <button type="button" class="btn-mini" onclick="stopRestTimer()">إيقاف</button>
         </div>
       </div>
@@ -876,7 +877,10 @@
     <div class="card">
       <div class="card-title">
         <span>✍️ اكتب وجبتك بحرية</span>
-        <span class="day-chip chip-lower">سريع</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn-mini" onclick="clearFreeMealDraft()">تفريغ</button>
+          <span class="day-chip chip-lower">سريع</span>
+        </div>
       </div>
 
       <div class="qty-quick-row" style="margin-bottom:8px;">
@@ -986,7 +990,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">02/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">03/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1087,10 +1091,11 @@
       </div>
 
       <div class="player-bar">
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-mini" id="g3dPlayBtn" onclick="toggle3DPlay()">⏸ إيقاف</button>
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
+          <button type="button" class="btn-mini" id="g3dAutoSpinBtn" onclick="toggle3DAutoSpin()">🔄 دوران</button>
         </div>
         <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء</span>
       </div>
@@ -1112,7 +1117,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #02 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D</div>
+      <div class="stage-3d-hint">تحسين #03 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1315,7 +1320,7 @@
           "مدّ رجليك للأعلى حتى عصر الأمامية ثم أنزلهما ببطء.",
           "حافظ على ثبات الظهر والوركين طوال التكرار."
         ],
-        mistake: "لا ترفع مؤخرتك عن المقعد بسبب وزن أثقل من اللازم."
+        mistake: "لا ترفع مؤخرتك عن المسند بسبب وزن أثقل من اللازم."
       },
       {
         id: "leg_curl",
@@ -1427,6 +1432,7 @@
   let showMeasurementsLog = true;
 
   let restInterval = null;
+  let restPresetSec = 90;
   let restRemainingSec = 90;
 
   function formatSec(sec) {
@@ -1455,7 +1461,8 @@
 
   function startRestTimer(seconds) {
     stopRestTimer();
-    restRemainingSec = seconds;
+    restPresetSec = seconds || restPresetSec || 90;
+    restRemainingSec = restPresetSec;
     const disp = document.getElementById("restTimerDisplay");
     if (disp) {
       disp.classList.remove("done");
@@ -1476,6 +1483,11 @@
         disp.textContent = formatSec(restRemainingSec);
       }
     }, 1000);
+  }
+
+  function restartSelectedRestTimer() {
+    startRestTimer(restPresetSec);
+    showToast(`↻ أعدنا مؤقت الراحة (${restPresetSec}ث)`);
   }
 
   function stopRestTimer() {
@@ -1592,7 +1604,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "02/30",
+      improvement: "03/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1601,10 +1613,10 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-02-of-30-${todayStr}.json`;
+    a.download = `muscle-man-03-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("⬇️ تم تصدير ملف النسخة الاحتياطية JSON");
+    showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
   }
 
   function importDataJson(event) {
@@ -1632,7 +1644,7 @@
         initSelects();
         persist();
         renderWeightChart();
-        showToast("✅ تم استيراد البيانات بنجاح");
+        showToast(`✅ تمت الاستعادة (${state.meals.length} وجبات • ${state.workouts.length} تمارين • ${state.measurements.length} قياسات)`);
       } catch (_) {
         showToast("⚠️ تعذر قراءة ملف JSON");
       } finally {
@@ -1658,7 +1670,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-02-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-03-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1851,7 +1863,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #02 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D`;
+      `تحسين #03 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1936,6 +1948,7 @@
   let g3dRaf = null;
   let g3dTime = 0;
   let g3dPlaying = true;
+  let g3dAutoSpin = false;
   let g3dSpeed = 1;
   let g3dLastTs = null;
   let orbitYaw = Math.PI * 0.82;
@@ -2021,6 +2034,12 @@
     } else {
       setCameraPreset("back");
     }
+  }
+
+  function toggle3DAutoSpin() {
+    g3dAutoSpin = !g3dAutoSpin;
+    const btn = document.getElementById("g3dAutoSpinBtn");
+    if (btn) btn.classList.toggle("active-filter", g3dAutoSpin);
   }
 
   function createLatheMuscle(profilePoints, material, scaleX = 1, scaleZ = 1) {
@@ -2138,7 +2157,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #02/30";
+    statusBadge.textContent = "Studio 3D • تحسين #03/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2625,6 +2644,11 @@
       }
     }
 
+    if (g3dAutoSpin && !dragStart) {
+      orbitYaw += dt * 0.65;
+      update3DCameraPosition();
+    }
+
     if (g3dRenderer && g3dScene && g3dCamera) {
       g3dRenderer.render(g3dScene, g3dCamera);
     }
@@ -2710,7 +2734,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #02/30");
+      setGlbStatusText("Studio 3D • تحسين #03/30");
     }
   }
 
@@ -2734,9 +2758,12 @@
 
     g3dTime = 0;
     g3dPlaying = true;
+    g3dAutoSpin = false;
     g3dSpeed = 1;
     document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
     document.getElementById("g3dSpeedBtn").textContent = "1x";
+    const spinBtn = document.getElementById("g3dAutoSpinBtn");
+    if (spinBtn) spinBtn.classList.remove("active-filter");
 
     document.getElementById("guide3DModal").classList.add("open");
     build3DExerciseScene(ex);
@@ -2810,6 +2837,15 @@
     document.getElementById("freeProInput").value = pro;
     document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">وجبة سريعة جاهزة (${cal} س | ${pro}غ)</span>`;
     updateFreeMealTargetDelta();
+  }
+
+  function clearFreeMealDraft() {
+    document.getElementById("freeMealText").value = "";
+    document.getElementById("freeCalInput").value = 0;
+    document.getElementById("freeProInput").value = 0;
+    document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">اكتب مكونات الوجبة بالأعلى...</span>`;
+    updateFreeMealTargetDelta();
+    showToast("تم تفريغ حقل الوجبة");
   }
 
   function stepFreeMealCal(delta) {
@@ -3201,8 +3237,8 @@
     document.getElementById("overloadBox").style.display = "none";
     clearWorkoutPhoto();
     persist();
-    startRestTimer(90);
-    showToast("✅ تم حفظ التمرين وبدأ مؤقت الراحة (90ث)");
+    startRestTimer(restPresetSec || 90);
+    showToast(`✅ تم حفظ التمرين وبدأ مؤقت الراحة (${restPresetSec || 90}ث)`);
   }
 
   function stepMeasureWeight(delta) {
@@ -3333,17 +3369,19 @@
     const upperSets7 = wWorkouts.filter(w => w.session === "Upper").reduce((s, item) => s + (Number(item.sets) || 0), 0);
     const lowerSets7 = wWorkouts.filter(w => w.session === "Lower").reduce((s, item) => s + (Number(item.sets) || 0), 0);
     const totalSets7 = upperSets7 + lowerSets7;
-    const avgCal7 = Math.round(wMeals.reduce((s, item) => s + (Number(item.cal) || 0), 0) / 7);
-    const avgPro7 = Math.round((wMeals.reduce((s, item) => s + (Number(item.pro) || 0), 0) / 7) * 10) / 10;
+    const sumCal7 = wMeals.reduce((s, item) => s + (Number(item.cal) || 0), 0);
+    const sumPro7 = Math.round(wMeals.reduce((s, item) => s + (Number(item.pro) || 0), 0) * 10) / 10;
+    const avgCal7 = Math.round(sumCal7 / 7);
+    const avgPro7 = Math.round((sumPro7 / 7) * 10) / 10;
 
     box.innerHTML = `
       <div>
-        <strong style="color:var(--text);">نطاق 7 أيام المنتهي في ${selectedDateStr}:</strong>
+        <strong style="color:var(--text);">نطاق 7 أيام المنتهي في ${selectedDateStr} (هدف الحصص: ${Math.min(4, activeTrainDays)}/4):</strong>
         <div style="margin-top:4px; color:#cbd5e1;">
           أيام التدريب: <strong>${activeTrainDays}/7</strong> • المجموعات: <strong>${totalSets7}</strong> (Upper: ${upperSets7} | Lower: ${lowerSets7})
         </div>
         <div style="margin-top:2px; color:var(--accent-2);">
-          متوسط السعرات: <strong>${avgCal7}</strong> س/يوم • متوسط البروتين: <strong>${avgPro7}</strong> غ/يوم • وجبات مصوّرة: <strong>${wPhotoMeals}</strong>
+          المجموع: <strong>${sumCal7}</strong> س • <strong>${sumPro7}</strong> غ • المتوسط: <strong>${avgCal7}</strong> س/يوم • <strong>${avgPro7}</strong> غ/يوم • مصوّرة: <strong>${wPhotoMeals}</strong>
         </div>
       </div>`;
   }
@@ -3845,11 +3883,13 @@
     toggle3DPlay,
     restart3DAnim,
     cycle3DSpeed,
+    toggle3DAutoSpin,
     setCameraPreset,
     zoom3DCamera,
     resetCameraView,
     saveAndLoadGlbModel,
     applyMealPreset,
+    clearFreeMealDraft,
     parseFreeMeal,
     stepFreeMealCal,
     stepFreeMealPro,
@@ -3868,6 +3908,7 @@
     analyzeMealPhoto,
     changeWater,
     startRestTimer,
+    restartSelectedRestTimer,
     stopRestTimer,
     addWorkout,
     stepMeasureWeight,
