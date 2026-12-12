@@ -284,6 +284,19 @@
       vertical-align: middle;
     }
 
+    .sets-mini-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(255, 179, 0, 0.16);
+      color: #ffd54f;
+      border: 1px solid rgba(255, 179, 0, 0.35);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     .water-mini-badge {
       display: inline-block;
       padding: 2px 7px;
@@ -665,7 +678,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #028 • GLB + Studio 3D</span>
+      <span>تحسين #029 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -719,6 +732,7 @@
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span id="waterMealsBadge" class="done-mini-badge">0 وجبات</span>
           <span id="waterWorkoutsBadge" class="workout-mini-badge">0 تمارين</span>
+          <span id="waterSetsBadge" class="sets-mini-badge">0 مجموعات</span>
           <span id="waterCountText">0 / 8 أكواب</span>
         </div>
       </div>
@@ -1029,7 +1043,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #028 • شارة التمارين في بطاقة الماء + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #029 • عداد المجموعات في بطاقة الماء + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1453,7 +1467,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-028';
+      const CACHE_NAME = 'muscle-man-iter-029';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1584,6 +1598,7 @@
     const selInfo = getDayInfo(selectedDateStr);
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const daySets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const dayWater = state.waterByDate[selectedDateStr] || 0;
     const dayCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const dayPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
@@ -1591,9 +1606,9 @@
     document.getElementById("selectedDayBox").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span><span class="workout-mini-badge">${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}</span><span class="water-mini-badge">💧 ${dayWater} ${dayWater === 1 ? "كوب" : "أكواب"}</span></strong>
+          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span><span class="workout-mini-badge">${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}</span><span class="sets-mini-badge">${daySets} ${daySets === 1 ? "مجموعة" : "مجموعات"}</span><span class="water-mini-badge">💧 ${dayWater} ${dayWater === 1 ? "كوب" : "أكواب"}</span></strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
-          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين • ${dayWater} أكواب</small>
+          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين (${daySets} مجموعات) • ${dayWater} أكواب</small>
         </div>
         <select style="width:auto; padding:6px 8px; font-size:0.78rem;" onchange="setCustomDayType('${selectedDateStr}', this.value)">
           <option value="" ${!state.customDayType[selectedDateStr] ? "selected" : ""}>حسب الجدول</option>
@@ -1642,7 +1657,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #028 • شارة التمارين في بطاقة الماء + GLB • يدعم .glb`;
+      `تحسين #029 • عداد المجموعات في بطاقة الماء + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1901,7 +1916,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #028";
+    statusBadge.textContent = "Studio 3D • تحسين #029";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2473,7 +2488,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #028");
+      setGlbStatusText("Studio 3D • تحسين #029");
     }
   }
 
@@ -3123,6 +3138,7 @@
 
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const daySets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const totalCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const totalPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
 
@@ -3171,6 +3187,11 @@
       waterWorkoutsBadge.textContent = `${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}`;
     }
 
+    const waterSetsBadge = document.getElementById("waterSetsBadge");
+    if (waterSetsBadge) {
+      waterSetsBadge.textContent = `${daySets} ${daySets === 1 ? "مجموعة" : "مجموعات"}`;
+    }
+
     const water = state.waterByDate[selectedDateStr] || 0;
     const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
     document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
@@ -3204,7 +3225,7 @@
     }
 
     const dayWorkoutsCount = dayWorkouts.length;
-    const dayTotalSets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
+    const dayTotalSets = daySets;
     const dayTotalVolume = Math.round(dayWorkouts.reduce((sum, w) => sum + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
 
     const dayWorkoutsBadge = document.getElementById("dayWorkoutsCountBadge");
