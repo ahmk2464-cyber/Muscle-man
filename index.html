@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #05 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #06 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -517,7 +517,7 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 320px;
+      height: 325px;
       border-radius: 12px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 24%, #1e2d45 0%, #0d131f 68%, #070a10 100%);
@@ -672,7 +672,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #05 / 30 • 100% متراكمة</span>
+      <span>تحسين #06 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -1033,7 +1033,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">05/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">06/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1135,13 +1135,15 @@
 
       <div class="player-bar">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini" onclick="step3DExercise(-1)">◀ سابق</button>
           <button type="button" class="btn-mini" id="g3dPlayBtn" onclick="toggle3DPlay()">⏸ إيقاف</button>
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
           <button type="button" class="btn-mini" id="g3dAutoSpinBtn" onclick="toggle3DAutoSpin()">🔄 دوران</button>
+          <button type="button" class="btn-mini" onclick="step3DExercise(1)">تالي ▶</button>
           <button type="button" class="btn-mini" onclick="cycleActiveStep()">الخطوة التالية ▸</button>
         </div>
-        <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء</span>
+        <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء • 0%</span>
       </div>
 
       <div class="angle-bar">
@@ -1161,7 +1163,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #05 / 30 • 100% متراكمة • استوديو 3D عضلي أدق + عضلات مساعدة</div>
+      <div class="stage-3d-hint">تحسين #06 / 30 • 100% متراكمة • استوديو 3D عضلي + نسبة انقباض وتنقل سريع</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1658,7 +1660,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "05/30",
+      improvement: "06/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1667,7 +1669,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-05-of-30-${todayStr}.json`;
+    a.download = `muscle-man-06-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1724,7 +1726,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-05-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-06-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1917,7 +1919,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #05 / 30 • 100% متراكمة • استوديو 3D عضلي أدق + عضلات مساعدة`;
+      `تحسين #06 / 30 • 100% متراكمة • استوديو 3D عضلي + نسبة انقباض وتنقل سريع`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2097,6 +2099,15 @@
     if (btn) btn.classList.toggle("active-filter", g3dAutoSpin);
   }
 
+  function step3DExercise(dir) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    if (!all.length) return;
+    const curIdx = activeGuideEx ? all.findIndex(e => e.id === activeGuideEx.id) : 0;
+    const nextIdx = (curIdx + dir + all.length) % all.length;
+    manualCameraOverride = false;
+    open3DGuide(all[nextIdx]);
+  }
+
   function renderGuideStepsHighlight() {
     if (!activeGuideEx) return;
     const listEl = document.getElementById("g3dStepsList");
@@ -2237,7 +2248,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #05/30";
+    statusBadge.textContent = "Studio 3D • تحسين #06/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2247,7 +2258,7 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 320;
+      const height = viewport.clientHeight || 325;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
@@ -2257,7 +2268,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.22;
+      renderer.toneMappingExposure = 1.24;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2267,7 +2278,7 @@
         g3dResizeObserver = new ResizeObserver(() => {
           if (!g3dRenderer || !g3dCamera) return;
           const nw = viewport.clientWidth || 440;
-          const nh = viewport.clientHeight || 320;
+          const nh = viewport.clientHeight || 325;
           g3dCamera.aspect = nw / nh;
           g3dCamera.updateProjectionMatrix();
           g3dRenderer.setSize(nw, nh);
@@ -2282,17 +2293,17 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.02);
+      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.05);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.7);
       keyLight.position.set(2.8, 5.4, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.0);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.05);
       rimLight.position.set(-3.2, 3.4, 4.2);
       scene.add(rimLight);
 
@@ -2300,7 +2311,7 @@
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.72, 3.8);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.78, 4.0);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2308,14 +2319,22 @@
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
           color: 0x0f172a,
-          roughness: 0.65,
-          metalness: 0.26
+          roughness: 0.62,
+          metalness: 0.28
         })
       );
       floorMesh.rotation.x = -Math.PI / 2;
       floorMesh.position.y = 0;
       floorMesh.receiveShadow = true;
       scene.add(floorMesh);
+
+      const ringMesh = new THREE.Mesh(
+        new THREE.RingGeometry(1.12, 1.17, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+      );
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.y = 0.004;
+      scene.add(ringMesh);
 
       const gridHelper = new THREE.GridHelper(3.4, 14, 0x334155, 0x1e293b);
       gridHelper.position.y = 0.002;
@@ -2549,6 +2568,7 @@
         warmGlow,
         update(t) {
           const phase = (Math.sin(t * 2.5) + 1) * 0.5;
+          const pct = Math.round(phase * 100);
           const pulse = 0.62 + phase * 0.72;
           primaryHeatMat.emissiveIntensity = pulse;
           secondaryHeatMat.emissiveIntensity = 0.45 + phase * 0.45;
@@ -2556,7 +2576,7 @@
 
           const phaseLabel = document.getElementById("g3dPhaseLabel");
           if (phaseLabel) {
-            phaseLabel.textContent = phase > 0.55 ? "انقباض العضلة ⚡" : "إرجاع بتحكم ↺";
+            phaseLabel.textContent = `${phase > 0.55 ? "انقباض العضلة ⚡" : "إرجاع بتحكم ↺"} • ${pct}%`;
           }
 
           if (mode3d === "lat_pulldown") {
@@ -2825,7 +2845,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #05/30");
+      setGlbStatusText("Studio 3D • تحسين #06/30");
     }
   }
 
@@ -3996,6 +4016,7 @@
     showMatchedMachine3D,
     apply3DExercise,
     close3DGuideModal,
+    step3DExercise,
     toggle3DPlay,
     restart3DAnim,
     cycle3DSpeed,
