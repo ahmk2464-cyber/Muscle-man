@@ -337,6 +337,8 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .cal-weekdays {
       display: grid;
@@ -601,7 +603,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #008 • GLB + Studio 3D</span>
+      <span>تحسين #009 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -666,7 +668,10 @@
 
     <div class="card">
       <div class="cal-header">
-        <button class="btn-mini" onclick="shiftMonth(-1)">◀ السابق</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn-mini" onclick="shiftMonth(-1)">◀ السابق</button>
+          <button type="button" class="btn-mini active-filter" id="btnJumpToday" style="display:none;" onclick="jumpToToday()">اليوم</button>
+        </div>
         <strong id="calMonthLabel" style="font-size: 0.92rem;"></strong>
         <button class="btn-mini" onclick="shiftMonth(1)">التالي ▶</button>
       </div>
@@ -936,7 +941,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #008 • عدّاد تمارين اليوم + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #009 • زر العودة لليوم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1359,7 +1364,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-008';
+      const CACHE_NAME = 'muscle-man-iter-009';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1432,6 +1437,14 @@
     renderCalendar();
   }
 
+  function jumpToToday() {
+    calYear = nowObj.getFullYear();
+    calMonth = nowObj.getMonth();
+    selectedDateStr = todayStr;
+    activeSuggestedPool = null;
+    render();
+  }
+
   function selectCalendarDate(dateStr) {
     selectedDateStr = dateStr;
     activeSuggestedPool = null;
@@ -1441,6 +1454,12 @@
   function renderCalendar() {
     const monthNames = ["يناير","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
     document.getElementById("calMonthLabel").textContent = `${monthNames[calMonth]} ${calYear}`;
+
+    const jumpBtn = document.getElementById("btnJumpToday");
+    if (jumpBtn) {
+      const notToday = selectedDateStr !== todayStr || calYear !== nowObj.getFullYear() || calMonth !== nowObj.getMonth();
+      jumpBtn.style.display = notToday ? "inline-block" : "none";
+    }
 
     const firstDow = new Date(calYear, calMonth, 1).getDay();
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -1519,7 +1538,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #008 • عدّاد تمارين اليوم + GLB • يدعم .glb`;
+      `تحسين #009 • زر العودة لليوم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1771,7 +1790,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #008";
+    statusBadge.textContent = "Studio 3D • تحسين #009";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2343,7 +2362,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #008");
+      setGlbStatusText("Studio 3D • تحسين #009");
     }
   }
 
@@ -2966,6 +2985,7 @@
   Object.assign(window, {
     switchTab,
     shiftMonth,
+    jumpToToday,
     selectCalendarDate,
     setCustomDayType,
     setSuggestedPool,
