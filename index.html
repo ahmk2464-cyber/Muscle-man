@@ -473,6 +473,19 @@
       pointer-events: none;
       z-index: 4;
     }
+    .glb-status-tag {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(10, 15, 28, 0.88);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: #a7f3d0;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      pointer-events: none;
+      z-index: 4;
+    }
     .stage-3d-fallback {
       padding: 14px;
       font-size: 0.82rem;
@@ -494,6 +507,13 @@
       justify-content: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+    .glb-box {
+      margin-top: 8px;
+      background: #0d1320;
+      border: 1px solid #24324a;
+      border-radius: 10px;
+      padding: 8px 10px;
     }
     .stage-3d-hint {
       margin-top: 6px;
@@ -549,7 +569,14 @@
     nav button.active { color: #38bdf8; font-weight: 700; }
     nav button span.ico { font-size: 1.25rem; }
   </style>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -558,7 +585,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Studio 3D • Engineering Grade</span>
+      <span>GLTF/GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -846,7 +873,7 @@
   </div>
 </div>
 
-<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D الاحترافي -->
+<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D (يدعم GLB + استوديو 3D) -->
 <div class="modal-backdrop" id="guide3DModal" onclick="close3DGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
@@ -876,7 +903,15 @@
         <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
       </div>
 
-      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • الماشينة كاملة + استوديو 3D احترافي</div>
+      <div class="glb-box">
+        <label style="margin:0 0 4px; font-size:0.74rem; color:#7dd3fc;">رابط أو مسار مجسّم .glb احترافي (اختياري):</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="glbUrlInput" style="padding:7px 9px; font-size:0.8rem;" placeholder="مثال: models/lat_pulldown.glb أو رابط .glb" />
+          <button type="button" class="btn-mini" onclick="saveAndLoadGlbModel()">تحميل .glb</button>
+        </div>
+      </div>
+
+      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • يدعم ملفات .glb + إضاءة RoomEnvironment</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -896,7 +931,11 @@
   <button onclick="switchTab('stats', this)"><span class="ico">📏</span><span>القياسات</span></button>
 </nav>
 
-<script>
+<script type="module">
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
   const FOOD_DB = [
     { name: "بيضة واحدة كبيرة (مسلوقة/مقلاة خفيفة)", cal: 72, pro: 6.3 },
     { name: "ملعقة صغيرة زيت زيتون / طبخ (5 مل)", cal: 40, pro: 0 },
@@ -936,6 +975,7 @@
         id: "chest_press",
         mode3d: "chest_press",
         defaultView: "front",
+        glbUrl: "",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
         muscle: "الصدر (Chest)",
@@ -953,6 +993,7 @@
         id: "lat_pulldown",
         mode3d: "lat_pulldown",
         defaultView: "back",
+        glbUrl: "",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
         muscle: "الظهر العريض (Lats)",
@@ -970,6 +1011,7 @@
         id: "shoulder_press",
         mode3d: "shoulder_press",
         defaultView: "back",
+        glbUrl: "",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
         muscle: "الأكتاف (Shoulders)",
@@ -987,6 +1029,7 @@
         id: "cable_row",
         mode3d: "cable_row",
         defaultView: "back",
+        glbUrl: "",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
         muscle: "منتصف الظهر (Back)",
@@ -1004,6 +1047,7 @@
         id: "tricep_pushdown",
         mode3d: "tricep_pushdown",
         defaultView: "back",
+        glbUrl: "",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
         muscle: "الترايسبس (Triceps)",
@@ -1023,6 +1067,7 @@
         id: "leg_press",
         mode3d: "leg_press",
         defaultView: "side",
+        glbUrl: "",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
@@ -1040,6 +1085,7 @@
         id: "leg_extension",
         mode3d: "leg_extension",
         defaultView: "side",
+        glbUrl: "",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
         muscle: "العضلة الرباعية (Quads)",
@@ -1057,6 +1103,7 @@
         id: "leg_curl",
         mode3d: "leg_curl",
         defaultView: "back",
+        glbUrl: "",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
         muscle: "العضلة الخلفية (Hamstrings)",
@@ -1074,6 +1121,7 @@
         id: "calf_raise",
         mode3d: "calf_raise",
         defaultView: "back",
+        glbUrl: "",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
         muscle: "السمانة (Calves)",
@@ -1091,6 +1139,7 @@
         id: "ab_crunch",
         mode3d: "ab_crunch",
         defaultView: "side",
+        glbUrl: "",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
         muscle: "البطن (Abs)",
@@ -1138,6 +1187,7 @@
     measurements: [],
     waterByDate: {},
     customDayType: {},
+    glbModels: {},
     apiKey: ""
   };
 
@@ -1192,13 +1242,15 @@
         state = {
           ...DEFAULT_STATE,
           ...savedIdb,
-          customDayType: savedIdb.customDayType || {}
+          customDayType: savedIdb.customDayType || {},
+          glbModels: savedIdb.glbModels || {}
         };
       } else if (legacyData) {
         state = {
           ...DEFAULT_STATE,
           ...legacyData,
-          customDayType: legacyData.customDayType || {}
+          customDayType: legacyData.customDayType || {},
+          glbModels: legacyData.glbModels || {}
         };
         await idbPutState(idbInstance, state);
       }
@@ -1207,7 +1259,8 @@
         state = {
           ...DEFAULT_STATE,
           ...legacyData,
-          customDayType: legacyData.customDayType || {}
+          customDayType: legacyData.customDayType || {},
+          glbModels: legacyData.glbModels || {}
         };
       }
     }
@@ -1234,7 +1287,7 @@
   function updateNetworkPill() {
     const el = document.getElementById("netStatusPill");
     if (navigator.onLine) {
-      el.textContent = "● متصل • 3D أوفلاين";
+      el.textContent = "● متصل • GLB + 3D";
       el.classList.remove("offline");
     } else {
       el.textContent = "○ أوفلاين • 3D يعمل";
@@ -1247,13 +1300,8 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-3d-studio-v6';
-      const ASSETS = [
-        './',
-        './index.html',
-        './manifest.json',
-        'https://unpkg.com/three@0.160.0/build/three.min.js'
-      ];
+      const CACHE_NAME = 'muscle-man-glb-3d-v7';
+      const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
           caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((u) => fetch(u).then((r) => r.ok ? cache.put(u, r) : null).catch(() => null))))
@@ -1413,7 +1461,7 @@
 
     const totalCount = EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length;
     document.getElementById("cacheStatusText").textContent =
-      `استوديو 3D احترافي • الماشينة كاملة • ${totalCount} تمارين وآلات`;
+      `يدعم ملفات .glb + RoomEnvironment + استوديو 3D • ${totalCount} تمارين وآلات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1457,12 +1505,15 @@
     }
   }
 
-  // محرك 3D احترافي بأسلوب استوديو هندسي متكامل
+  // محرك 3D يدعم تحميل مجسمات GLB الحقيقية عبر GLTFLoader + RoomEnvironment
   let activeGuideEx = null;
   let g3dRenderer = null;
   let g3dScene = null;
   let g3dCamera = null;
   let g3dRig = null;
+  let g3dMixer = null;
+  let g3dLoadedModel = null;
+  let g3dEnvTarget = null;
   let g3dRaf = null;
   let g3dTime = 0;
   let g3dPlaying = true;
@@ -1473,6 +1524,11 @@
   let orbitRadius = 5.65;
   let manualCameraOverride = false;
   let dragStart = null;
+
+  function getGlbUrlForExercise(exObj) {
+    if (!exObj) return "";
+    return (state.glbModels && state.glbModels[exObj.id]) || exObj.glbUrl || "";
+  }
 
   function resolve3DExercise(text) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
@@ -1566,6 +1622,72 @@
     return group;
   }
 
+  function setGlbStatusText(msg) {
+    const el = document.getElementById("glbStatusBadge");
+    if (el) el.textContent = msg;
+  }
+
+  async function tryLoadCustomGlb(url) {
+    if (!url || !g3dScene || !g3dRenderer) return false;
+    setGlbStatusText("⏳ جاري تحميل .glb...");
+    try {
+      const loader = new GLTFLoader();
+      const gltf = await loader.loadAsync(url);
+      if (!gltf || !gltf.scene || !g3dScene) return false;
+
+      if (g3dLoadedModel) {
+        g3dScene.remove(g3dLoadedModel);
+        g3dLoadedModel = null;
+      }
+      g3dMixer = null;
+
+      if (g3dRig && g3dRig.root) {
+        g3dRig.root.visible = false;
+      }
+
+      const model = gltf.scene;
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const scaleFactor = 2.35 / maxDim;
+      model.scale.setScalar(scaleFactor);
+
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      model.position.set(-center.x, -scaledBox.min.y, -center.z);
+
+      g3dScene.add(model);
+      g3dLoadedModel = model;
+
+      if (gltf.animations && gltf.animations.length > 0) {
+        g3dMixer = new THREE.AnimationMixer(model);
+        const action = g3dMixer.clipAction(gltf.animations[0]);
+        action.play();
+      }
+
+      setGlbStatusText("✅ تم تحميل مجسّم .glb");
+      return true;
+    } catch (_) {
+      if (g3dLoadedModel && g3dScene) {
+        g3dScene.remove(g3dLoadedModel);
+        g3dLoadedModel = null;
+      }
+      g3dMixer = null;
+      if (g3dRig && g3dRig.root) {
+        g3dRig.root.visible = true;
+      }
+      setGlbStatusText("Studio 3D (تعذر تحميل .glb)");
+      return false;
+    }
+  }
+
   function build3DExerciseScene(exObj) {
     const mode3d = exObj.mode3d || exObj.id;
     const viewport = document.getElementById("stage3DViewport");
@@ -1578,7 +1700,13 @@
     hud.textContent = exObj.hudLabel || exObj.muscle;
     viewport.appendChild(hud);
 
-    if (!window.THREE) {
+    const statusBadge = document.createElement("div");
+    statusBadge.id = "glbStatusBadge";
+    statusBadge.className = "glb-status-tag";
+    statusBadge.textContent = "Studio 3D جاهز";
+    viewport.appendChild(statusBadge);
+
+    if (!window.WebGLRenderingContext) {
       fallback.style.display = "block";
       return null;
     }
@@ -1595,21 +1723,27 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.15;
       viewport.appendChild(renderer.domElement);
 
-      // إضاءة استوديو هندسية متوازنة
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.05);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      g3dEnvTarget = pmrem.fromScene(roomEnv, 0.04);
+      scene.environment = g3dEnvTarget.texture;
+      roomEnv.dispose();
+      pmrem.dispose();
+
+      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
       keyLight.position.set(2.8, 5.4, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
       rimLight.position.set(-3.2, 3.4, 4.2);
       scene.add(rimLight);
 
@@ -1617,7 +1751,6 @@
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      // منصة وشبكة هندسية احترافية
       const floorMesh = new THREE.Mesh(
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
@@ -1635,52 +1768,14 @@
       gridHelper.position.y = 0.002;
       scene.add(gridHelper);
 
-      const skinMat = new THREE.MeshStandardMaterial({
-        color: 0xdbe3ee,
-        roughness: 0.34,
-        metalness: 0.05
-      });
-      const darkTrimMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.44,
-        metalness: 0.28
-      });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({
-        color: 0xff5a1f,
-        emissive: 0xff3b00,
-        emissiveIntensity: 0.85,
-        roughness: 0.24,
-        metalness: 0.08
-      });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.5,
-        roughness: 0.28,
-        metalness: 0.1
-      });
-      const machineSteelMat = new THREE.MeshStandardMaterial({
-        color: 0x283548,
-        roughness: 0.34,
-        metalness: 0.82
-      });
-      const chromeMat = new THREE.MeshStandardMaterial({
-        color: 0xcbd5e1,
-        roughness: 0.18,
-        metalness: 0.92
-      });
-      const padMat = new THREE.MeshStandardMaterial({
-        color: 0x0f172a,
-        roughness: 0.62,
-        metalness: 0.14
-      });
-      const greenBarMat = new THREE.MeshStandardMaterial({
-        color: 0x00e676,
-        emissive: 0x00c853,
-        emissiveIntensity: 0.65,
-        roughness: 0.22,
-        metalness: 0.38
-      });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.34, metalness: 0.05 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.44, metalness: 0.28 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.85, roughness: 0.24, metalness: 0.08 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5, roughness: 0.28, metalness: 0.1 });
+      const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.34, metalness: 0.82 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.18, metalness: 0.92 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.62, metalness: 0.14 });
+      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.38 });
 
       const root = new THREE.Group();
       scene.add(root);
@@ -1693,17 +1788,7 @@
       const isThigh = (mode3d === "leg_press" || mode3d === "leg_extension" || mode3d === "leg_curl");
       const isCalf = (mode3d === "calf_raise");
 
-      const pelvis = createLatheMuscle(
-        [
-          [0.19, 0.84],
-          [0.26, 0.94],
-          [0.24, 1.04],
-          [0.17, 1.08]
-        ],
-        skinMat,
-        1.15,
-        0.86
-      );
+      const pelvis = createLatheMuscle([[0.19, 0.84], [0.26, 0.94], [0.24, 1.04], [0.17, 1.08]], skinMat, 1.15, 0.86);
       root.add(pelvis);
 
       const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.19, 26), darkTrimMat);
@@ -1715,62 +1800,32 @@
       torsoGroup.position.set(0, 1.04, 0);
       root.add(torsoGroup);
 
-      const sculptedTorso = createLatheMuscle(
-        [
-          [0.21, 0.0],
-          [0.23, 0.16],
-          [0.27, 0.34],
-          [0.34, 0.52],
-          [0.31, 0.62],
-          [0.14, 0.66]
-        ],
-        isAbs ? primaryHeatMat : skinMat,
-        1.16,
-        0.78
-      );
+      const sculptedTorso = createLatheMuscle([[0.21, 0.0], [0.23, 0.16], [0.27, 0.34], [0.34, 0.52], [0.31, 0.62], [0.14, 0.66]], isAbs ? primaryHeatMat : skinMat, 1.16, 0.78);
       torsoGroup.add(sculptedTorso);
 
       [-1, 1].forEach((side) => {
-        const latMuscle = new THREE.Mesh(
-          new THREE.SphereGeometry(0.185, 26, 22),
-          isLatsOrBack ? primaryHeatMat : secondaryHeatMat
-        );
+        const latMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.185, 26, 22), isLatsOrBack ? primaryHeatMat : secondaryHeatMat);
         latMuscle.scale.set(0.88, 1.55, 0.44);
         latMuscle.position.set(side * 0.165, 0.36, -0.145);
         latMuscle.rotation.z = side * -0.24;
         latMuscle.castShadow = true;
         torsoGroup.add(latMuscle);
 
-        const trapCap = new THREE.Mesh(
-          new THREE.SphereGeometry(0.135, 22, 18),
-          isLatsOrBack ? secondaryHeatMat : skinMat
-        );
+        const trapCap = new THREE.Mesh(new THREE.SphereGeometry(0.135, 22, 18), isLatsOrBack ? secondaryHeatMat : skinMat);
         trapCap.scale.set(1.25, 0.55, 0.72);
         trapCap.position.set(side * 0.15, 0.59, -0.07);
         trapCap.rotation.z = side * -0.18;
         trapCap.castShadow = true;
         torsoGroup.add(trapCap);
 
-        const pecMuscle = new THREE.Mesh(
-          new THREE.SphereGeometry(0.148, 22, 18),
-          isChest ? primaryHeatMat : skinMat
-        );
+        const pecMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 18), isChest ? primaryHeatMat : skinMat);
         pecMuscle.scale.set(1.15, 0.75, 0.55);
         pecMuscle.position.set(side * 0.11, 0.47, 0.145);
         pecMuscle.castShadow = true;
         torsoGroup.add(pecMuscle);
       });
 
-      const neck = createLatheMuscle(
-        [
-          [0.095, 0.62],
-          [0.082, 0.70],
-          [0.088, 0.76]
-        ],
-        skinMat,
-        1.0,
-        0.95
-      );
+      const neck = createLatheMuscle([[0.095, 0.62], [0.082, 0.70], [0.088, 0.76]], skinMat, 1.0, 0.95);
       torsoGroup.add(neck);
 
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 28, 24), skinMat);
@@ -1784,10 +1839,7 @@
         shoulderGroup.position.set(side * 0.35, 0.54, 0);
         torsoGroup.add(shoulderGroup);
 
-        const delt = new THREE.Mesh(
-          new THREE.SphereGeometry(0.112, 24, 20),
-          (isShoulder || isLatsOrBack) ? primaryHeatMat : skinMat
-        );
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.112, 24, 20), (isShoulder || isLatsOrBack) ? primaryHeatMat : skinMat);
         delt.scale.set(1.05, 1.15, 1.05);
         delt.castShadow = true;
         shoulderGroup.add(delt);
@@ -1839,7 +1891,6 @@
       const leftLeg = createProLeg(-1);
       const rightLeg = createProLeg(1);
 
-      // الماشينة كاملة مع أوزان وتفاصيل هندسية
       const machineGroup = new THREE.Group();
       root.add(machineGroup);
 
@@ -1962,6 +2013,11 @@
       };
 
       setCameraPreset(exObj.defaultView || "back");
+      const glbUrl = getGlbUrlForExercise(exObj);
+      if (glbUrl) {
+        tryLoadCustomGlb(glbUrl);
+      }
+
       return { scene, camera, renderer };
     } catch (_) {
       fallback.style.display = "block";
@@ -1998,6 +2054,8 @@
         : -w * 0.15;
       update3DCameraPosition(orbitRadius + dollyOffset);
     }
+
+    if (!g3dRig.root.visible) return;
 
     const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh, cableLine } = g3dRig;
 
@@ -2092,10 +2150,15 @@
   }
 
   function loop3D(ts) {
+    let dt = 0;
     if (g3dLastTs !== null && g3dPlaying) {
-      g3dTime += ((ts - g3dLastTs) / 1000) * g3dSpeed;
+      dt = ((ts - g3dLastTs) / 1000) * g3dSpeed;
+      g3dTime += dt;
     }
     g3dLastTs = ts;
+    if (g3dMixer && dt > 0) {
+      g3dMixer.update(dt);
+    }
     apply3DPose(g3dTime);
     if (g3dRenderer && g3dScene && g3dCamera) {
       g3dRenderer.render(g3dScene, g3dCamera);
@@ -2128,6 +2191,7 @@
     g3dTime = 0;
     g3dLastTs = null;
     g3dPlaying = true;
+    if (g3dMixer) g3dMixer.setTime(0);
     document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
     apply3DPose(0);
   }
@@ -2167,6 +2231,7 @@
     g3dSpeed = 1;
     manualCameraOverride = false;
     document.getElementById("g3dSpeedBtn").textContent = "1x";
+    document.getElementById("glbUrlInput").value = getGlbUrlForExercise(activeGuideEx);
 
     document.getElementById("g3dTitle").textContent = activeGuideEx.name;
     document.getElementById("g3dMuscleBadge").textContent = activeGuideEx.muscle;
@@ -2183,6 +2248,29 @@
     build3DExerciseScene(activeGuideEx);
     apply3DPose(0);
     start3DLoop();
+  }
+
+  function saveAndLoadGlbModel() {
+    if (!activeGuideEx) return;
+    const url = document.getElementById("glbUrlInput").value.trim();
+    state.glbModels = state.glbModels || {};
+    if (url) {
+      state.glbModels[activeGuideEx.id] = url;
+    } else {
+      delete state.glbModels[activeGuideEx.id];
+    }
+    if (idbInstance) idbPutState(idbInstance, state);
+    if (url) {
+      tryLoadCustomGlb(url);
+    } else {
+      if (g3dLoadedModel && g3dScene) {
+        g3dScene.remove(g3dLoadedModel);
+        g3dLoadedModel = null;
+      }
+      g3dMixer = null;
+      if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
+      setGlbStatusText("Studio 3D جاهز");
+    }
   }
 
   function open3DGuideByInput() {
@@ -2204,6 +2292,10 @@
 
   function close3DGuideModal() {
     stop3DLoop();
+    if (g3dEnvTarget) {
+      g3dEnvTarget.dispose();
+      g3dEnvTarget = null;
+    }
     if (g3dRenderer && g3dRenderer.domElement) {
       g3dRenderer.dispose();
     }
@@ -2211,6 +2303,8 @@
     g3dScene = null;
     g3dCamera = null;
     g3dRig = null;
+    g3dMixer = null;
+    g3dLoadedModel = null;
     document.getElementById("guide3DModal").classList.remove("open");
   }
 
@@ -2711,6 +2805,41 @@
     renderSuggestedExercises();
     renderWeightChart();
   }
+
+  Object.assign(window, {
+    switchTab,
+    shiftMonth,
+    selectCalendarDate,
+    setCustomDayType,
+    setSuggestedPool,
+    selectSuggestedExercise,
+    onWorkoutExerciseInput,
+    open3DGuide,
+    open3DGuideByInput,
+    apply3DExercise,
+    close3DGuideModal,
+    showMatchedMachine3D,
+    setCameraPreset,
+    toggle3DPlay,
+    restart3DAnim,
+    cycle3DSpeed,
+    saveAndLoadGlbModel,
+    parseFreeMeal,
+    addFreeMeal,
+    addMeal,
+    deleteMeal,
+    changeWater,
+    handleWorkoutImage,
+    addWorkout,
+    handleMealImage,
+    savePhotoMeal,
+    analyzeMealPhoto,
+    addMeasurement,
+    saveTargets,
+    saveApiKey,
+    openModal,
+    closeModal
+  });
 
   updateNetworkPill();
   registerOfflineSW();
