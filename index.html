@@ -444,7 +444,7 @@
     }
 
     .stage-3d-box {
-      background: #090d16;
+      background: #070a12;
       border: 1px solid #2b3852;
       border-radius: 14px;
       padding: 10px;
@@ -452,10 +452,10 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 255px;
+      height: 265px;
       border-radius: 10px;
       overflow: hidden;
-      background: radial-gradient(circle at top, #182238 0%, #090d16 75%);
+      background: radial-gradient(circle at top, #172136 0%, #070a12 78%);
       position: relative;
       touch-action: none;
     }
@@ -471,6 +471,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .angle-bar {
+      margin-top: 6px;
+      display: flex;
+      justify-content: center;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -537,7 +544,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • 3D Exercise Guide</span>
+      <span>Upper / Lower • 3D Muscle Highlight</span>
     </div>
   </div>
   <div class="header-right">
@@ -825,7 +832,7 @@
   </div>
 </div>
 
-<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D -->
+<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D بأسلوب إضاءة العضلات -->
 <div class="modal-backdrop" id="guide3DModal" onclick="close3DGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
@@ -845,11 +852,17 @@
           <button type="button" class="btn-mini" id="g3dPlayBtn" onclick="toggle3DPlay()">⏸ إيقاف</button>
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
-          <button type="button" class="btn-mini" onclick="reset3DCamera()">🎯 زاوية أمامية</button>
         </div>
         <span id="g3dPhaseLabel" style="font-size:0.76rem; color:var(--accent-2); font-weight:700;">مرحلة الأداء</span>
       </div>
-      <div class="stage-3d-hint">اسحب بإصبعك داخل مشهد 3D لتدوير الكاميرا وفحص الزوايا والمفاصل</div>
+
+      <div class="angle-bar">
+        <button type="button" class="btn-mini" onclick="setCameraPreset('back')">🔙 خلفي</button>
+        <button type="button" class="btn-mini" onclick="setCameraPreset('side')">↔️ جانبي</button>
+        <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
+      </div>
+
+      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • الإضاءة تشتعل مع انقباض العضلة المستهدفة</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -908,6 +921,7 @@
       {
         id: "chest_press",
         mode3d: "chest_press",
+        defaultView: "front",
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
         muscle: "الصدر (Chest)",
@@ -923,6 +937,7 @@
       {
         id: "lat_pulldown",
         mode3d: "lat_pulldown",
+        defaultView: "back",
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
         muscle: "الظهر العريض (Lats)",
@@ -938,6 +953,7 @@
       {
         id: "shoulder_press",
         mode3d: "shoulder_press",
+        defaultView: "back",
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
         muscle: "الأكتاف (Shoulders)",
@@ -953,6 +969,7 @@
       {
         id: "cable_row",
         mode3d: "cable_row",
+        defaultView: "back",
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
         muscle: "منتصف الظهر (Back)",
@@ -968,6 +985,7 @@
       {
         id: "tricep_pushdown",
         mode3d: "tricep_pushdown",
+        defaultView: "back",
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
         muscle: "الترايسبس (Triceps)",
@@ -985,6 +1003,7 @@
       {
         id: "leg_press",
         mode3d: "leg_press",
+        defaultView: "side",
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
@@ -1000,6 +1019,7 @@
       {
         id: "leg_extension",
         mode3d: "leg_extension",
+        defaultView: "side",
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
         muscle: "العضلة الرباعية (Quads)",
@@ -1015,6 +1035,7 @@
       {
         id: "leg_curl",
         mode3d: "leg_curl",
+        defaultView: "back",
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
         muscle: "العضلة الخلفية (Hamstrings)",
@@ -1030,6 +1051,7 @@
       {
         id: "calf_raise",
         mode3d: "calf_raise",
+        defaultView: "back",
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
         muscle: "السمانة (Calves)",
@@ -1045,6 +1067,7 @@
       {
         id: "ab_crunch",
         mode3d: "ab_crunch",
+        defaultView: "side",
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
         muscle: "البطن (Abs)",
@@ -1200,7 +1223,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-3d-offline-v1';
+      const CACHE_NAME = 'muscle-man-3d-glow-v1';
       const ASSETS = [
         './',
         './index.html',
@@ -1365,7 +1388,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `عرض ثلاثي الأبعاد 3D متاح لكل ${EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length} تمارين وآلات (أوفلاين بعد التحميل)`;
+      `عرض ثلاثي الأبعاد 3D مع إضاءة العضلات لكل ${EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length} تمارين وآلات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1392,7 +1415,7 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // محرك العرض التعليمي ثلاثي الأبعاد Three.js
+  // محرك 3D بأسلوب إضاءة العضلات وزوايا الكاميرا
   let activeGuideEx = null;
   let g3dRenderer = null;
   let g3dScene = null;
@@ -1403,9 +1426,9 @@
   let g3dPlaying = true;
   let g3dSpeed = 1;
   let g3dLastTs = null;
-  let orbitYaw = 0.55;
-  let orbitPitch = 0.24;
-  let orbitRadius = 4.6;
+  let orbitYaw = 0.0;
+  let orbitPitch = 0.16;
+  let orbitRadius = 4.4;
   let dragStart = null;
 
   function resolve3DExercise(text) {
@@ -1424,18 +1447,28 @@
 
   function update3DCameraPosition() {
     if (!g3dCamera) return;
-    const clampedPitch = Math.max(-0.25, Math.min(1.1, orbitPitch));
+    const clampedPitch = Math.max(-0.2, Math.min(1.05, orbitPitch));
     const cx = orbitRadius * Math.cos(clampedPitch) * Math.sin(orbitYaw);
     const cy = 1.25 + orbitRadius * Math.sin(clampedPitch);
     const cz = orbitRadius * Math.cos(clampedPitch) * Math.cos(orbitYaw);
     g3dCamera.position.set(cx, cy, cz);
-    g3dCamera.lookAt(0, 1.15, 0);
+    g3dCamera.lookAt(0, 1.2, 0);
   }
 
-  function reset3DCamera() {
-    orbitYaw = 0.55;
-    orbitPitch = 0.24;
-    orbitRadius = 4.6;
+  function setCameraPreset(preset) {
+    if (preset === "back") {
+      orbitYaw = Math.PI;
+      orbitPitch = 0.12;
+      orbitRadius = 4.3;
+    } else if (preset === "side") {
+      orbitYaw = Math.PI * 0.45;
+      orbitPitch = 0.16;
+      orbitRadius = 4.6;
+    } else {
+      orbitYaw = 0.15;
+      orbitPitch = 0.18;
+      orbitRadius = 4.5;
+    }
     update3DCameraPosition();
   }
 
@@ -1452,46 +1485,50 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 255;
+      const height = viewport.clientHeight || 265;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       viewport.appendChild(renderer.domElement);
 
-      const ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+      const ambLight = new THREE.AmbientLight(0xdbeafe, 0.65);
       scene.add(ambLight);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
-      dirLight.position.set(3, 6, 4);
-      scene.add(dirLight);
-      const rimLight = new THREE.DirectionalLight(0x40c4ff, 0.6);
-      rimLight.position.set(-4, 2, -3);
-      scene.add(rimLight);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      keyLight.position.set(2.5, 5, 4.5);
+      scene.add(keyLight);
+      const backRim = new THREE.DirectionalLight(0x38bdf8, 0.85);
+      backRim.position.set(-2, 3, -4);
+      scene.add(backRim);
 
-      // أرضية شبكية ثلاثية الأبعاد
-      const grid = new THREE.GridHelper(6, 12, 0x334155, 0x1e293b);
+      const grid = new THREE.GridHelper(6, 12, 0x2b3b55, 0x151e2e);
       grid.position.y = 0;
       scene.add(grid);
 
-      // خامات الجسم والعضلة المستهدفة والآلة
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.1 });
-      const jointMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.2 });
-      const muscleMat = new THREE.MeshStandardMaterial({
-        color: 0xff5722,
-        emissive: 0xff3d00,
-        emissiveIntensity: 0.45,
-        roughness: 0.35
+      // خامات بمظهر يشبه إضاءة العضلات في الفيديو
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.42, metalness: 0.08 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.25 });
+      const glowMat = new THREE.MeshStandardMaterial({
+        color: 0xff6d00,
+        emissive: 0xff5722,
+        emissiveIntensity: 0.65,
+        roughness: 0.28
       });
-      const machineMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.6 });
-      const cableMat = new THREE.MeshStandardMaterial({ color: 0x00e676, roughness: 0.3, metalness: 0.4 });
+      const machineMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
+      const barMat = new THREE.MeshStandardMaterial({
+        color: 0x00e676,
+        emissive: 0x00c853,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.5
+      });
 
       const root = new THREE.Group();
       scene.add(root);
 
-      // بناء مجسم بشري ثلاثي الأبعاد بمفاصل حقيقية
-      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.26), bodyMat);
+      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.26), skinMat);
       pelvis.position.set(0, 1.0, 0);
       root.add(pelvis);
 
@@ -1499,30 +1536,30 @@
       torsoGroup.position.set(0, 1.1, 0);
       root.add(torsoGroup);
 
+      const isTorsoTarget = (mode3d === "chest_press" || mode3d === "cable_row" || mode3d === "lat_pulldown" || mode3d === "ab_crunch");
       const chestMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.48, 0.56, 0.28),
-        (mode3d === "chest_press" || mode3d === "cable_row" || mode3d === "lat_pulldown" || mode3d === "ab_crunch")
-          ? muscleMat
-          : bodyMat
+        new THREE.BoxGeometry(0.5, 0.58, 0.29),
+        isTorsoTarget ? glowMat : skinMat
       );
-      chestMesh.position.set(0, 0.28, 0);
+      chestMesh.position.set(0, 0.29, 0);
       torsoGroup.add(chestMesh);
 
-      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), bodyMat);
-      headMesh.position.set(0, 0.75, 0);
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.165, 22, 22), skinMat);
+      headMesh.position.set(0, 0.77, 0);
       torsoGroup.add(headMesh);
 
       function createArm(side) {
         const shoulderGroup = new THREE.Group();
-        shoulderGroup.position.set(side * 0.3, 0.48, 0);
+        shoulderGroup.position.set(side * 0.31, 0.49, 0);
         torsoGroup.add(shoulderGroup);
 
-        const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), jointMat);
+        const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 16), jointMat);
         shoulderGroup.add(shoulderJoint);
 
+        const isArmTarget = (mode3d === "shoulder_press" || mode3d === "tricep_pushdown");
         const upperArm = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.068, 0.062, 0.36, 14),
-          (mode3d === "shoulder_press" || mode3d === "tricep_pushdown") ? muscleMat : bodyMat
+          new THREE.CylinderGeometry(0.072, 0.064, 0.36, 16),
+          isArmTarget ? glowMat : skinMat
         );
         upperArm.position.set(0, -0.18, 0);
         shoulderGroup.add(upperArm);
@@ -1531,17 +1568,12 @@
         elbowGroup.position.set(0, -0.36, 0);
         shoulderGroup.add(elbowGroup);
 
-        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), jointMat);
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 16), jointMat);
         elbowGroup.add(elbowJoint);
 
-        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.34, 14), bodyMat);
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.052, 0.34, 16), skinMat);
         forearm.position.set(0, -0.17, 0);
         elbowGroup.add(forearm);
-
-        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12), cableMat);
-        handle.rotation.z = Math.PI / 2;
-        handle.position.set(0, -0.34, 0);
-        elbowGroup.add(handle);
 
         return { shoulderGroup, elbowGroup };
       }
@@ -1551,9 +1583,10 @@
         hipGroup.position.set(side * 0.14, 0.96, 0);
         root.add(hipGroup);
 
+        const isThighTarget = (mode3d === "leg_press" || mode3d === "leg_extension" || mode3d === "leg_curl");
         const thigh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.09, 0.075, 0.46, 14),
-          (mode3d === "leg_press" || mode3d === "leg_extension" || mode3d === "leg_curl") ? muscleMat : bodyMat
+          new THREE.CylinderGeometry(0.092, 0.078, 0.46, 16),
+          isThighTarget ? glowMat : skinMat
         );
         thigh.position.set(0, -0.23, 0);
         hipGroup.add(thigh);
@@ -1563,8 +1596,8 @@
         hipGroup.add(kneeGroup);
 
         const calf = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.07, 0.052, 0.44, 14),
-          mode3d === "calf_raise" ? muscleMat : bodyMat
+          new THREE.CylinderGeometry(0.072, 0.054, 0.44, 16),
+          mode3d === "calf_raise" ? glowMat : skinMat
         );
         calf.position.set(0, -0.22, 0);
         kneeGroup.add(calf);
@@ -1581,7 +1614,6 @@
       const leftLeg = createLeg(-1);
       const rightLeg = createLeg(1);
 
-      // عناصر الآلة حسب التمرين
       const machineGroup = new THREE.Group();
       root.add(machineGroup);
 
@@ -1593,7 +1625,7 @@
       backrestMesh.position.set(0, 1.24, -0.22);
       machineGroup.add(backrestMesh);
 
-      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.15, 14), cableMat);
+      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.22, 16), barMat);
       barMesh.rotation.z = Math.PI / 2;
       barMesh.position.set(0, 1.4, 0.45);
       machineGroup.add(barMesh);
@@ -1621,10 +1653,12 @@
         rightArm,
         leftLeg,
         rightLeg,
-        barMesh
+        barMesh,
+        glowMat
       };
 
-      reset3DCamera();
+      const exObj = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.mode3d === mode3d);
+      setCameraPreset((exObj && exObj.defaultView) || "back");
       return { scene, camera, renderer };
     } catch (_) {
       fallback.style.display = "block";
@@ -1634,15 +1668,19 @@
 
   function apply3DPose(t) {
     if (!g3dRig) return;
-    const w = 0.5 - 0.5 * Math.cos(t * 2.1); // 0 -> 1 -> 0
+    const w = 0.5 - 0.5 * Math.cos(t * 2.1);
     const phaseEl = document.getElementById("g3dPhaseLabel");
     if (phaseEl) {
-      phaseEl.textContent = w > 0.55 ? "دفع / انقباض (زفير)" : "عودة بتحكم (شهيق)";
+      phaseEl.textContent = w > 0.55 ? "انقباض / سحب أو دفع (زفير)" : "عودة بتحكم (شهيق)";
+    }
+
+    // إضاءة متدرجة تنبض مع انقباض العضلة مثل الفيديو
+    if (g3dRig.glowMat) {
+      g3dRig.glowMat.emissiveIntensity = 0.35 + w * 0.65;
     }
 
     const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh } = g3dRig;
 
-    // وضع افتراضي محايد
     torsoGroup.rotation.set(0, 0, 0);
     leftArm.shoulderGroup.rotation.set(0, 0, 0);
     rightArm.shoulderGroup.rotation.set(0, 0, 0);
