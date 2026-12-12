@@ -444,18 +444,18 @@
     }
 
     .stage-3d-box {
-      background: #050811;
-      border: 1px solid #2d3e5e;
+      background: #060912;
+      border: 1px solid #2e4061;
       border-radius: 14px;
       padding: 10px;
       margin-top: 10px;
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 310px;
+      height: 320px;
       border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 22%, #293859 0%, #0c1324 58%, #04070e 100%);
+      background: radial-gradient(circle at 50% 20%, #2c3e63 0%, #0d1527 60%, #050811 100%);
       position: relative;
       touch-action: none;
     }
@@ -463,7 +463,7 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(8, 12, 22, 0.86);
+      background: rgba(8, 12, 22, 0.88);
       border: 1px solid rgba(255, 112, 67, 0.65);
       color: #ffccbc;
       padding: 5px 11px;
@@ -558,7 +558,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Pro Sculpted 3D</span>
+      <span>Upper / Lower • Realistic 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -846,7 +846,7 @@
   </div>
 </div>
 
-<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D الاحترافي -->
+<!-- نافذة العرض التعليمي ثلاثي الأبعاد 3D الواقعي -->
 <div class="modal-backdrop" id="guide3DModal" onclick="close3DGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
@@ -876,7 +876,7 @@
         <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
       </div>
 
-      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • نحت عضلي متدرج (أزرق → برتقالي) + مسار حركة</div>
+      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • الماشينة كاملة + لمسة واقعية + إضاءة عضلات</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1247,7 +1247,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-3d-pro-v4';
+      const CACHE_NAME = 'muscle-man-3d-realistic-v5';
       const ASSETS = [
         './',
         './index.html',
@@ -1413,7 +1413,7 @@
 
     const totalCount = EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length;
     document.getElementById("cacheStatusText").textContent =
-      `نحت عضلي 3D محسن + إضاءة عضلية متدرجة + اقتراب كاميرا لكل ${totalCount} تمارين وآلات`;
+      `الماشينة كاملة + لمسة واقعية 3D + إضاءة عضلات لكل ${totalCount} تمارين وآلات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1457,7 +1457,7 @@
     }
   }
 
-  // محرك 3D مطور بنسبة 300%: نحت عضلي بـ LatheGeometry + تدرج أزرق/برتقالي + اقتراب كاميرا ديناميكي
+  // محرك 3D واقعي يظهر الماشينة كاملة والمجسّم بتوازن كامل
   let activeGuideEx = null;
   let g3dRenderer = null;
   let g3dScene = null;
@@ -1468,9 +1468,9 @@
   let g3dPlaying = true;
   let g3dSpeed = 1;
   let g3dLastTs = null;
-  let orbitYaw = Math.PI;
-  let orbitPitch = 0.14;
-  let orbitRadius = 3.85;
+  let orbitYaw = Math.PI * 0.82;
+  let orbitPitch = 0.22;
+  let orbitRadius = 5.65;
   let manualCameraOverride = false;
   let dragStart = null;
 
@@ -1506,28 +1506,28 @@
   function update3DCameraPosition(dynamicRadius) {
     if (!g3dCamera) return;
     const r = typeof dynamicRadius === "number" ? dynamicRadius : orbitRadius;
-    const clampedPitch = Math.max(-0.25, Math.min(1.0, orbitPitch));
+    const clampedPitch = Math.max(-0.15, Math.min(1.05, orbitPitch));
     const cx = r * Math.cos(clampedPitch) * Math.sin(orbitYaw);
-    const cy = 1.38 + r * Math.sin(clampedPitch);
+    const cy = 1.32 + r * Math.sin(clampedPitch);
     const cz = r * Math.cos(clampedPitch) * Math.cos(orbitYaw);
     g3dCamera.position.set(cx, cy, cz);
-    g3dCamera.lookAt(0, 1.36, 0);
+    g3dCamera.lookAt(0, 1.26, -0.05);
   }
 
   function setCameraPreset(preset) {
     manualCameraOverride = false;
     if (preset === "back") {
-      orbitYaw = Math.PI;
-      orbitPitch = 0.12;
-      orbitRadius = 3.65;
+      orbitYaw = Math.PI * 0.84;
+      orbitPitch = 0.22;
+      orbitRadius = 5.65;
     } else if (preset === "side") {
       orbitYaw = Math.PI * 0.48;
-      orbitPitch = 0.15;
-      orbitRadius = 4.15;
+      orbitPitch = 0.2;
+      orbitRadius = 5.85;
     } else {
-      orbitYaw = 0.08;
-      orbitPitch = 0.16;
-      orbitRadius = 4.05;
+      orbitYaw = 0.22;
+      orbitPitch = 0.22;
+      orbitRadius = 5.75;
     }
     update3DCameraPosition();
   }
@@ -1537,6 +1537,8 @@
     const geo = new THREE.LatheGeometry(pts, 28);
     const mesh = new THREE.Mesh(geo, material);
     mesh.scale.set(scaleX, 1, scaleZ);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     return mesh;
   }
 
@@ -1558,6 +1560,7 @@
 
     const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(rBelly * 0.96, 22, 18), material);
     jointSphere.position.y = -length * 0.98;
+    jointSphere.castShadow = true;
     group.add(jointSphere);
 
     return group;
@@ -1582,31 +1585,53 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 310;
+      const height = viewport.clientHeight || 320;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       viewport.appendChild(renderer.domElement);
 
-      // إضاءة احترافية متعددة المصادر (Cool Fill + Warm Rim + Key)
-      const ambLight = new THREE.AmbientLight(0xc7d2fe, 0.72);
-      scene.add(ambLight);
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-      keyLight.position.set(1.8, 4.6, -4.5);
+      // إضاءة واقعية متوازنة للمجسّم والماشينة
+      const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.95);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      keyLight.position.set(2.5, 5.2, -3.5);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
-      const coolFill = new THREE.DirectionalLight(0x60a5fa, 0.85);
-      coolFill.position.set(-2.6, 2.6, 3.8);
-      scene.add(coolFill);
-      const warmGlow = new THREE.PointLight(0xff5722, 1.85, 6.0);
+
+      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.8);
+      fillLight.position.set(-3.0, 3.2, 4.2);
+      scene.add(fillLight);
+
+      const warmGlow = new THREE.PointLight(0xff5722, 1.75, 5.5);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
+      // أرضية استوديو واقعية خفيفة أسفل الماشينة
+      const floorMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(2.6, 40),
+        new THREE.MeshStandardMaterial({
+          color: 0x111827,
+          roughness: 0.78,
+          metalness: 0.15
+        })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = 0;
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
       const skinMat = new THREE.MeshStandardMaterial({
         color: 0xdbe3ee,
-        roughness: 0.32,
+        roughness: 0.34,
         metalness: 0.05
       });
       const darkTrimMat = new THREE.MeshStandardMaterial({
@@ -1617,32 +1642,37 @@
       const primaryHeatMat = new THREE.MeshStandardMaterial({
         color: 0xff5a1f,
         emissive: 0xff3b00,
-        emissiveIntensity: 0.85,
-        roughness: 0.24,
+        emissiveIntensity: 0.82,
+        roughness: 0.25,
         metalness: 0.08
       });
       const secondaryHeatMat = new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         emissive: 0x2563eb,
-        emissiveIntensity: 0.52,
-        roughness: 0.28,
+        emissiveIntensity: 0.48,
+        roughness: 0.3,
         metalness: 0.08
       });
       const machineSteelMat = new THREE.MeshStandardMaterial({
-        color: 0x17202e,
-        roughness: 0.42,
-        metalness: 0.72
+        color: 0x283548,
+        roughness: 0.36,
+        metalness: 0.78
+      });
+      const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        roughness: 0.22,
+        metalness: 0.9
       });
       const padMat = new THREE.MeshStandardMaterial({
-        color: 0x0d1320,
-        roughness: 0.68,
-        metalness: 0.1
+        color: 0x0f172a,
+        roughness: 0.65,
+        metalness: 0.12
       });
       const greenBarMat = new THREE.MeshStandardMaterial({
         color: 0x00e676,
         emissive: 0x00c853,
-        emissiveIntensity: 0.65,
-        roughness: 0.22,
+        emissiveIntensity: 0.62,
+        roughness: 0.24,
         metalness: 0.35
       });
 
@@ -1673,9 +1703,10 @@
 
       const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.19, 26), darkTrimMat);
       shortsMesh.position.set(0, 0.94, 0);
+      shortsMesh.castShadow = true;
       root.add(shortsMesh);
 
-      // الجذع المنحوت بنعومة
+      // الجذع المنحوت
       const torsoGroup = new THREE.Group();
       torsoGroup.position.set(0, 1.04, 0);
       root.add(torsoGroup);
@@ -1695,7 +1726,7 @@
       );
       torsoGroup.add(sculptedTorso);
 
-      // عضلات الظهر العريض (Lats) ولوحي الكتف
+      // عضلات الظهر والصدر والكتف
       [-1, 1].forEach((side) => {
         const latMuscle = new THREE.Mesh(
           new THREE.SphereGeometry(0.185, 26, 22),
@@ -1704,6 +1735,7 @@
         latMuscle.scale.set(0.88, 1.55, 0.44);
         latMuscle.position.set(side * 0.165, 0.36, -0.145);
         latMuscle.rotation.z = side * -0.24;
+        latMuscle.castShadow = true;
         torsoGroup.add(latMuscle);
 
         const trapCap = new THREE.Mesh(
@@ -1713,6 +1745,7 @@
         trapCap.scale.set(1.25, 0.55, 0.72);
         trapCap.position.set(side * 0.15, 0.59, -0.07);
         trapCap.rotation.z = side * -0.18;
+        trapCap.castShadow = true;
         torsoGroup.add(trapCap);
 
         const pecMuscle = new THREE.Mesh(
@@ -1721,6 +1754,7 @@
         );
         pecMuscle.scale.set(1.15, 0.75, 0.55);
         pecMuscle.position.set(side * 0.11, 0.47, 0.145);
+        pecMuscle.castShadow = true;
         torsoGroup.add(pecMuscle);
       });
 
@@ -1740,6 +1774,7 @@
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 28, 24), skinMat);
       head.scale.set(0.88, 1.14, 0.98);
       head.position.set(0, 0.88, 0.02);
+      head.castShadow = true;
       torsoGroup.add(head);
 
       // الذراعان
@@ -1753,6 +1788,7 @@
           (isShoulder || isLatsOrBack) ? primaryHeatMat : skinMat
         );
         delt.scale.set(1.05, 1.15, 1.05);
+        delt.castShadow = true;
         shoulderGroup.add(delt);
 
         const upperArm = createProLimb(0.084, 0.088, 0.064, 0.36, isTricep ? primaryHeatMat : skinMat);
@@ -1768,6 +1804,7 @@
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 14), skinMat);
         hand.scale.set(0.85, 1.15, 0.65);
         hand.position.set(0, -0.36, 0.01);
+        hand.castShadow = true;
         elbowGroup.add(hand);
 
         return { shoulderGroup, elbowGroup };
@@ -1791,6 +1828,7 @@
 
         const foot = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.078, 0.275), darkTrimMat);
         foot.position.set(0, -0.45, 0.068);
+        foot.castShadow = true;
         kneeGroup.add(foot);
 
         return { hipGroup, kneeGroup };
@@ -1801,42 +1839,64 @@
       const leftLeg = createProLeg(-1);
       const rightLeg = createProLeg(1);
 
-      // الآلة والبار الأخضر والوسائد
+      // الماشينة كاملة (قاعدة، عمود، أوزان، ذراع علوي، بكرات، كابل، مقعد، وسائد، وبار أخضر)
       const machineGroup = new THREE.Group();
       root.add(machineGroup);
 
+      const baseFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 1.38), machineSteelMat);
+      baseFrame.position.set(0, 0.035, -0.06);
+      baseFrame.receiveShadow = true;
+      baseFrame.castShadow = true;
+      machineGroup.add(baseFrame);
+
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.095, 0.58), padMat);
       seat.position.set(0, 0.82, 0.02);
+      seat.castShadow = true;
       machineGroup.add(seat);
 
-      const seatPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.82, 18), machineSteelMat);
-      seatPost.position.set(0, 0.41, 0.02);
+      const seatPost = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.78, 18), machineSteelMat);
+      seatPost.position.set(0, 0.42, 0.02);
+      seatPost.castShadow = true;
       machineGroup.add(seatPost);
 
-      // وسائد تثبيت الفخذين في السحب العلوي
-      const thighPad = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.09, 0.14), padMat);
+      const thighPad = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.09, 0.14), padMat);
       thighPad.position.set(0, 1.14, 0.25);
+      thighPad.castShadow = true;
       machineGroup.add(thighPad);
 
-      const thighStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 12), machineSteelMat);
+      const thighStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 12), chromeMat);
       thighStrut.position.set(0, 0.98, 0.25);
       machineGroup.add(thighStrut);
 
-      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.125, 2.38, 0.125), machineSteelMat);
-      towerPost.position.set(0, 1.19, -0.6);
+      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.38, 0.14), machineSteelMat);
+      towerPost.position.set(0, 1.19, -0.62);
+      towerPost.castShadow = true;
       machineGroup.add(towerPost);
 
-      const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.105, 1.08), machineSteelMat);
-      topArm.position.set(0, 2.3, -0.08);
+      // كتلة أوزان ظاهرة على العمود الخلفي
+      const weightStack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.65, 0.22), chromeMat);
+      weightStack.position.set(0, 0.72, -0.62);
+      weightStack.castShadow = true;
+      machineGroup.add(weightStack);
+
+      const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.12), machineSteelMat);
+      topArm.position.set(0, 2.32, -0.08);
+      topArm.castShadow = true;
       machineGroup.add(topArm);
 
-      const cableLine = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1.1, 10), skinMat);
+      const pulleyWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 20), chromeMat);
+      pulleyWheel.rotation.z = Math.PI / 2;
+      pulleyWheel.position.set(0, 2.28, 0.36);
+      machineGroup.add(pulleyWheel);
+
+      const cableLine = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1.1, 10), chromeMat);
       cableLine.position.set(0, 1.75, 0.36);
       machineGroup.add(cableLine);
 
-      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.32, 20), greenBarMat);
+      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.34, 20), greenBarMat);
       barMesh.rotation.z = Math.PI / 2;
       barMesh.position.set(0, 1.35, 0.36);
+      barMesh.castShadow = true;
       machineGroup.add(barMesh);
 
       // مسار الحركة المضيء
@@ -1917,7 +1977,6 @@
       phaseEl.textContent = w > 0.55 ? "انقباض / سحب أو دفع (زفير)" : "عودة بتحكم (شهيق)";
     }
 
-    // تدرج لوني حيّ من الأزرق عند التمدد إلى البرتقالي المضيء عند الانقباض
     if (g3dRig.primaryHeatMat) {
       g3dRig.primaryHeatMat.emissiveIntensity = 0.35 + w * 0.95;
       g3dRig.primaryHeatMat.color.setRGB(
@@ -1930,16 +1989,14 @@
       g3dRig.secondaryHeatMat.emissiveIntensity = 0.3 + w * 0.55;
     }
     if (g3dRig.warmGlow) {
-      g3dRig.warmGlow.intensity = 1.1 + w * 1.35;
+      g3dRig.warmGlow.intensity = 1.1 + w * 1.2;
     }
 
-    // اقتراب تدريجي سلس للكاميرا في التمارين العلوية/السحب
     if (!manualCameraOverride && g3dCamera) {
-      const baseR = orbitRadius;
       const dollyOffset = (g3dRig.mode3d === "lat_pulldown" || g3dRig.mode3d === "cable_row" || g3dRig.mode3d === "shoulder_press")
-        ? -w * 0.55
-        : -w * 0.25;
-      update3DCameraPosition(baseR + dollyOffset);
+        ? -w * 0.35
+        : -w * 0.15;
+      update3DCameraPosition(orbitRadius + dollyOffset);
     }
 
     const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh, cableLine } = g3dRig;
@@ -2026,7 +2083,7 @@
     }
 
     if (cableLine && barMesh) {
-      const topY = 2.3;
+      const topY = 2.28;
       const barY = barMesh.position.y;
       const len = Math.max(0.15, topY - barY);
       cableLine.scale.set(1, len / 1.1, 1);
@@ -2661,3 +2718,4 @@
 </script>
 </body>
 </html>
+ج
