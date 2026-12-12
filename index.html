@@ -693,7 +693,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #051 • GLB + Studio 3D</span>
+      <span>تحسين #052 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -889,6 +889,7 @@
           <span id="dayWorkoutsAvgLoadBadge" class="done-mini-badge" style="display:none;">0 كغ/مج</span>
           <span id="dayWorkoutsTotalVolBadge" class="workout-mini-badge" style="display:none;">0 كغ×مج</span>
           <span id="dayWorkoutsVolumeBadge" class="sets-mini-badge">0 مج</span>
+          <span id="dayWorkoutsPhotoAvgBadge" class="done-mini-badge" style="display:none;">📷 0 كغ/مج</span>
           <span id="dayWorkoutsPhotoVolBadge" class="photo-badge" style="display:none;">📷 0 كغ×مج</span>
           <span id="dayWorkoutsPhotoSetsBadge" class="photo-badge" style="display:none;">📷 0 مج</span>
           <span id="dayWorkoutsPhotoShareBadge" class="workout-mini-badge" style="display:none;">📷 0%</span>
@@ -1114,7 +1115,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #051 • شارة متوسط الوزن لكل مجموعة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #052 • شارة متوسط الوزن للتمارين المصوّرة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1538,7 +1539,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-051';
+      const CACHE_NAME = 'muscle-man-iter-052';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1728,7 +1729,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #051 • شارة متوسط الوزن لكل مجموعة + GLB • يدعم .glb`;
+      `تحسين #052 • شارة متوسط الوزن للتمارين المصوّرة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2009,7 +2010,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #051";
+    statusBadge.textContent = "Studio 3D • تحسين #052";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2581,7 +2582,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #051");
+      setGlbStatusText("Studio 3D • تحسين #052");
     }
   }
 
@@ -3310,6 +3311,7 @@
     const dayWorkoutsPhotoCount = dayPhotoWorkouts.length;
     const dayPhotoSets = dayPhotoWorkouts.reduce((s, w) => s + (Number(w.sets) || 0), 0);
     const dayPhotoVol = Math.round(dayPhotoWorkouts.reduce((s, w) => s + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
+    const photoAvgLoadPerSet = dayPhotoSets > 0 && dayPhotoVol > 0 ? Math.round((dayPhotoVol / dayPhotoSets) * 10) / 10 : 0;
     const daySets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const dayTotalVolume = Math.round(dayWorkouts.reduce((sum, w) => sum + ((Number(w.weight) || 0) * (Number(w.sets) || 0)), 0) * 10) / 10;
     const avgLoadPerSet = daySets > 0 && dayTotalVolume > 0 ? Math.round((dayTotalVolume / daySets) * 10) / 10 : 0;
@@ -3492,6 +3494,15 @@
         dayWorkoutsPhotoShareBadge.textContent = `📷 ${wPhotoPct}% مصوّرة`;
       } else {
         dayWorkoutsPhotoShareBadge.style.display = "none";
+      }
+    }
+    const dayWorkoutsPhotoAvgBadge = document.getElementById("dayWorkoutsPhotoAvgBadge");
+    if (dayWorkoutsPhotoAvgBadge) {
+      if (photoAvgLoadPerSet > 0) {
+        dayWorkoutsPhotoAvgBadge.style.display = "inline-block";
+        dayWorkoutsPhotoAvgBadge.textContent = `📷 ${photoAvgLoadPerSet} كغ/مج`;
+      } else {
+        dayWorkoutsPhotoAvgBadge.style.display = "none";
       }
     }
     const dayWorkoutsPhotoVolBadge = document.getElementById("dayWorkoutsPhotoVolBadge");
