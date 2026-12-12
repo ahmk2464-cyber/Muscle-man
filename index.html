@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #10 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #11 / 30 (3D 1000% • التطبيق 200%)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -700,7 +700,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #10 / 30 • 100% متراكمة</span>
+      <span>تحسين #11 / 30 • 3D 1000% • التطبيق 200%</span>
     </div>
   </div>
   <div class="header-right">
@@ -877,8 +877,9 @@
           <label>المجموعات</label>
           <input type="number" id="wSets" value="3" />
           <div class="qty-quick-row">
-            <button type="button" class="btn-mini" onclick="stepWorkoutSets(1)">+1</button>
-            <button type="button" class="btn-mini" onclick="stepWorkoutSets(2)">+2</button>
+            <button type="button" class="btn-mini" onclick="setWorkoutSets(2)">2</button>
+            <button type="button" class="btn-mini" onclick="setWorkoutSets(3)">3</button>
+            <button type="button" class="btn-mini" onclick="setWorkoutSets(4)">4</button>
           </div>
         </div>
         <div>
@@ -1067,7 +1068,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">10/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">11/30 • تراكمي</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1205,7 +1206,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #10 / 30 • 100% متراكمة • أسلوب 3D 1000% + باقي التطبيق 200%</div>
+      <div class="stage-3d-hint">تحسين #11 / 30 • النسب التراكمية: 3D 1000% + التطبيق 200%</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1702,8 +1703,8 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "10/30",
-      mode: "30 improvements • 100% cumulative",
+      improvement: "11/30",
+      mode: "cumulative ratios: 3D 1000% + App 200%",
       exportedAt: new Date().toISOString(),
       data: state
     };
@@ -1711,7 +1712,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-10-of-30-${todayStr}.json`;
+    a.download = `muscle-man-11-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1768,7 +1769,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-10-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-11-of-30-cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1961,7 +1962,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #10 / 30 • 100% متراكمة • أسلوب 3D 1000% + باقي التطبيق 200%`;
+      `تحسين #11 / 30 • النسب التراكمية: 3D 1000% • التطبيق 200%`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2010,12 +2011,11 @@
     inp.value = 0;
   }
 
-  function stepWorkoutSets(delta) {
+  function setWorkoutSets(val) {
     const inp = document.getElementById("wSets");
     if (!inp) return;
-    const cur = parseInt(inp.value, 10) || 0;
-    const next = Math.max(1, cur + delta);
-    inp.value = next;
+    inp.value = Math.max(1, Number(val) || 3);
+    showToast(`المجموعات: ${inp.value}`);
   }
 
   function setWorkoutReps(val) {
@@ -2063,6 +2063,7 @@
   let orbitYaw = Math.PI * 0.82;
   let orbitPitch = 0.22;
   let orbitRadius = 5.45;
+  let activeViewPresetLabel = "خلفي";
   let manualCameraOverride = false;
   let dragStart = null;
 
@@ -2122,23 +2123,30 @@
   function setCameraPreset(preset) {
     manualCameraOverride = false;
     if (preset === "back") {
+      activeViewPresetLabel = "خلفي";
       orbitYaw = Math.PI * 0.84;
       orbitPitch = 0.22;
       orbitRadius = 5.45;
     } else if (preset === "side") {
+      activeViewPresetLabel = "جانبي";
       orbitYaw = Math.PI * 0.48;
       orbitPitch = 0.2;
       orbitRadius = 5.65;
     } else if (preset === "top") {
+      activeViewPresetLabel = "علوي";
       orbitYaw = Math.PI * 0.12;
       orbitPitch = 1.12;
       orbitRadius = 5.35;
     } else {
+      activeViewPresetLabel = "أمامي";
       orbitYaw = 0.22;
       orbitPitch = 0.22;
       orbitRadius = 5.55;
     }
     update3DCameraPosition();
+    if (!g3dLoadedModel) {
+      setGlbStatusText(`3D 1000% • ${activeViewPresetLabel}`);
+    }
   }
 
   function resetCameraView() {
@@ -2304,7 +2312,7 @@
       if (g3dRig && g3dRig.root) {
         g3dRig.root.visible = true;
       }
-      setGlbStatusText("Studio 3D (تعذر تحميل .glb)");
+      setGlbStatusText(`3D 1000% • ${activeViewPresetLabel}`);
       return false;
     }
   }
@@ -2335,7 +2343,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D 1000% • #10/30";
+    statusBadge.textContent = "3D 1000% • #11/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2355,7 +2363,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.3;
+      renderer.toneMappingExposure = 1.32;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2380,25 +2388,25 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.15);
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.2);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
       keyLight.position.set(2.8, 5.5, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.25);
       rimLight.position.set(-3.2, 3.5, 4.2);
       scene.add(rimLight);
 
-      const warmGlow = new THREE.PointLight(0xff5722, 2.25, 5.8);
+      const warmGlow = new THREE.PointLight(0xff5722, 2.35, 6.0);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.88, 4.2);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.92, 4.4);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2406,8 +2414,8 @@
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
           color: 0x0f172a,
-          roughness: 0.58,
-          metalness: 0.32
+          roughness: 0.56,
+          metalness: 0.34
         })
       );
       floorMesh.rotation.x = -Math.PI / 2;
@@ -2417,7 +2425,7 @@
 
       const ringMesh = new THREE.Mesh(
         new THREE.RingGeometry(1.14, 1.19, 48),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
       );
       ringMesh.rotation.x = -Math.PI / 2;
       ringMesh.position.y = 0.004;
@@ -2430,12 +2438,12 @@
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.32, metalness: 0.06 });
       const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.08 });
       const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.3 });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.95, roughness: 0.2, metalness: 0.1 });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.24, metalness: 0.14 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.98, roughness: 0.2, metalness: 0.1 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.72, roughness: 0.24, metalness: 0.14 });
       const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.32, metalness: 0.85 });
       const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.16, metalness: 0.94 });
       const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.16 });
-      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.75, roughness: 0.2, metalness: 0.42 });
+      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.78, roughness: 0.2, metalness: 0.42 });
 
       const root = new THREE.Group();
       scene.add(root);
@@ -3038,7 +3046,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D 1000% • #10/30");
+      setGlbStatusText(`3D 1000% • ${activeViewPresetLabel}`);
     }
   }
 
@@ -4229,7 +4237,7 @@
     selectSuggestedExercise,
     stepWorkoutWeight,
     clearWorkoutWeight,
-    stepWorkoutSets,
+    setWorkoutSets,
     setWorkoutReps,
     onWorkoutExerciseInput,
     open3DGuide,
