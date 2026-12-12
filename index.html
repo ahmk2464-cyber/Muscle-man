@@ -451,12 +451,11 @@
       margin-top: 10px;
       text-align: center;
     }
-    .real-clip-box img.clip-photo {
+    .real-clip-box video.clip-video {
       width: 100%;
-      max-height: 230px;
-      object-fit: cover;
+      max-height: 240px;
       border-radius: 10px;
-      background: #121722;
+      background: #000;
       display: none;
     }
     .offline-card-banner {
@@ -543,7 +542,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • Offline Library</span>
+      <span>Upper / Lower • Offline Video</span>
     </div>
   </div>
   <div class="header-right">
@@ -622,7 +621,7 @@
     </div>
   </section>
 
-  <!-- 2. التمارين والماشينات ومكتبة اللقطات المحلية -->
+  <!-- 2. التمارين والماشينات ومكتبة الفيديو الأوفلاين -->
   <section id="tab-workout" class="tab-page">
     <div class="card">
       <div class="card-title">
@@ -634,7 +633,7 @@
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
         <small id="suggestedSubtitle" style="color:var(--muted); flex:1;"></small>
-        <button type="button" class="btn-mini" id="cacheAllBtn" onclick="cacheAllExerciseClips()">💾 حفظ اللقطات أوفلاين</button>
+        <button type="button" class="btn-mini" id="cacheAllBtn" onclick="cacheAllDemoVideos()">🎬 تخزين الفيديوهات أوفلاين</button>
       </div>
       <small id="cacheStatusText" style="color:var(--accent-2); display:block; margin-bottom:6px;"></small>
       <div id="suggestedExercisesList"></div>
@@ -651,7 +650,7 @@
       <label>اسم التمرين أو الآلة</label>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
-        <button type="button" class="btn-play" onclick="openOfflineGuideByInput()">📸 دليل ولقطات</button>
+        <button type="button" class="btn-play" onclick="openOfflineGuideByInput()">🎬 فيديو ودليل</button>
       </div>
       <div class="overload-box" id="overloadBox"></div>
 
@@ -670,7 +669,7 @@
         </div>
       </div>
 
-      <label>صوّر الماشينة أو اختر صورتها (تُحفظ محلياً في التطبيق)</label>
+      <label>صوّر الماشينة أو اختر صورتها</label>
       <input type="file" id="wCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleWorkoutImage(event)" />
       <input type="file" id="wGalInput" accept="image/*" style="display:none;" onchange="handleWorkoutImage(event)" />
       <div class="media-actions">
@@ -681,12 +680,11 @@
 
       <div class="machine-match-box" id="machineMatchBox">
         <small style="color:var(--accent-2); font-weight:700; display:block; margin-bottom:6px;">
-          اربط الصورة بالماشين التي صوّرتها واحفظها داخل مكتبة التطبيق (أوفلاين):
+          افتح مكتبة الفيديو الخاصة بالماشين لتصوير أو إضافة فيديو أوفلاين لها:
         </small>
         <select id="matchedMachineSelect"></select>
-        <div class="row-2" style="margin-top:8px;">
-          <button type="button" class="btn-mini btn-green" onclick="savePhotoToExerciseLibrary()">💾 حفظ في مكتبة الماشين</button>
-          <button type="button" class="btn-mini" onclick="showMatchedMachineGuide()">▶ فتح دليل الماشين</button>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn-mini" style="width:100%;" onclick="showMatchedMachineGuide()">🎬 فتح فيديو ودليل الماشين</button>
         </div>
       </div>
 
@@ -835,33 +833,35 @@
   </div>
 </div>
 
-<!-- نافذة دليل التمرين واللقطات المحفوظة داخل التطبيق (أوفلاين) -->
+<!-- نافذة لقطات الفيديو الحقيقية الأوفلاين ودليل التمرين -->
 <div class="modal-backdrop" id="offlineGuideModal" onclick="closeOfflineGuideModal()">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="card-title" style="margin-bottom: 4px;">
-      <span id="ogTitle">دليل التمرين</span>
+      <span id="ogTitle">دليل وفيديو التمرين</span>
       <span id="ogMuscleBadge" class="day-chip chip-upper">...</span>
     </div>
     <small id="ogSubInfo" style="color: var(--muted); display: block;"></small>
 
     <div class="real-clip-box">
-      <img id="ogPhoto" class="clip-photo" src="" alt="لقطة محفوظة داخل التطبيق" />
+      <video id="ogVideo" class="clip-video" controls playsinline loop muted preload="metadata"></video>
 
       <div id="ogFallbackCard" class="offline-card-banner">
         <strong id="ogTargetMuscleTitle">العضلة المستهدفة: ...</strong>
-        <span class="target-badge" id="ogModeBadge">وضع أوفلاين جاهز 100%</span>
+        <span class="target-badge" id="ogModeBadge">فيديو أوفلاين جاهز</span>
         <p id="ogMovementSummary" style="margin-top:8px; font-size:0.84rem; color:#e2e8f0; line-height:1.55;"></p>
       </div>
 
       <div class="clip-caption">
-        <span id="ogClipCounter">اللقطات المحفوظة في التطبيق: 0</span>
+        <span id="ogClipCounter">فيديوهات أوفلاين: 0</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-mini" id="ogPrevBtn" onclick="prevSavedClip()" style="display:none;">◀</button>
-          <button type="button" class="btn-mini" id="ogNextBtn" onclick="nextSavedClip()" style="display:none;">▶</button>
-          <button type="button" class="btn-mini btn-green" onclick="triggerAddClipToExercise()">+ أضف لقطة من جهازك</button>
+          <button type="button" class="btn-mini" id="ogPrevBtn" onclick="prevSavedVideo()" style="display:none;">◀</button>
+          <button type="button" class="btn-mini" id="ogNextBtn" onclick="nextSavedVideo()" style="display:none;">▶</button>
+          <button type="button" class="btn-mini" onclick="triggerRecordVideo()">🎬 صوّر فيديو</button>
+          <button type="button" class="btn-mini btn-green" onclick="triggerPickVideo()">📁 فيديو من الهاتف</button>
         </div>
       </div>
-      <input type="file" id="ogAddClipInput" accept="image/*" style="display:none;" onchange="handleAddClipToExercise(event)" />
+      <input type="file" id="ogRecordVideoInput" accept="video/*" capture="environment" style="display:none;" onchange="handleAddVideoToExercise(event)" />
+      <input type="file" id="ogPickVideoInput" accept="video/*" style="display:none;" onchange="handleAddVideoToExercise(event)" />
     </div>
 
     <ul class="guide-steps" id="ogStepsList"></ul>
@@ -915,6 +915,7 @@
     { keys: ["حلوى", "قاطو", "سكر", "شوكولاتة"], label: "حلويات/سكر", cal: 150, pro: 1.0 }
   ];
 
+  // يمكن إضافة مسارات فيديو محلية في مستودعك مثل "./videos/chest_press.mp4" داخل demoVideos
   const EXERCISE_CATALOG = {
     Upper: [
       {
@@ -924,10 +925,7 @@
         muscle: "الصدر (Chest)",
         sets: 3,
         reps: "8-12",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/192/Bench-press-1.png",
-          "https://wger.de/media/exercise-images/192/Bench-press-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "دفع المقابض للأمام من مستوى منتصف الصدر مع ثبات الكتفين على المسند.",
         steps: [
           "اضبط المقعد لتكون المقابض بمحاذاة منتصف الصدر.",
@@ -943,10 +941,7 @@
         muscle: "الظهر العريض (Lats)",
         sets: 3,
         reps: "10-12",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/158/Lat-pulldown-1.png",
-          "https://wger.de/media/exercise-images/158/Lat-pulldown-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "سحب البار العلوي نحو أعلى الصدر بتوجيه المرفقين للأسفل والجانب.",
         steps: [
           "ثبّت فخذيك تحت الوسادة وامسك البار أوسع قليلاً من الكتفين.",
@@ -962,10 +957,7 @@
         muscle: "الأكتاف (Shoulders)",
         sets: 3,
         reps: "8-12",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/119/Shoulder-press-1.png",
-          "https://wger.de/media/exercise-images/119/Shoulder-press-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "دفع المقابض للأعلى فوق مستوى الكتف مع الحفاظ على استقامة الجذع.",
         steps: [
           "اجلس بثبات وأبقِ أسفل الظهر ملامساً للمسند.",
@@ -981,10 +973,7 @@
         muscle: "منتصف الظهر (Back)",
         sets: 3,
         reps: "10-12",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/110/Seated-row-1.png",
-          "https://wger.de/media/exercise-images/110/Seated-row-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "سحب المقبض نحو البطن مع تقريب لوحي الكتف في نهاية التكرار.",
         steps: [
           "ثبّت قدميك وحافظ على استقامة الظهر أثناء السحب.",
@@ -1000,10 +989,7 @@
         muscle: "الترايسبس (Triceps)",
         sets: 3,
         reps: "12-15",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/205/Triceps-pushdown-1.png",
-          "https://wger.de/media/exercise-images/205/Triceps-pushdown-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "دفع الكيبل للأسفل بثبات كامل للكوعين لإشراك خلف الذراع فقط.",
         steps: [
           "ثبّت كوعيك بجانب الجذع ولا تحركهما للأمام أو الخلف.",
@@ -1021,10 +1007,7 @@
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
         sets: 4,
         reps: "8-12",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/159/Leg-press-1.png",
-          "https://wger.de/media/exercise-images/159/Leg-press-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "ثني الركبتين ودفع اللوحة بتحكم كامل مع إبقاء الحوض ثابتاً على المقعد.",
         steps: [
           "ضع قدميك بعرض الكتفين على اللوحة وثبّت الحوض والظهر على المقعد.",
@@ -1040,10 +1023,7 @@
         muscle: "العضلة الرباعية (Quads)",
         sets: 3,
         reps: "12-15",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/115/Leg-extensions-1.png",
-          "https://wger.de/media/exercise-images/115/Leg-extensions-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "مدّ الساقين للأعلى من وضعية الجلوس لاستهداف مقدمة الفخذ.",
         steps: [
           "اجلس واضبط محور الركبة مع مفصل الآلة والوسادة فوق الكاحل.",
@@ -1059,10 +1039,7 @@
         muscle: "العضلة الخلفية (Hamstrings)",
         sets: 3,
         reps: "10-15",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/154/Leg-curls-1.png",
-          "https://wger.de/media/exercise-images/154/Leg-curls-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "ثني الساقين نحو الخلف/الأعلى لعصر العضلة الخلفية للفخذ.",
         steps: [
           "ثبّت جسمك واجعل الوسادة خلف الكاحل.",
@@ -1078,10 +1055,7 @@
         muscle: "السمانة (Calves)",
         sets: 4,
         reps: "12-15",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/146/Calf-raises-1.png",
-          "https://wger.de/media/exercise-images/146/Calf-raises-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "الصعود على أطراف القدمين والهبوط البطيء بالكعبين لتمديد وعصر السمانة.",
         steps: [
           "ضع مقدمة القدمين على الحافة وثبّت الكتفين/الفخذين تحت الوسادة.",
@@ -1097,10 +1071,7 @@
         muscle: "البطن (Abs)",
         sets: 3,
         reps: "12-15",
-        remoteClips: [
-          "https://wger.de/media/exercise-images/91/Crunches-1.png",
-          "https://wger.de/media/exercise-images/91/Crunches-2.png"
-        ],
+        demoVideos: [],
         movementSummary: "انقباض عضلات البطن ولفّ الجذع للأمام بتحكم دون شد الرقبة.",
         steps: [
           "انقبض بالبطن ولفّ الجذع للأمام مع زفير هادئ.",
@@ -1143,7 +1114,7 @@
     measurements: [],
     waterByDate: {},
     customDayType: {},
-    localClips: {}, // { exerciseId: [dataUrl1, dataUrl2, ...] } مخزنة محلياً داخل التطبيق
+    localVideos: {}, // { exerciseId: [ { name, type, blob } ] } لقطات فيديو حقيقية مخزّنة أوفلاين
     apiKey: ""
   };
 
@@ -1199,14 +1170,14 @@
           ...DEFAULT_STATE,
           ...savedIdb,
           customDayType: savedIdb.customDayType || {},
-          localClips: savedIdb.localClips || {}
+          localVideos: savedIdb.localVideos || {}
         };
       } else if (legacyData) {
         state = {
           ...DEFAULT_STATE,
           ...legacyData,
           customDayType: legacyData.customDayType || {},
-          localClips: legacyData.localClips || {}
+          localVideos: legacyData.localVideos || {}
         };
         await idbPutState(idbInstance, state);
       }
@@ -1216,7 +1187,7 @@
           ...DEFAULT_STATE,
           ...legacyData,
           customDayType: legacyData.customDayType || {},
-          localClips: legacyData.localClips || {}
+          localVideos: legacyData.localVideos || {}
         };
       }
     }
@@ -1234,7 +1205,7 @@
         ...state,
         meals: state.meals.map(({ img, ...rest }) => rest),
         workouts: state.workouts.map(({ img, ...rest }) => rest),
-        localClips: {}
+        localVideos: {}
       };
       localStorage.setItem("muscle_man_state", JSON.stringify(lite));
     } catch (_) {}
@@ -1244,10 +1215,10 @@
   function updateNetworkPill() {
     const el = document.getElementById("netStatusPill");
     if (navigator.onLine) {
-      el.textContent = "● متصل • أوفلاين جاهز";
+      el.textContent = "● متصل • فيديو أوفلاين";
       el.classList.remove("offline");
     } else {
-      el.textContent = "○ أوفلاين • ذاكرة محلية";
+      el.textContent = "○ أوفلاين • فيديو محلي";
       el.classList.add("offline");
     }
   }
@@ -1257,7 +1228,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-offline-v5';
+      const CACHE_NAME = 'muscle-man-offline-v6';
       self.addEventListener('install', (e) => {
         e.waitUntil(
           caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
@@ -1402,61 +1373,51 @@
     return "Upper";
   }
 
-  function getSavedClipsForExercise(exId) {
-    const arr = (state.localClips && state.localClips[exId]) || [];
+  function getSavedVideosForExercise(exId) {
+    const arr = (state.localVideos && state.localVideos[exId]) || [];
     return Array.isArray(arr) ? arr : [];
   }
 
   function updateCacheSummaryText() {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    const cachedCount = all.filter(ex => getSavedClipsForExercise(ex.id).length > 0).length;
+    const withVideoCount = all.filter(ex => getSavedVideosForExercise(ex.id).length > 0 || (ex.demoVideos && ex.demoVideos.length > 0)).length;
     document.getElementById("cacheStatusText").textContent =
-      `مكتبة الأوفلاين: ${cachedCount} / ${all.length} تمارين محفوظة فيها لقطات داخل التطبيق`;
+      `مكتبة الفيديو الأوفلاين: ${withVideoCount} / ${all.length} تمارين فيها فيديوهات جاهزة`;
   }
 
-  // تحميل وحفظ اللقطات في IndexedDB للاستخدام بدون إنترنت
-  async function cacheAllExerciseClips() {
+  // تخزين الفيديوهات المحددة في demoVideos داخل IndexedDB للعمل أوفلاين
+  async function cacheAllDemoVideos() {
     const btn = document.getElementById("cacheAllBtn");
-    if (!navigator.onLine) {
-      document.getElementById("cacheStatusText").textContent =
-        "أنت حالياً أوفلاين — اللقطات المحفوظة مسبقاً تعمل مباشرة، ويمكنك إضافة أي لقطة من جهازك بضغطة واحدة.";
-      return;
-    }
-    btn.textContent = "⏳ جاري الحفظ...";
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    let savedExercises = 0;
+    let readyCount = 0;
 
     for (const ex of all) {
-      const existing = getSavedClipsForExercise(ex.id);
-      if (existing.length > 0) {
-        savedExercises++;
+      if (getSavedVideosForExercise(ex.id).length > 0) {
+        readyCount++;
         continue;
       }
-      const downloaded = [];
-      for (const url of (ex.remoteClips || [])) {
+      for (const url of (ex.demoVideos || [])) {
         try {
-          const resp = await fetch(url, { mode: "cors" });
+          const resp = await fetch(url);
           if (!resp.ok) continue;
           const blob = await resp.blob();
-          const dataUrl = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.onerror = () => res(null);
-            r.readAsDataURL(blob);
+          if (!state.localVideos[ex.id]) state.localVideos[ex.id] = [];
+          state.localVideos[ex.id].push({
+            name: url.split("/").pop() || "clip.mp4",
+            type: blob.type || "video/mp4",
+            blob
           });
-          if (dataUrl) downloaded.push(dataUrl);
+          readyCount++;
         } catch (_) {}
-      }
-      if (downloaded.length > 0) {
-        state.localClips[ex.id] = downloaded;
-        savedExercises++;
       }
     }
 
     persist();
-    btn.textContent = "💾 حفظ اللقطات أوفلاين";
+    btn.textContent = "🎬 تخزين الفيديوهات أوفلاين";
     document.getElementById("cacheStatusText").textContent =
-      `تم حفظ لقطات ${savedExercises} / ${all.length} تمارين داخل ذاكرة التطبيق (تعمل بدون إنترنت).`;
+      readyCount > 0
+        ? `تم تأكيد ${readyCount} تمرين بفيديوهات أوفلاين — يمكنك أيضاً تصوير أو إضافة فيديو لأي ماشين من "🎬 فيديو ودليل".`
+        : `لا توجد ملفات فيديو مرفقة بعد — اضغط "🎬 فيديو ودليل" على أي تمرين لتصوير أو اختيار فيديو أوفلاين.`;
   }
 
   function renderSuggestedExercises() {
@@ -1470,12 +1431,12 @@
     const isRestDay = !activeSuggestedPool && dayInfo.type === "Rest";
     document.getElementById("suggestedSubtitle").textContent = isRestDay
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
-      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "📸 دليل ولقطات":`;
+      : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🎬 فيديو ودليل":`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
-      const clipCount = getSavedClipsForExercise(ex.id).length;
-      const badge = clipCount > 0 ? ` • ${clipCount} لقطة محلية` : " • دليل أوفلاين";
+      const vCount = getSavedVideosForExercise(ex.id).length + ((ex.demoVideos && ex.demoVideos.length) || 0);
+      const badge = vCount > 0 ? ` • ${vCount} فيديو أوفلاين` : " • أضف فيديو أوفلاين";
       return `
         <div class="suggested-item">
           <div class="suggested-info" onclick="selectSuggestedExercise('${ex.id}')">
@@ -1483,7 +1444,7 @@
             <small>${ex.muscle} • ${ex.sets}×${ex.reps}${badge}</small>
           </div>
           <div class="suggested-actions">
-            <button type="button" class="btn-play" onclick="openOfflineGuide('${ex.id}')">📸 دليل ولقطات</button>
+            <button type="button" class="btn-play" onclick="openOfflineGuide('${ex.id}')">🎬 فيديو ودليل</button>
           </div>
         </div>`;
     }).join("");
@@ -1503,9 +1464,31 @@
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // عارض اللقطات المحلية والدليل الأوفلاين
+  // عارض الفيديو الحقيقي الأوفلاين ودليل التمرين
   let activeGuideEx = null;
-  let activeClipIndex = 0;
+  let activeVideoIndex = 0;
+  let activeObjectUrl = null;
+
+  function clearVideoObjectUrl() {
+    if (activeObjectUrl) {
+      URL.revokeObjectURL(activeObjectUrl);
+      activeObjectUrl = null;
+    }
+  }
+
+  function getAllVideosForGuide(ex) {
+    const saved = getSavedVideosForExercise(ex.id).map((item, i) => ({
+      label: item.name || `فيديو أوفلاين ${i + 1}`,
+      src: item.blob ? URL.createObjectURL(item.blob) : item.url,
+      isBlob: Boolean(item.blob)
+    }));
+    const demos = (ex.demoVideos || []).map((url, i) => ({
+      label: `فيديو جاهز ${i + 1}`,
+      src: url,
+      isBlob: false
+    }));
+    return [...saved, ...demos];
+  }
 
   function resolveExerciseGuide(text) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
@@ -1522,6 +1505,7 @@
       ...all[0],
       id: "custom_offline",
       name: text || all[0].name,
+      demoVideos: [],
       movementSummary: "حافظ على ثبات الجذع وتحكم في سرعة النزول والصعود طوال التكرار.",
       steps: [
         "اضبط المقعد أو المسند بما يناسب طولك قبل بدء المجموعة.",
@@ -1532,10 +1516,11 @@
     };
   }
 
-  function renderOfflineGuideMedia() {
+  function renderOfflineGuideVideo() {
     if (!activeGuideEx) return;
-    const saved = getSavedClipsForExercise(activeGuideEx.id);
-    const imgEl = document.getElementById("ogPhoto");
+    clearVideoObjectUrl();
+
+    const videoEl = document.getElementById("ogVideo");
     const fallbackEl = document.getElementById("ogFallbackCard");
     const prevBtn = document.getElementById("ogPrevBtn");
     const nextBtn = document.getElementById("ogNextBtn");
@@ -1543,21 +1528,35 @@
     document.getElementById("ogTargetMuscleTitle").textContent = `العضلة المستهدفة: ${activeGuideEx.muscle}`;
     document.getElementById("ogMovementSummary").textContent = activeGuideEx.movementSummary || "";
 
-    if (saved.length > 0) {
-      const idx = ((activeClipIndex % saved.length) + saved.length) % saved.length;
-      activeClipIndex = idx;
-      imgEl.src = saved[idx];
-      imgEl.style.display = "block";
+    const clips = getAllVideosForGuide(activeGuideEx);
+    // حرّر أي Object URL إضافي غير المستخدم حالياً
+    const idx = clips.length > 0 ? (((activeVideoIndex % clips.length) + clips.length) % clips.length) : 0;
+    clips.forEach((c, i) => {
+      if (c.isBlob && i !== idx && c.src) URL.revokeObjectURL(c.src);
+    });
+
+    if (clips.length > 0) {
+      activeVideoIndex = idx;
+      const current = clips[idx];
+      if (current.isBlob) activeObjectUrl = current.src;
+
       fallbackEl.style.display = "none";
-      document.getElementById("ogClipCounter").textContent = `لقطة محفوظة ${idx + 1} / ${saved.length} (أوفلاين)`;
-      document.getElementById("ogModeBadge").textContent = "محفوظة داخل التطبيق";
-      prevBtn.style.display = saved.length > 1 ? "inline-block" : "none";
-      nextBtn.style.display = saved.length > 1 ? "inline-block" : "none";
+      videoEl.style.display = "block";
+      videoEl.src = current.src;
+      videoEl.load();
+      videoEl.play().catch(() => {});
+
+      document.getElementById("ogClipCounter").textContent = `فيديو ${idx + 1} / ${clips.length} • ${current.label} (أوفلاين)`;
+      document.getElementById("ogModeBadge").textContent = "يعمل أوفلاين";
+      prevBtn.style.display = clips.length > 1 ? "inline-block" : "none";
+      nextBtn.style.display = clips.length > 1 ? "inline-block" : "none";
     } else {
-      imgEl.style.display = "none";
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.style.display = "none";
       fallbackEl.style.display = "block";
-      document.getElementById("ogClipCounter").textContent = "لا توجد لقطة محفوظة بعد لهذا التمرين";
-      document.getElementById("ogModeBadge").textContent = "دليل أوفلاين 100%";
+      document.getElementById("ogClipCounter").textContent = "لا يوجد فيديو محفوظ بعد — صوّر أو اختر فيديو أوفلاين";
+      document.getElementById("ogModeBadge").textContent = "أوفلاين • جاهز لإضافة فيديو";
       prevBtn.style.display = "none";
       nextBtn.style.display = "none";
     }
@@ -1566,7 +1565,7 @@
   function openOfflineGuide(idOrName) {
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     activeGuideEx = all.find(x => x.id === idOrName) || resolveExerciseGuide(idOrName);
-    activeClipIndex = 0;
+    activeVideoIndex = 0;
 
     document.getElementById("ogTitle").textContent = activeGuideEx.name;
     document.getElementById("ogMuscleBadge").textContent = activeGuideEx.muscle;
@@ -1578,7 +1577,7 @@
     document.getElementById("ogMistakeBox").textContent =
       `تنبيه مهم: ${activeGuideEx.mistake}`;
 
-    renderOfflineGuideMedia();
+    renderOfflineGuideVideo();
     document.getElementById("offlineGuideModal").classList.add("open");
   }
 
@@ -1588,30 +1587,37 @@
     openOfflineGuide(match ? match.id : (val || "chest_press"));
   }
 
-  function nextSavedClip() {
-    activeClipIndex++;
-    renderOfflineGuideMedia();
+  function nextSavedVideo() {
+    activeVideoIndex++;
+    renderOfflineGuideVideo();
   }
 
-  function prevSavedClip() {
-    activeClipIndex--;
-    renderOfflineGuideMedia();
+  function prevSavedVideo() {
+    activeVideoIndex--;
+    renderOfflineGuideVideo();
   }
 
-  function triggerAddClipToExercise() {
-    document.getElementById("ogAddClipInput").click();
+  function triggerRecordVideo() {
+    document.getElementById("ogRecordVideoInput").click();
   }
 
-  function handleAddClipToExercise(e) {
+  function triggerPickVideo() {
+    document.getElementById("ogPickVideoInput").click();
+  }
+
+  function handleAddVideoToExercise(e) {
     const file = e.target.files[0];
     if (!file || !activeGuideEx) return;
-    compressImageFile(file, (dataUrl) => {
-      if (!state.localClips[activeGuideEx.id]) state.localClips[activeGuideEx.id] = [];
-      state.localClips[activeGuideEx.id].push(dataUrl);
-      activeClipIndex = state.localClips[activeGuideEx.id].length - 1;
-      persist();
-      renderOfflineGuideMedia();
+
+    if (!state.localVideos[activeGuideEx.id]) state.localVideos[activeGuideEx.id] = [];
+    state.localVideos[activeGuideEx.id].push({
+      name: file.name || "لقطة فيديو",
+      type: file.type || "video/mp4",
+      blob: file
     });
+    activeVideoIndex = 0;
+    persist();
+    renderOfflineGuideVideo();
     e.target.value = "";
   }
 
@@ -1626,6 +1632,11 @@
   }
 
   function closeOfflineGuideModal() {
+    const videoEl = document.getElementById("ogVideo");
+    if (videoEl) {
+      videoEl.pause();
+    }
+    clearVideoObjectUrl();
     document.getElementById("offlineGuideModal").classList.remove("open");
   }
 
@@ -1633,15 +1644,6 @@
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     const sel = document.getElementById("matchedMachineSelect");
     sel.innerHTML = all.map(ex => `<option value="${ex.id}">${ex.name} — ${ex.muscle}</option>`).join("");
-  }
-
-  function savePhotoToExerciseLibrary() {
-    if (!workoutPhotoDataUrl) return;
-    const id = document.getElementById("matchedMachineSelect").value;
-    if (!state.localClips[id]) state.localClips[id] = [];
-    state.localClips[id].push(workoutPhotoDataUrl);
-    persist();
-    openOfflineGuide(id);
   }
 
   function showMatchedMachineGuide() {
