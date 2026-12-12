@@ -639,7 +639,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #023 • GLB + Studio 3D</span>
+      <span>تحسين #024 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -996,7 +996,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #023 • أزرار كميات سريعة للأكل + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #024 • شارة وجبات اليوم في التقويم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1420,7 +1420,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-023';
+      const CACHE_NAME = 'muscle-man-iter-024';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1557,7 +1557,7 @@
     document.getElementById("selectedDayBox").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong>${selInfo.dayName} (${selectedDateStr})</strong>
+          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span></strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
           <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين</small>
         </div>
@@ -1608,7 +1608,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #023 • أزرار كميات سريعة للأكل + GLB • يدعم .glb`;
+      `تحسين #024 • شارة وجبات اليوم في التقويم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1867,7 +1867,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #023";
+    statusBadge.textContent = "Studio 3D • تحسين #024";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2439,7 +2439,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #023");
+      setGlbStatusText("Studio 3D • تحسين #024");
     }
   }
 
