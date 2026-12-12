@@ -406,6 +406,21 @@
       display: none;
     }
 
+    .latest-measure-box {
+      margin-top: 10px;
+      background: #11151d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     canvas.chart-box {
       width: 100%;
       height: 175px;
@@ -586,7 +601,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #005 • GLB + Studio 3D</span>
+      <span>تحسين #006 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -841,6 +856,10 @@
       </div>
       <button class="btn" onclick="addMeasurement()">💾 حفظ القياس</button>
 
+      <div class="latest-measure-box" id="latestMeasureSummary">
+        <span>لا توجد قياسات مسجلة بعد</span>
+      </div>
+
       <canvas id="weightChart" class="chart-box" width="520" height="175"></canvas>
       <div id="measurementsLog" style="margin-top: 10px;"></div>
     </div>
@@ -911,7 +930,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #005 • ضبط الكاميرا + تجاوب تلقائي • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #006 • ملخص القياسات + ضبط الكاميرا • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1334,7 +1353,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-005';
+      const CACHE_NAME = 'muscle-man-iter-006';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1494,7 +1513,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #005 • ضبط الكاميرا + 12 تمرين • يدعم .glb`;
+      `تحسين #006 • ملخص القياسات + 12 تمرين • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1746,7 +1765,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #005";
+    statusBadge.textContent = "Studio 3D • تحسين #006";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -1941,8 +1960,8 @@
         const calf = createProLimb(0.088, 0.095, 0.056, 0.44, isCalf ? primaryHeatMat : skinMat, jointMat);
         kneeGroup.add(calf);
 
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.078, 0.275), darkTrimMat);
-        foot.position.set(0, -0.45, 0.068);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.068, 0.25), darkTrimMat);
+        foot.position.set(0, -0.45, 0.065);
         foot.castShadow = true;
         kneeGroup.add(foot);
 
@@ -1955,112 +1974,83 @@
       const rightLeg = createProLeg(1);
 
       const machineGroup = new THREE.Group();
-      root.add(machineGroup);
+      scene.add(machineGroup);
 
-      const baseFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 1.38), machineSteelMat);
-      baseFrame.position.set(0, 0.035, -0.06);
-      baseFrame.receiveShadow = true;
-      baseFrame.castShadow = true;
-      machineGroup.add(baseFrame);
-
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.095, 0.58), padMat);
-      seat.position.set(0, 0.82, 0.02);
-      seat.castShadow = true;
-      machineGroup.add(seat);
-
-      const seatPost = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.78, 18), machineSteelMat);
-      seatPost.position.set(0, 0.42, 0.02);
-      seatPost.castShadow = true;
-      machineGroup.add(seatPost);
-
-      const thighPad = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.09, 0.14), padMat);
-      thighPad.position.set(0, 1.14, 0.25);
-      thighPad.castShadow = true;
-      machineGroup.add(thighPad);
-
-      const thighStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 12), chromeMat);
-      thighStrut.position.set(0, 0.98, 0.25);
-      machineGroup.add(thighStrut);
-
-      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.38, 0.14), machineSteelMat);
-      towerPost.position.set(0, 1.19, -0.62);
-      towerPost.castShadow = true;
-      machineGroup.add(towerPost);
-
-      for (let p = 0; p < 5; p++) {
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.22), chromeMat);
-        plate.position.set(0, 0.34 + p * 0.11, -0.62);
-        plate.castShadow = true;
-        machineGroup.add(plate);
-      }
-
-      const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.12), machineSteelMat);
-      topArm.position.set(0, 2.32, -0.08);
-      topArm.castShadow = true;
-      machineGroup.add(topArm);
-
-      const pulleyWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 20), chromeMat);
-      pulleyWheel.rotation.z = Math.PI / 2;
-      pulleyWheel.position.set(0, 2.28, 0.36);
-      machineGroup.add(pulleyWheel);
-
-      const cableLine = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1.1, 10), chromeMat);
-      cableLine.position.set(0, 1.75, 0.36);
-      machineGroup.add(cableLine);
-
-      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.34, 20), greenBarMat);
+      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.38, 20), greenBarMat);
       barMesh.rotation.z = Math.PI / 2;
-      barMesh.position.set(0, 1.35, 0.36);
       barMesh.castShadow = true;
       machineGroup.add(barMesh);
 
-      const pathPts = [];
-      for (let i = 0; i <= 28; i++) {
-        const k = i / 28;
-        if (mode3d === "lat_pulldown") {
-          pathPts.push(new THREE.Vector3(0, 2.14 - k * 0.84, 0.36));
-        } else if (mode3d === "chest_press") {
-          pathPts.push(new THREE.Vector3(0, 1.42, 0.28 + k * 0.36));
-        } else if (mode3d === "shoulder_press") {
-          pathPts.push(new THREE.Vector3(0, 1.65 + k * 0.62, 0.24));
-        } else if (mode3d === "cable_row") {
-          pathPts.push(new THREE.Vector3(0, 1.18, 0.66 - k * 0.36));
-        } else if (mode3d === "tricep_pushdown") {
-          pathPts.push(new THREE.Vector3(0, 1.15 - k * 0.28, 0.42));
-        } else if (mode3d === "leg_press") {
-          pathPts.push(new THREE.Vector3(0, 0.96 + k * 0.2, 0.68 + k * 0.25));
-        } else if (mode3d === "leg_extension") {
-          pathPts.push(new THREE.Vector3(0, 0.55 + k * 0.35, 0.82));
-        } else if (mode3d === "leg_curl") {
-          pathPts.push(new THREE.Vector3(0, 0.65 + k * 0.25, -0.62));
-        } else if (mode3d === "calf_raise") {
-          pathPts.push(new THREE.Vector3(0, 1.52 + k * 0.1, 0));
-        } else {
-          pathPts.push(new THREE.Vector3(0, 1.55 - k * 0.15, 0.35 + k * 0.12));
-        }
-      }
-      const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPts);
-      const pathLine = new THREE.Line(
-        pathGeo,
-        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
-      );
-      scene.add(pathLine);
+      const cableL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
+      const cableR = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
+      machineGroup.add(cableL, cableR);
 
-      if (mode3d === "leg_press") {
-        root.position.set(0, -0.22, 0);
-        torsoGroup.rotation.x = -0.52;
-        leftLeg.hipGroup.rotation.x = -1.2;
-        rightLeg.hipGroup.rotation.x = -1.2;
-      } else if (mode3d === "leg_curl") {
-        torsoGroup.rotation.x = 1.3;
-        pelvis.position.set(0, 0.92, -0.14);
-        torsoGroup.position.set(0, 0.98, -0.14);
+      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.38, 0.11), machineSteelMat);
+      towerPost.position.set(0, 1.19, -0.78);
+      towerPost.castShadow = true;
+      machineGroup.add(towerPost);
+
+      const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.56), padMat);
+      seatPad.position.set(0, 0.68, 0.02);
+      seatPad.castShadow = true;
+      machineGroup.add(seatPad);
+
+      const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.08), padMat);
+      backPad.position.set(0, 1.24, -0.24);
+      backPad.castShadow = true;
+      machineGroup.add(backPad);
+
+      const thighRoller = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.72, 18), padMat);
+      thighRoller.rotation.z = Math.PI / 2;
+      thighRoller.position.set(0, 1.06, 0.24);
+      machineGroup.add(thighRoller);
+
+      const legFootPlate = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.52), machineSteelMat);
+      legFootPlate.castShadow = true;
+      machineGroup.add(legFootPlate);
+
+      const isStandingMode = (mode3d === "tricep_pushdown" || mode3d === "calf_raise");
+      if (isStandingMode) {
+        seatPad.visible = false;
+        backPad.visible = false;
+        thighRoller.visible = false;
+        legFootPlate.visible = false;
+        root.position.set(0, 0.02, 0.12);
+        leftLeg.hipGroup.position.y = 0.94;
+        rightLeg.hipGroup.position.y = 0.94;
+        leftLeg.hipGroup.rotation.x = 0;
+        rightLeg.hipGroup.rotation.x = 0;
+        leftLeg.kneeGroup.rotation.x = 0;
+        rightLeg.kneeGroup.rotation.x = 0;
+      } else {
+        seatPad.visible = true;
+        backPad.visible = true;
+        legFootPlate.visible = false;
+        root.position.set(0, -0.18, 0.04);
+        leftLeg.hipGroup.position.y = 0.92;
+        rightLeg.hipGroup.position.y = 0.92;
+        leftLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+        rightLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+        leftLeg.kneeGroup.rotation.x = Math.PI * 0.5;
+        rightLeg.kneeGroup.rotation.x = Math.PI * 0.5;
+        thighRoller.visible = (mode3d === "lat_pulldown");
       }
 
-      g3dScene = scene;
-      g3dCamera = camera;
-      g3dRenderer = renderer;
-      g3dRig = {
+      if (!manualCameraOverride) {
+        setCameraPreset(exObj.defaultView || "back");
+      } else {
+        update3DCameraPosition();
+      }
+
+      function attachCableBetween(mesh, pA, pB) {
+        const dir = new THREE.Vector3().subVectors(pB, pA);
+        const len = dir.length();
+        mesh.position.copy(pA).addScaledVector(dir, 0.5);
+        mesh.scale.set(1, Math.max(0.01, len / 1.5), 1);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      }
+
+      const rig = {
         mode3d,
         root,
         torsoGroup,
@@ -2069,171 +2059,210 @@
         leftLeg,
         rightLeg,
         barMesh,
-        cableLine,
+        cableL,
+        cableR,
+        legFootPlate,
         primaryHeatMat,
         secondaryHeatMat,
-        warmGlow
+        warmGlow,
+        update(t) {
+          const phase = (Math.sin(t * 2.5) + 1) * 0.5;
+          const pulse = 0.58 + phase * 0.68;
+          primaryHeatMat.emissiveIntensity = pulse;
+          warmGlow.intensity = 1.45 + phase * 0.95;
+
+          const phaseLabel = document.getElementById("g3dPhaseLabel");
+          if (phaseLabel) {
+            phaseLabel.textContent = phase > 0.55 ? "انقباض العضلة ⚡" : "إرجاع بتحكم ↺";
+          }
+
+          if (mode3d === "lat_pulldown") {
+            leftArm.shoulderGroup.rotation.x = -2.45 + phase * 1.42;
+            rightArm.shoulderGroup.rotation.x = -2.45 + phase * 1.42;
+            leftArm.shoulderGroup.rotation.z = 0.34 - phase * 0.14;
+            rightArm.shoulderGroup.rotation.z = -0.34 + phase * 0.14;
+            leftArm.elbowGroup.rotation.x = -0.22 - phase * 1.18;
+            rightArm.elbowGroup.rotation.x = -0.22 - phase * 1.18;
+            torsoGroup.rotation.x = -0.06 - phase * 0.12;
+
+            barMesh.position.set(0, 2.08 - phase * 0.68, 0.38 - phase * 0.12);
+            attachCableBetween(cableL, new THREE.Vector3(-0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(-0.46, 2.34, -0.74));
+            attachCableBetween(cableR, new THREE.Vector3(0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(0.46, 2.34, -0.74));
+          } else if (mode3d === "chest_press") {
+            leftArm.shoulderGroup.rotation.x = -0.68 - phase * 0.78;
+            rightArm.shoulderGroup.rotation.x = -0.68 - phase * 0.78;
+            leftArm.shoulderGroup.rotation.z = 0.42 - phase * 0.24;
+            rightArm.shoulderGroup.rotation.z = -0.42 + phase * 0.24;
+            leftArm.elbowGroup.rotation.x = -1.25 + phase * 1.05;
+            rightArm.elbowGroup.rotation.x = -1.25 + phase * 1.05;
+            torsoGroup.rotation.x = 0;
+
+            barMesh.position.set(0, 1.18, 0.28 + phase * 0.36);
+            attachCableBetween(cableL, new THREE.Vector3(-0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(-0.46, 1.18, -0.74));
+            attachCableBetween(cableR, new THREE.Vector3(0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(0.46, 1.18, -0.74));
+          } else if (mode3d === "shoulder_press") {
+            leftArm.shoulderGroup.rotation.x = -0.55 - phase * 1.65;
+            rightArm.shoulderGroup.rotation.x = -0.55 - phase * 1.65;
+            leftArm.shoulderGroup.rotation.z = 0.45 - phase * 0.22;
+            rightArm.shoulderGroup.rotation.z = -0.45 + phase * 0.22;
+            leftArm.elbowGroup.rotation.x = -1.35 + phase * 1.15;
+            rightArm.elbowGroup.rotation.x = -1.35 + phase * 1.15;
+
+            barMesh.position.set(0, 1.45 + phase * 0.65, 0.34);
+            attachCableBetween(cableL, new THREE.Vector3(-0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(-0.46, 2.32, -0.74));
+            attachCableBetween(cableR, new THREE.Vector3(0.46, barMesh.position.y, barMesh.position.z), new THREE.Vector3(0.46, 2.32, -0.74));
+          } else if (mode3d === "cable_row") {
+            leftArm.shoulderGroup.rotation.x = -1.12 + phase * 0.88;
+            rightArm.shoulderGroup.rotation.x = -1.12 + phase * 0.88;
+            leftArm.elbowGroup.rotation.x = -0.25 - phase * 1.15;
+            rightArm.elbowGroup.rotation.x = -0.25 - phase * 1.15;
+            torsoGroup.rotation.x = 0.14 - phase * 0.22;
+
+            barMesh.position.set(0, 0.92, 0.72 - phase * 0.36);
+            attachCableBetween(cableL, new THREE.Vector3(-0.36, barMesh.position.y, barMesh.position.z), new THREE.Vector3(-0.36, 0.52, -0.74));
+            attachCableBetween(cableR, new THREE.Vector3(0.36, barMesh.position.y, barMesh.position.z), new THREE.Vector3(0.36, 0.52, -0.74));
+          } else if (mode3d === "tricep_pushdown") {
+            leftArm.shoulderGroup.rotation.x = -0.18;
+            rightArm.shoulderGroup.rotation.x = -0.18;
+            leftArm.elbowGroup.rotation.x = -1.48 + phase * 1.36;
+            rightArm.elbowGroup.rotation.x = -1.48 + phase * 1.36;
+            torsoGroup.rotation.x = 0.14;
+
+            barMesh.position.set(0, 0.84 + phase * 0.34, 0.24 + phase * 0.12);
+            attachCableBetween(cableL, new THREE.Vector3(-0.36, barMesh.position.y, barMesh.position.z), new THREE.Vector3(-0.36, 2.25, -0.74));
+            attachCableBetween(cableR, new THREE.Vector3(0.36, barMesh.position.y, barMesh.position.z), new THREE.Vector3(0.36, 2.25, -0.74));
+          } else if (mode3d === "leg_press") {
+            barMesh.visible = false;
+            cableL.visible = false;
+            cableR.visible = false;
+            legFootPlate.visible = true;
+
+            const hipAng = -Math.PI * 0.42 - phase * 0.35;
+            const kneeAng = Math.PI * 0.78 - phase * 0.68;
+            leftLeg.hipGroup.rotation.x = hipAng;
+            rightLeg.hipGroup.rotation.x = hipAng;
+            leftLeg.kneeGroup.rotation.x = kneeAng;
+            rightLeg.kneeGroup.rotation.x = kneeAng;
+
+            legFootPlate.position.set(0, 0.62 + phase * 0.16, 0.88 + phase * 0.24);
+            legFootPlate.rotation.x = -0.42;
+          } else if (mode3d === "leg_extension") {
+            barMesh.visible = false;
+            cableL.visible = false;
+            cableR.visible = false;
+            leftLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+            rightLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+            leftLeg.kneeGroup.rotation.x = Math.PI * 0.56 - phase * 1.25;
+            rightLeg.kneeGroup.rotation.x = Math.PI * 0.56 - phase * 1.25;
+          } else if (mode3d === "leg_curl") {
+            barMesh.visible = false;
+            cableL.visible = false;
+            cableR.visible = false;
+            leftLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+            rightLeg.hipGroup.rotation.x = -Math.PI * 0.48;
+            leftLeg.kneeGroup.rotation.x = 0.15 + phase * 1.32;
+            rightLeg.kneeGroup.rotation.x = 0.15 + phase * 1.32;
+          } else if (mode3d === "calf_raise") {
+            barMesh.visible = false;
+            cableL.visible = false;
+            cableR.visible = false;
+            root.position.y = phase * 0.09;
+            leftLeg.kneeGroup.position.y = -0.46 - phase * 0.05;
+            rightLeg.kneeGroup.position.y = -0.46 - phase * 0.05;
+            leftLeg.kneeGroup.children[1].rotation.x = -phase * 0.45;
+            rightLeg.kneeGroup.children[1].rotation.x = -phase * 0.45;
+          } else if (mode3d === "ab_crunch") {
+            barMesh.visible = false;
+            cableL.visible = false;
+            cableR.visible = false;
+            torsoGroup.rotation.x = phase * 0.42;
+            leftArm.shoulderGroup.rotation.x = -1.6;
+            rightArm.shoulderGroup.rotation.x = -1.6;
+            leftArm.elbowGroup.rotation.x = -1.8;
+            rightArm.elbowGroup.rotation.x = -1.8;
+          }
+        }
       };
 
-      setCameraPreset(exObj.defaultView || "back");
-      const glbUrl = getGlbUrlForExercise(exObj);
-      if (glbUrl) {
-        tryLoadCustomGlb(glbUrl);
+      function startDrag(clientX, clientY) {
+        dragStart = { x: clientX, y: clientY, yaw: orbitYaw, pitch: orbitPitch };
+        manualCameraOverride = true;
+      }
+      function moveDrag(clientX, clientY) {
+        if (!dragStart) return;
+        const dx = clientX - dragStart.x;
+        const dy = clientY - dragStart.y;
+        orbitYaw = dragStart.yaw - dx * 0.012;
+        orbitPitch = Math.max(-0.15, Math.min(1.05, dragStart.pitch + dy * 0.01));
+        update3DCameraPosition();
+      }
+      function endDrag() {
+        dragStart = null;
       }
 
-      return { scene, camera, renderer };
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        renderer.domElement.setPointerCapture(e.pointerId);
+        startDrag(e.clientX, e.clientY);
+      });
+      renderer.domElement.addEventListener("pointermove", (e) => moveDrag(e.clientX, e.clientY));
+      renderer.domElement.addEventListener("pointerup", endDrag);
+      renderer.domElement.addEventListener("pointercancel", endDrag);
+
+      renderer.domElement.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        manualCameraOverride = true;
+        orbitRadius = Math.max(3.6, Math.min(8.2, orbitRadius + e.deltaY * 0.004));
+        update3DCameraPosition();
+      }, { passive: false });
+
+      g3dRenderer = renderer;
+      g3dScene = scene;
+      g3dCamera = camera;
+      g3dRig = rig;
+      g3dLoadedModel = null;
+      g3dMixer = null;
+
+      rig.update(g3dTime);
+      renderer.render(scene, camera);
+
+      const savedGlb = getGlbUrlForExercise(exObj);
+      if (savedGlb) {
+        tryLoadCustomGlb(savedGlb);
+      }
+
+      return rig;
     } catch (_) {
       fallback.style.display = "block";
       return null;
     }
   }
 
-  function apply3DPose(t) {
-    if (!g3dRig) return;
-    const w = 0.5 - 0.5 * Math.cos(t * 2.0);
-    const phaseEl = document.getElementById("g3dPhaseLabel");
-    if (phaseEl) {
-      phaseEl.textContent = w > 0.55 ? "انقباض / سحب أو دفع (زفير)" : "عودة بتحكم (شهيق)";
-    }
-
-    if (g3dRig.primaryHeatMat) {
-      g3dRig.primaryHeatMat.emissiveIntensity = 0.35 + w * 0.95;
-      g3dRig.primaryHeatMat.color.setRGB(
-        0.25 + w * 0.75,
-        0.58 - w * 0.34,
-        0.96 - w * 0.92
-      );
-    }
-    if (g3dRig.secondaryHeatMat) {
-      g3dRig.secondaryHeatMat.emissiveIntensity = 0.3 + w * 0.55;
-    }
-    if (g3dRig.warmGlow) {
-      g3dRig.warmGlow.intensity = 1.1 + w * 1.2;
-    }
-
-    if (!manualCameraOverride && g3dCamera) {
-      const dollyOffset = (g3dRig.mode3d === "lat_pulldown" || g3dRig.mode3d === "cable_row" || g3dRig.mode3d === "shoulder_press")
-        ? -w * 0.35
-        : -w * 0.15;
-      update3DCameraPosition(orbitRadius + dollyOffset);
-    }
-
-    if (!g3dRig.root.visible) return;
-
-    const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh, cableLine } = g3dRig;
-
-    torsoGroup.rotation.set(0, 0, 0);
-    leftArm.shoulderGroup.rotation.set(0, 0, 0);
-    rightArm.shoulderGroup.rotation.set(0, 0, 0);
-    leftArm.elbowGroup.rotation.set(0, 0, 0);
-    rightArm.elbowGroup.rotation.set(0, 0, 0);
-    leftLeg.hipGroup.rotation.set(0, 0, 0);
-    rightLeg.hipGroup.rotation.set(0, 0, 0);
-    leftLeg.kneeGroup.rotation.set(0, 0, 0);
-    rightLeg.kneeGroup.rotation.set(0, 0, 0);
-    g3dRig.root.position.y = mode3d === "leg_press" ? -0.22 : 0;
-
-    if (mode3d === "chest_press") {
-      leftArm.shoulderGroup.rotation.x = -1.15 - w * 0.45;
-      rightArm.shoulderGroup.rotation.x = -1.15 - w * 0.45;
-      leftArm.elbowGroup.rotation.x = -1.25 + w * 0.95;
-      rightArm.elbowGroup.rotation.x = -1.25 + w * 0.95;
-      barMesh.position.set(0, 1.42, 0.28 + w * 0.36);
-    } else if (mode3d === "lat_pulldown") {
-      leftArm.shoulderGroup.rotation.x = -2.55 + w * 1.42;
-      rightArm.shoulderGroup.rotation.x = -2.55 + w * 1.42;
-      leftArm.elbowGroup.rotation.x = -0.22 - w * 0.98;
-      rightArm.elbowGroup.rotation.x = -0.22 - w * 0.98;
-      torsoGroup.rotation.x = 0.08 + w * 0.14;
-      barMesh.position.set(0, 2.14 - w * 0.84, 0.36);
-    } else if (mode3d === "shoulder_press") {
-      leftArm.shoulderGroup.rotation.x = -1.1 - w * 1.55;
-      rightArm.shoulderGroup.rotation.x = -1.1 - w * 1.55;
-      leftArm.elbowGroup.rotation.x = -1.2 + w * 0.95;
-      rightArm.elbowGroup.rotation.x = -1.2 + w * 0.95;
-      barMesh.position.set(0, 1.65 + w * 0.62, 0.24);
-    } else if (mode3d === "cable_row") {
-      torsoGroup.rotation.x = 0.24 - w * 0.3;
-      leftArm.shoulderGroup.rotation.x = -0.95 + w * 0.85;
-      rightArm.shoulderGroup.rotation.x = -0.95 + w * 0.85;
-      leftArm.elbowGroup.rotation.x = -0.35 - w * 0.9;
-      rightArm.elbowGroup.rotation.x = -0.35 - w * 0.9;
-      barMesh.position.set(0, 1.18, 0.66 - w * 0.36);
-    } else if (mode3d === "tricep_pushdown") {
-      leftArm.shoulderGroup.rotation.x = -0.25;
-      rightArm.shoulderGroup.rotation.x = -0.25;
-      leftArm.elbowGroup.rotation.x = -1.35 + w * 1.15;
-      rightArm.elbowGroup.rotation.x = -1.35 + w * 1.15;
-      barMesh.position.set(0, 1.15 - w * 0.28, 0.42);
-    } else if (mode3d === "leg_press") {
-      torsoGroup.rotation.x = -0.52;
-      leftArm.shoulderGroup.rotation.x = -0.65;
-      rightArm.shoulderGroup.rotation.x = -0.65;
-      leftLeg.hipGroup.rotation.x = -1.35 + w * 0.45;
-      rightLeg.hipGroup.rotation.x = -1.35 + w * 0.45;
-      leftLeg.kneeGroup.rotation.x = 1.45 - w * 1.05;
-      rightLeg.kneeGroup.rotation.x = 1.45 - w * 1.05;
-      barMesh.position.set(0, 0.96 + w * 0.2, 0.68 + w * 0.25);
-    } else if (mode3d === "leg_extension") {
-      leftArm.shoulderGroup.rotation.x = -0.4;
-      rightArm.shoulderGroup.rotation.x = -0.4;
-      leftLeg.hipGroup.rotation.x = -1.45;
-      rightLeg.hipGroup.rotation.x = -1.45;
-      leftLeg.kneeGroup.rotation.x = 1.35 - w * 1.15;
-      rightLeg.kneeGroup.rotation.x = 1.35 - w * 1.15;
-      barMesh.position.set(0, 0.55 + w * 0.35, 0.82);
-    } else if (mode3d === "leg_curl") {
-      torsoGroup.rotation.x = 1.3;
-      leftLeg.hipGroup.rotation.x = 0.2;
-      rightLeg.hipGroup.rotation.x = 0.2;
-      leftLeg.kneeGroup.rotation.x = 0.2 + w * 1.25;
-      rightLeg.kneeGroup.rotation.x = 0.2 + w * 1.25;
-      barMesh.position.set(0, 0.65 + w * 0.25, -0.62);
-    } else if (mode3d === "calf_raise") {
-      leftLeg.kneeGroup.rotation.x = 0.05;
-      rightLeg.kneeGroup.rotation.x = 0.05;
-      g3dRig.root.position.y = w * 0.1;
-      barMesh.position.set(0, 1.52 + w * 0.1, 0);
-    } else {
-      torsoGroup.rotation.x = w * 0.42;
-      leftArm.shoulderGroup.rotation.x = -1.3;
-      rightArm.shoulderGroup.rotation.x = -1.3;
-      leftArm.elbowGroup.rotation.x = -1.1;
-      rightArm.elbowGroup.rotation.x = -1.1;
-      barMesh.position.set(0, 1.55 - w * 0.15, 0.35 + w * 0.12);
-    }
-
-    if (cableLine && barMesh) {
-      const topY = 2.28;
-      const barY = barMesh.position.y;
-      const len = Math.max(0.15, topY - barY);
-      cableLine.scale.set(1, len / 1.1, 1);
-      cableLine.position.set(0, (topY + barY) * 0.5, barMesh.position.z);
-    }
-  }
-
-  function loop3D(ts) {
-    let dt = 0;
-    if (g3dLastTs !== null && g3dPlaying) {
-      dt = ((ts - g3dLastTs) / 1000) * g3dSpeed;
-      g3dTime += dt;
-    }
+  function step3DLoop(ts) {
+    if (!g3dLastTs) g3dLastTs = ts;
+    const dt = Math.min(0.05, (ts - g3dLastTs) / 1000);
     g3dLastTs = ts;
-    if (g3dMixer && dt > 0) {
-      g3dMixer.update(dt);
+
+    if (g3dPlaying) {
+      g3dTime += dt * g3dSpeed;
+      if (g3dMixer) {
+        g3dMixer.update(dt * g3dSpeed);
+      }
+      if (g3dRig && (!g3dLoadedModel || !g3dLoadedModel.visible)) {
+        g3dRig.update(g3dTime);
+      }
     }
-    apply3DPose(g3dTime);
+
     if (g3dRenderer && g3dScene && g3dCamera) {
       g3dRenderer.render(g3dScene, g3dCamera);
     }
-    g3dRaf = requestAnimationFrame(loop3D);
+
+    g3dRaf = requestAnimationFrame(step3DLoop);
   }
 
   function start3DLoop() {
     stop3DLoop();
-    g3dPlaying = true;
-    document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
-    g3dRaf = requestAnimationFrame(loop3D);
+    g3dLastTs = null;
+    g3dRaf = requestAnimationFrame(step3DLoop);
   }
 
   function stop3DLoop() {
@@ -2241,23 +2270,49 @@
       cancelAnimationFrame(g3dRaf);
       g3dRaf = null;
     }
-    g3dLastTs = null;
+  }
+
+  function dispose3DScene() {
+    stop3DLoop();
+    if (g3dResizeObserver) {
+      g3dResizeObserver.disconnect();
+      g3dResizeObserver = null;
+    }
+    if (g3dEnvTarget) {
+      g3dEnvTarget.dispose();
+      g3dEnvTarget = null;
+    }
+    if (g3dScene) {
+      g3dScene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+    }
+    if (g3dRenderer) {
+      g3dRenderer.dispose();
+      g3dRenderer = null;
+    }
+    g3dScene = null;
+    g3dCamera = null;
+    g3dRig = null;
+    g3dMixer = null;
+    g3dLoadedModel = null;
   }
 
   function toggle3DPlay() {
     g3dPlaying = !g3dPlaying;
-    g3dLastTs = null;
     document.getElementById("g3dPlayBtn").textContent = g3dPlaying ? "⏸ إيقاف" : "▶ تشغيل";
   }
 
   function restart3DAnim() {
     g3dTime = 0;
-    g3dLastTs = null;
     g3dPlaying = true;
-    if (activeGuideEx) setCameraPreset(activeGuideEx.defaultView || "back");
-    if (g3dMixer) g3dMixer.setTime(0);
     document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
-    apply3DPose(0);
+    if (g3dRig) g3dRig.update(0);
+    if (g3dRenderer && g3dScene && g3dCamera) g3dRenderer.render(g3dScene, g3dCamera);
   }
 
   function cycle3DSpeed() {
@@ -2265,88 +2320,65 @@
     document.getElementById("g3dSpeedBtn").textContent = `${g3dSpeed}x`;
   }
 
-  function bind3DTouchOrbit() {
-    const vp = document.getElementById("stage3DViewport");
-    if (!vp || vp.dataset.boundOrbit) return;
-    vp.dataset.boundOrbit = "1";
-
-    vp.addEventListener("pointerdown", (e) => {
-      manualCameraOverride = true;
-      dragStart = { x: e.clientX, y: e.clientY };
-    });
-    vp.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      manualCameraOverride = true;
-      orbitRadius = Math.max(2.6, Math.min(9.0, orbitRadius + e.deltaY * 0.004));
-      update3DCameraPosition();
-    }, { passive: false });
-    window.addEventListener("pointermove", (e) => {
-      if (!dragStart) return;
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
-      dragStart = { x: e.clientX, y: e.clientY };
-      orbitYaw -= dx * 0.012;
-      orbitPitch += dy * 0.008;
-      update3DCameraPosition();
-    });
-    window.addEventListener("pointerup", () => {
-      dragStart = null;
-    });
-  }
-
-  function open3DGuide(idOrName) {
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    activeGuideEx = all.find(x => x.id === idOrName) || resolve3DExercise(idOrName);
-    g3dTime = 0;
-    g3dSpeed = 1;
-    manualCameraOverride = false;
-    document.getElementById("g3dSpeedBtn").textContent = "1x";
-    document.getElementById("glbUrlInput").value = getGlbUrlForExercise(activeGuideEx);
-
-    document.getElementById("g3dTitle").textContent = activeGuideEx.name;
-    document.getElementById("g3dMuscleBadge").textContent = activeGuideEx.muscle;
-    document.getElementById("g3dSubInfo").textContent =
-      `الحصة: ${activeGuideEx.session} • المجموعات: ${activeGuideEx.sets} × ${activeGuideEx.reps}`;
-
-    document.getElementById("g3dStepsList").innerHTML =
-      activeGuideEx.steps.map(s => `<li>${s}</li>`).join("");
-    document.getElementById("g3dMistakeBox").textContent =
-      `تنبيه مهم: ${activeGuideEx.mistake}`;
-
-    document.getElementById("guide3DModal").classList.add("open");
-    bind3DTouchOrbit();
-    build3DExerciseScene(activeGuideEx);
-    apply3DPose(0);
-    start3DLoop();
-  }
-
   function saveAndLoadGlbModel() {
     if (!activeGuideEx) return;
     const url = document.getElementById("glbUrlInput").value.trim();
-    state.glbModels = state.glbModels || {};
+    if (!state.glbModels) state.glbModels = {};
     if (url) {
       state.glbModels[activeGuideEx.id] = url;
-    } else {
-      delete state.glbModels[activeGuideEx.id];
-    }
-    if (idbInstance) idbPutState(idbInstance, state);
-    if (url) {
+      persist();
       tryLoadCustomGlb(url);
     } else {
+      delete state.glbModels[activeGuideEx.id];
+      persist();
       if (g3dLoadedModel && g3dScene) {
         g3dScene.remove(g3dLoadedModel);
         g3dLoadedModel = null;
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #005");
+      setGlbStatusText("Studio 3D • تحسين #006");
     }
   }
 
+  function open3DGuide(idOrObj) {
+    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const ex = typeof idOrObj === "string"
+      ? all.find(item => item.id === idOrObj) || all[1]
+      : (idOrObj || all[1]);
+
+    activeGuideEx = ex;
+    document.getElementById("g3dTitle").textContent = ex.name;
+    const badge = document.getElementById("g3dMuscleBadge");
+    badge.textContent = ex.muscle;
+    badge.className = `day-chip ${ex.session === "Upper" ? "chip-upper" : "chip-lower"}`;
+    document.getElementById("g3dSubInfo").textContent = `${ex.session} • ${ex.sets} مجموعات × ${ex.reps} تكرار`;
+
+    document.getElementById("g3dStepsList").innerHTML =
+      ex.steps.map(s => `<li>${s}</li>`).join("");
+    document.getElementById("g3dMistakeBox").textContent = `⚠️ تنبيه مهم: ${ex.mistake}`;
+    document.getElementById("glbUrlInput").value = getGlbUrlForExercise(ex);
+
+    g3dTime = 0;
+    g3dPlaying = true;
+    g3dSpeed = 1;
+    document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
+    document.getElementById("g3dSpeedBtn").textContent = "1x";
+
+    document.getElementById("guide3DModal").classList.add("open");
+    build3DExerciseScene(ex);
+    start3DLoop();
+  }
+
   function open3DGuideByInput() {
-    const val = document.getElementById("wExercise").value.trim();
-    const match = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.name === val);
-    open3DGuide(match ? match.id : (val || "lat_pulldown"));
+    const typed = document.getElementById("wExercise").value.trim();
+    const matched = resolve3DExercise(typed);
+    open3DGuide(matched);
+  }
+
+  function showMatchedMachine3D() {
+    const selId = document.getElementById("matchedMachineSelect").value;
+    open3DGuide(selId || "lat_pulldown");
   }
 
   function apply3DExercise() {
@@ -2361,72 +2393,40 @@
   }
 
   function close3DGuideModal() {
-    stop3DLoop();
-    if (g3dResizeObserver) {
-      g3dResizeObserver.disconnect();
-      g3dResizeObserver = null;
-    }
-    if (g3dEnvTarget) {
-      g3dEnvTarget.dispose();
-      g3dEnvTarget = null;
-    }
-    if (g3dRenderer && g3dRenderer.domElement) {
-      g3dRenderer.dispose();
-    }
-    g3dRenderer = null;
-    g3dScene = null;
-    g3dCamera = null;
-    g3dRig = null;
-    g3dMixer = null;
-    g3dLoadedModel = null;
     document.getElementById("guide3DModal").classList.remove("open");
-  }
-
-  function populateMachineMatcher() {
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    const sel = document.getElementById("matchedMachineSelect");
-    sel.innerHTML = all.map(ex => `<option value="${ex.id}">${ex.name} — ${ex.muscle}</option>`).join("");
-  }
-
-  function showMatchedMachine3D() {
-    const id = document.getElementById("matchedMachineSelect").value;
-    const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
-    const ex = all.find(x => x.id === id);
-    if (ex) {
-      document.getElementById("wSession").value = ex.session;
-      document.getElementById("wExercise").value = ex.name;
-      updateOverloadHint();
-    }
-    open3DGuide(id);
+    dispose3DScene();
   }
 
   function initSelects() {
-    const sel = document.getElementById("foodSelect");
-    sel.innerHTML = FOOD_DB.map((f, idx) =>
+    const foodSel = document.getElementById("foodSelect");
+    foodSel.innerHTML = FOOD_DB.map((f, idx) =>
       `<option value="${idx}">${f.name} (${f.cal} سعرة | ${f.pro}غ بروتين)</option>`
     ).join("");
 
-    const schedEl = document.getElementById("scheduleList");
-    schedEl.innerHTML = ORDERED_DAYS.map(dow => {
-      const s = WEEK_SCHEDULE[dow];
-      const cls = s.type === "Upper" ? "chip-upper" : (s.type === "Lower" ? "chip-lower" : "chip-rest");
-      return `<div class="list-item">
-        <div><strong>${s.name}</strong><small>${s.activity}</small></div>
-        <span class="day-chip ${cls}">${s.type}</span>
-      </div>`;
-    }).join("");
+    const allEx = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
+    const machSel = document.getElementById("matchedMachineSelect");
+    machSel.innerHTML = allEx.map(ex =>
+      `<option value="${ex.id}">${ex.name} — ${ex.muscle}</option>`
+    ).join("");
 
-    populateMachineMatcher();
     document.getElementById("geminiApiKey").value = state.apiKey || "";
   }
 
-  function normalizeArabicDigits(str) {
-    const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
-    return str.replace(/[٠-٩]/g, d => map[d]);
+  function extractCountBeforeKeyword(text, keyword) {
+    const idx = text.indexOf(keyword);
+    if (idx === -1) return 0;
+    const prefix = text.slice(Math.max(0, idx - 12), idx);
+    const numMatch = prefix.match(/(\d+(?:[.,]\d+)?)\s*$/);
+    if (numMatch) {
+      return parseFloat(numMatch[1].replace(",", "."));
+    }
+    if (prefix.includes("نصف")) return 0.5;
+    if (prefix.includes("ربع")) return 0.25;
+    return 1;
   }
 
   function parseFreeMeal() {
-    const raw = normalizeArabicDigits(document.getElementById("freeMealText").value.trim());
+    const raw = document.getElementById("freeMealText").value.trim();
     const tagsEl = document.getElementById("parsedTags");
     if (!raw) {
       tagsEl.innerHTML = `<span class="parse-tag">اكتب مكونات الوجبة بالأعلى...</span>`;
@@ -2435,350 +2435,295 @@
       return;
     }
 
-    const parts = raw.split(/[+،,\n]+|(?:\s+و\s+)/).map(p => p.trim()).filter(Boolean);
+    const lower = raw.toLowerCase();
     let totalCal = 0;
     let totalPro = 0;
     const foundTags = [];
+    let matchedAny = false;
 
-    parts.forEach(part => {
-      const numMatch = part.match(/(\d+(?:\.\d+)?)/);
-      let qty = numMatch ? parseFloat(numMatch[1]) : 1;
-      if (/(\d+)\s*(غ|غرام|g)/i.test(part) && qty >= 20) {
-        qty = qty / 100;
-      }
-
-      let matchedRule = null;
-      for (const rule of KEYWORD_RULES) {
-        if (rule.keys.some(k => part.includes(k))) {
-          matchedRule = rule;
-          break;
+    for (const rule of KEYWORD_RULES) {
+      let qty = 0;
+      for (const kw of rule.keys) {
+        if (lower.includes(kw)) {
+          const c = extractCountBeforeKeyword(lower, kw);
+          if (c > qty) qty = c;
         }
       }
-
-      if (matchedRule) {
-        const c = Math.round(matchedRule.cal * qty);
-        const p = Math.round(matchedRule.pro * qty * 10) / 10;
-        totalCal += c;
-        totalPro += p;
-        foundTags.push(`${matchedRule.label} ×${Number(qty.toFixed(2))} (${c} سعرة | ${p}غ)`);
-      } else {
-        foundTags.push(`${part} (عدّل الرقم يدوياً)`);
+      if (qty > 0) {
+        matchedAny = true;
+        const cCal = Math.round(rule.cal * qty);
+        const cPro = Math.round(rule.pro * qty * 10) / 10;
+        totalCal += cCal;
+        totalPro += cPro;
+        foundTags.push(`${qty} × ${rule.label} (${cCal} س | ${cPro}غ)`);
       }
-    });
+    }
+
+    if (!matchedAny) {
+      tagsEl.innerHTML = `<span class="parse-tag">لم تُطابق كلمات معروفة — أدخل السعرات والبروتين يدوياً</span>`;
+      return;
+    }
 
     tagsEl.innerHTML = foundTags.map(t => `<span class="parse-tag">${t}</span>`).join("");
-    document.getElementById("freeCalInput").value = Math.round(totalCal);
-    document.getElementById("freeProInput").value = Math.round(totalPro * 10) / 10;
+    document.getElementById("freeCalInput").value = totalCal;
+    document.getElementById("freeProInput").value = totalPro;
   }
 
   function addFreeMeal() {
     const text = document.getElementById("freeMealText").value.trim();
-    const cal = parseFloat(document.getElementById("freeCalInput").value) || 0;
-    const pro = parseFloat(document.getElementById("freeProInput").value) || 0;
-    if (!text && cal === 0 && pro === 0) return;
+    const cal = Number(document.getElementById("freeCalInput").value || 0);
+    const pro = Number(document.getElementById("freeProInput").value || 0);
+    if (!text && cal <= 0 && pro <= 0) {
+      return alert("اكتب وصف الوجبة أو أدخل السعرات");
+    }
 
     state.meals.push({
       id: Date.now(),
       date: selectedDateStr,
       name: text || "وجبة مخصصة",
-      cal: Math.round(cal),
-      pro: Math.round(pro * 10) / 10,
+      cal,
+      pro,
       img: null
     });
 
     document.getElementById("freeMealText").value = "";
     document.getElementById("freeCalInput").value = 0;
     document.getElementById("freeProInput").value = 0;
-    document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">تمت الإضافة بنجاح!</span>`;
+    document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">تمت الإضافة! اكتب وجبة أخرى...</span>`;
     persist();
   }
 
   function addMeal() {
-    const idx = parseInt(document.getElementById("foodSelect").value, 10);
-    const qty = parseFloat(document.getElementById("foodQty").value) || 1;
+    const idx = Number(document.getElementById("foodSelect").value);
+    const qty = Math.max(0.25, Number(document.getElementById("foodQty").value || 1));
     const note = document.getElementById("foodNote").value.trim();
     const item = FOOD_DB[idx];
-    const cal = Math.round(item.cal * qty);
-    const pro = Math.round(item.pro * qty * 10) / 10;
 
     state.meals.push({
       id: Date.now(),
       date: selectedDateStr,
-      name: note ? `${item.name} (${note})` : `${item.name} × ${qty}`,
-      cal,
-      pro,
+      name: `${item.name}${qty !== 1 ? ` ×${qty}` : ""}${note ? ` (${note})` : ""}`,
+      cal: Math.round(item.cal * qty),
+      pro: Math.round(item.pro * qty * 10) / 10,
       img: null
     });
+
     document.getElementById("foodNote").value = "";
     persist();
   }
 
-  function deleteMeal(id) {
-    state.meals = state.meals.filter(m => m.id !== id);
-    persist();
-  }
+  let currentMealPhotoDataUrl = null;
+  let currentWorkoutPhotoDataUrl = null;
 
-  function changeWater(delta) {
-    const cur = state.waterByDate[selectedDateStr] || 0;
-    state.waterByDate[selectedDateStr] = Math.max(0, Math.min(20, cur + delta));
-    persist();
-  }
-
-  function updateOverloadHint() {
-    const q = document.getElementById("wExercise").value.trim().toLowerCase();
-    const box = document.getElementById("overloadBox");
-    if (!q) {
-      box.style.display = "none";
-      return;
-    }
-    const prev = state.workouts.find(w => w.exercise.toLowerCase().includes(q));
-    if (!prev) {
-      box.style.display = "none";
-      return;
-    }
-    const nextWeight = prev.weight > 0 ? prev.weight + 2.5 : 0;
-    box.style.display = "block";
-    box.textContent = nextWeight > 0
-      ? `آخر مرة (${prev.date}): ${prev.weight} كغ × ${prev.sets}×${prev.reps} — اقتراح التقدم: جرّب ${nextWeight} كغ أو زد تكراراً.`
-      : `آخر مرة (${prev.date}): ${prev.sets} مجموعات × ${prev.reps} — حاول زيادة التكرارات اليوم.`;
-  }
-
-  function compressImageFile(file, callback) {
-    if (!file) return;
+  function compressImageFile(file, maxWidth, quality, cb) {
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 720;
-        const scale = Math.min(1, maxW / img.width);
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
         const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
+        canvas.width = Math.round((img.width || maxWidth) * scale);
+        canvas.height = Math.round((img.height || maxWidth) * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-        callback(dataUrl, dataUrl.split(",")[1]);
+        cb(canvas.toDataURL("image/jpeg", quality));
       };
-      img.src = reader.result;
+      img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  let workoutPhotoDataUrl = null;
-  function handleWorkoutImage(e) {
-    const file = e.target.files[0];
+  function handleMealImage(event) {
+    const file = event.target.files[0];
     if (!file) return;
-    compressImageFile(file, (dataUrl) => {
-      workoutPhotoDataUrl = dataUrl;
-      const el = document.getElementById("wPreviewImg");
-      el.src = dataUrl;
-      el.style.display = "block";
-      document.getElementById("machineMatchBox").style.display = "block";
-    });
-  }
-
-  function addWorkout() {
-    const session = document.getElementById("wSession").value;
-    const exercise = document.getElementById("wExercise").value.trim();
-    const weight = parseFloat(document.getElementById("wWeight").value) || 0;
-    const sets = parseInt(document.getElementById("wSets").value, 10) || 3;
-    const reps = document.getElementById("wReps").value.trim() || "8-10";
-    if (!exercise && !workoutPhotoDataUrl) return;
-
-    state.workouts.unshift({
-      id: Date.now(),
-      date: selectedDateStr,
-      session,
-      exercise: exercise || "تمرين بالآلة",
-      weight,
-      sets,
-      reps,
-      img: workoutPhotoDataUrl
-    });
-
-    document.getElementById("wExercise").value = "";
-    document.getElementById("overloadBox").style.display = "none";
-    document.getElementById("machineMatchBox").style.display = "none";
-    workoutPhotoDataUrl = null;
-    const prev = document.getElementById("wPreviewImg");
-    prev.src = "";
-    prev.style.display = "none";
-    document.getElementById("wCamInput").value = "";
-    document.getElementById("wGalInput").value = "";
-    persist();
-  }
-
-  let selectedImageDataUrl = null;
-  let selectedImageBase64 = null;
-  let selectedImageMime = "image/jpeg";
-
-  function handleMealImage(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    selectedImageMime = "image/jpeg";
-    compressImageFile(file, (dataUrl, base64) => {
-      selectedImageDataUrl = dataUrl;
-      selectedImageBase64 = base64;
-      const img = document.getElementById("previewImg");
-      img.src = dataUrl;
-      img.style.display = "block";
+    compressImageFile(file, 900, 0.72, (dataUrl) => {
+      currentMealPhotoDataUrl = dataUrl;
+      const preview = document.getElementById("previewImg");
+      preview.src = currentMealPhotoDataUrl;
+      preview.style.display = "block";
     });
   }
 
   function savePhotoMeal() {
     const note = document.getElementById("imgNote").value.trim();
-    const cal = parseFloat(document.getElementById("photoCalInput").value) || 0;
-    const pro = parseFloat(document.getElementById("photoProInput").value) || 0;
-    if (!selectedImageDataUrl && !note && cal === 0 && pro === 0) return;
+    const cal = Number(document.getElementById("photoCalInput").value || 0);
+    const pro = Number(document.getElementById("photoProInput").value || 0);
+
+    if (!currentMealPhotoDataUrl && !note && cal <= 0 && pro <= 0) {
+      return alert("التقط أو اختر صورة للوجبة أو اكتب وصفها");
+    }
 
     state.meals.push({
       id: Date.now(),
       date: selectedDateStr,
-      name: note || "وجبة مصوّرة",
-      cal: Math.round(cal),
-      pro: Math.round(pro * 10) / 10,
-      img: selectedImageDataUrl
+      name: note ? `📷 ${note}` : "📷 وجبة مصوّرة",
+      cal,
+      pro,
+      img: currentMealPhotoDataUrl || null
     });
 
+    currentMealPhotoDataUrl = null;
+    document.getElementById("previewImg").style.display = "none";
     document.getElementById("imgNote").value = "";
     document.getElementById("photoCalInput").value = "";
     document.getElementById("photoProInput").value = "";
-    selectedImageDataUrl = null;
-    selectedImageBase64 = null;
-    const prev = document.getElementById("previewImg");
-    prev.src = "";
-    prev.style.display = "none";
     document.getElementById("mealCamInput").value = "";
     document.getElementById("mealGalInput").value = "";
     persist();
   }
 
+  function handleWorkoutImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageFile(file, 900, 0.72, (dataUrl) => {
+      currentWorkoutPhotoDataUrl = dataUrl;
+      const preview = document.getElementById("wPreviewImg");
+      preview.src = currentWorkoutPhotoDataUrl;
+      preview.style.display = "block";
+      document.getElementById("machineMatchBox").style.display = "block";
+    });
+  }
+
+  function saveApiKey() {
+    state.apiKey = document.getElementById("geminiApiKey").value.trim();
+    persist();
+  }
+
   async function analyzeMealPhoto() {
-    const box = document.getElementById("aiResultBox");
     const apiKey = document.getElementById("geminiApiKey").value.trim();
-    const note = document.getElementById("imgNote").value.trim();
-    if (!selectedImageBase64) {
-      box.style.display = "block";
-      box.textContent = "اختر أو التقط صورة للوجبة أولاً.";
-      return;
-    }
+    const box = document.getElementById("aiResultBox");
     if (!apiKey) {
       box.style.display = "block";
-      box.textContent = "مفتاح Gemini API اختياري فقط للتحليل الآلي؛ يمكنك تسجيل الوجبة وصورتها مباشرة بالأعلى دون مفتاح.";
+      box.textContent = "أدخل مفتاح Gemini API أولاً، أو احفظ الوجبة بالصورة مباشرة بالأعلى دون إنترنت.";
       return;
     }
+    if (!currentMealPhotoDataUrl) {
+      box.style.display = "block";
+      box.textContent = "اختر صورة للوجبة أولاً.";
+      return;
+    }
+    state.apiKey = apiKey;
+    persist();
 
     box.style.display = "block";
-    box.textContent = "جاري تحليل الوجبة...";
+    box.textContent = "⏳ جاري تحليل الوجبة...";
 
     try {
-      const prompt = "حلل صورة الوجبة باختصار ووضوح بالعربية: 1) المكونات الظاهرة، 2) تقدير السعرات الحرارية الإجمالية، 3) تقدير البروتين بالغرام، 4) تنبيه سريع للزيوت أو الخبز المخفي." + (note ? ` ملاحظة المستخدم: ${note}` : "");
+      const base64Data = currentMealPhotoDataUrl.split(",")[1];
+      const note = document.getElementById("imgNote").value.trim();
+      const prompt = `أنت خبير تغذية رياضي. حلل صورة الوجبة التالية وقدّر السعرات الحرارية والبروتين بالغرام بأسلوب عربي مختصر وواضح. ${note ? "ملاحظة المستخدم: " + note : ""}`;
+
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{
             parts: [
-              { inline_data: { mime_type: selectedImageMime, data: selectedImageBase64 } },
-              { text: prompt }
+              { text: prompt },
+              { inlineData: { mimeType: "image/jpeg", data: base64Data } }
             ]
           }]
         })
       });
+
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
-      box.textContent = text;
-    } catch (err) {
-      box.textContent = "حدث خطأ أثناء الاتصال: " + err.message;
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      box.textContent = reply || "تعذر قراءة النتيجة، حاول مرة أخرى.";
+    } catch (_) {
+      box.textContent = "حدث خطأ أثناء الاتصال بالخدمة.";
     }
+  }
+
+  function changeWater(delta) {
+    const cur = state.waterByDate[selectedDateStr] || 0;
+    state.waterByDate[selectedDateStr] = Math.max(0, cur + delta);
+    persist();
+  }
+
+  function updateOverloadHint() {
+    const exName = document.getElementById("wExercise").value.trim().toLowerCase();
+    const box = document.getElementById("overloadBox");
+    if (!exName) { box.style.display = "none"; return; }
+    const prev = state.workouts.find(w => w.exercise.toLowerCase().includes(exName) || exName.includes(w.exercise.toLowerCase()));
+    if (prev && prev.weight > 0) {
+      box.style.display = "block";
+      box.textContent = `💡 آخر وزن مسجل لـ "${prev.exercise}": ${prev.weight} كغ (${prev.sets}×${prev.reps}). جرّب زيادة +2.5 كغ إذا أكملت كامل التكرارات بأريحية.`;
+    } else {
+      box.style.display = "none";
+    }
+  }
+
+  function addWorkout() {
+    const session = document.getElementById("wSession").value;
+    const exercise = document.getElementById("wExercise").value.trim();
+    const weight = Number(document.getElementById("wWeight").value || 0);
+    const sets = Number(document.getElementById("wSets").value || 3);
+    const reps = document.getElementById("wReps").value.trim() || "10";
+    if (!exercise) return alert("اكتب اسم التمرين أو الآلة");
+
+    state.workouts.unshift({
+      id: Date.now(),
+      date: selectedDateStr,
+      session,
+      exercise,
+      weight,
+      sets,
+      reps,
+      img: currentWorkoutPhotoDataUrl || null
+    });
+
+    document.getElementById("wExercise").value = "";
+    document.getElementById("wWeight").value = "";
+    document.getElementById("overloadBox").style.display = "none";
+    currentWorkoutPhotoDataUrl = null;
+    document.getElementById("wPreviewImg").style.display = "none";
+    document.getElementById("machineMatchBox").style.display = "none";
+    document.getElementById("wCamInput").value = "";
+    document.getElementById("wGalInput").value = "";
+    persist();
   }
 
   function addMeasurement() {
-    const weight = parseFloat(document.getElementById("mWeight").value);
-    const waist = parseFloat(document.getElementById("mWaist").value) || null;
-    if (!weight) return;
+    const weight = Number(document.getElementById("mWeight").value);
+    const waist = Number(document.getElementById("mWaist").value);
+    if (!weight && !waist) return alert("أدخل الوزن أو محيط الخصر");
 
-    state.measurements.unshift({ date: selectedDateStr, weight, waist });
+    state.measurements.unshift({
+      id: Date.now(),
+      date: selectedDateStr,
+      weight: weight || null,
+      waist: waist || null
+    });
+
     document.getElementById("mWeight").value = "";
     document.getElementById("mWaist").value = "";
     persist();
-  }
-
-  function renderWeightChart() {
-    const canvas = document.getElementById("weightChart");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const points = [...state.measurements].slice(0, 12).reverse();
-    ctx.fillStyle = "#9aa4b5";
-    ctx.font = "13px system-ui, sans-serif";
-    ctx.textAlign = "center";
-
-    if (points.length < 2) {
-      ctx.fillText("أضف قياسين للوزن أو أكثر لرسم منحنى التطور", w / 2, h / 2);
-      return;
-    }
-
-    const padX = 36;
-    const padY = 26;
-    const vals = points.map(p => p.weight);
-    const minV = Math.min(...vals) - 0.5;
-    const maxV = Math.max(...vals) + 0.5;
-    const span = Math.max(maxV - minV, 0.5);
-
-    ctx.strokeStyle = "#283040";
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 3; i++) {
-      const y = padY + (i / 3) * (h - padY * 2);
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(w - padX, y);
-      ctx.stroke();
-    }
-
-    const coords = points.map((p, idx) => {
-      const x = padX + (idx / (points.length - 1)) * (w - padX * 2);
-      const y = h - padY - ((p.weight - minV) / span) * (h - padY * 2);
-      return { x, y, w: p.weight, d: p.date.slice(5) };
-    });
-
-    ctx.strokeStyle = "#00e676";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    coords.forEach((pt, i) => {
-      if (i === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    });
-    ctx.stroke();
-
-    coords.forEach((pt) => {
-      ctx.fillStyle = "#ff5722";
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#f4f6fa";
-      ctx.font = "11px system-ui, sans-serif";
-      ctx.fillText(`${pt.w}`, pt.x, pt.y - 8);
-
-      ctx.fillStyle = "#9aa4b5";
-      ctx.fillText(pt.d, pt.x, h - 8);
-    });
+    renderWeightChart();
   }
 
   function saveTargets() {
-    state.targets.cal = parseInt(document.getElementById("targetCalInput").value, 10) || 1800;
-    state.targets.pro = parseInt(document.getElementById("targetProInput").value, 10) || 120;
-    state.targets.water = parseInt(document.getElementById("targetWaterInput").value, 10) || 8;
+    const cal = Number(document.getElementById("targetCalInput").value);
+    const pro = Number(document.getElementById("targetProInput").value);
+    const water = Number(document.getElementById("targetWaterInput").value);
+    if (cal > 500) state.targets.cal = cal;
+    if (pro > 10) state.targets.pro = pro;
+    if (water > 0) state.targets.water = water;
     persist();
+    alert("تم تحديث الأهداف اليومية");
   }
 
-  function saveApiKey() {
-    state.apiKey = document.getElementById("geminiApiKey").value.trim();
+  function deleteMeal(id) {
+    state.meals = state.meals.filter(m => m.id !== id);
     persist();
+  }
+  function deleteWorkout(id) {
+    state.workouts = state.workouts.filter(w => w.id !== id);
+    persist();
+  }
+  function deleteMeasurement(id) {
+    state.measurements = state.measurements.filter(m => m.id !== id);
+    persist();
+    renderWeightChart();
   }
 
   function openModal(src) {
@@ -2789,98 +2734,207 @@
     document.getElementById("imgModal").classList.remove("open");
   }
 
-  function render() {
-    const todayInfo = getDayInfo(todayStr);
-    document.getElementById("headerDatePill").textContent = `${todayInfo.dayName} • ${todayStr}`;
+  function formatDelta(diff, unit) {
+    if (diff === null || isNaN(diff)) return "أول قياس";
+    const rounded = Math.round(diff * 10) / 10;
+    if (rounded === 0) return `ثابت (0 ${unit})`;
+    const sign = rounded > 0 ? "+" : "";
+    return `${sign}${rounded} ${unit}`;
+  }
 
-    const activeInfo = getDayInfo(selectedDateStr);
-    document.getElementById("bannerDayTitle").textContent =
-      selectedDateStr === todayStr ? `اليوم: ${activeInfo.dayName}` : `التاريخ: ${activeInfo.dayName} (${selectedDateStr})`;
-    document.getElementById("bannerDayActivity").textContent = `النشاط: ${activeInfo.activity}`;
-    const badge = document.getElementById("bannerDayBadge");
-    badge.textContent = activeInfo.type;
-    badge.className = "day-chip " + (activeInfo.type === "Upper" ? "chip-upper" : (activeInfo.type === "Lower" ? "chip-lower" : "chip-rest"));
-
-    const activeMeals = state.meals.filter(m => m.date === selectedDateStr);
-    const totalCal = activeMeals.reduce((s, m) => s + m.cal, 0);
-    const totalPro = Math.round(activeMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
-
-    const calT = state.targets.cal;
-    const proT = state.targets.pro;
-    const waterT = state.targets.water;
-
-    document.getElementById("calText").textContent = `${totalCal} / ${calT}`;
-    document.getElementById("calRemText").textContent = totalCal <= calT ? `متبقي ${calT - totalCal} سعرة` : `تجاوزت بـ ${totalCal - calT} سعرة`;
-    document.getElementById("proText").textContent = `${totalPro} / ${proT} غ`;
-    document.getElementById("proRemText").textContent = totalPro < proT ? `متبقي ${(proT - totalPro).toFixed(1)} غ` : "حققت هدف البروتين!";
-
-    const calPct = Math.min(100, Math.round((totalCal / Math.max(calT, 1)) * 100));
-    const proPct = Math.min(100, Math.round((totalPro / Math.max(proT, 1)) * 100));
-    document.getElementById("calPct").textContent = calPct + "%";
-    document.getElementById("proPct").textContent = proPct + "%";
-    document.getElementById("calBar").style.width = calPct + "%";
-    document.getElementById("proBar").style.width = proPct + "%";
-
-    const tipEl = document.getElementById("smartTip");
-    if (totalCal > calT) {
-      tipEl.textContent = "تنبيه: تجاوزت سقف السعرات — خفف الزيوت والخبز في باقي اليوم.";
-    } else if (totalPro < proT * 0.6 && activeMeals.length >= 2) {
-      tipEl.textContent = "نصيحة: البروتين منخفض الآن — أضف بيضاً أو لبناً أو عدساً/دجاجاً.";
-    } else {
-      tipEl.textContent = "ممتاز! حافظ على قياس الزيت بالملعقة والتركيز على البروتين والخضار.";
+  function renderLatestMeasurementSummary() {
+    const box = document.getElementById("latestMeasureSummary");
+    if (!box) return;
+    if (!state.measurements.length) {
+      box.innerHTML = `<span>لا توجد قياسات مسجلة بعد</span>`;
+      return;
     }
 
-    const wCur = state.waterByDate[selectedDateStr] || 0;
-    const waterPct = Math.min(100, Math.round((wCur / Math.max(waterT, 1)) * 100));
-    document.getElementById("waterCountText").textContent = `${wCur} / ${waterT} أكواب`;
-    document.getElementById("waterPct").textContent = waterPct + "%";
-    document.getElementById("waterBar").style.width = waterPct + "%";
+    const latest = state.measurements[0];
+    const prev = state.measurements[1] || null;
 
-    const mealsEl = document.getElementById("todayMealsList");
-    mealsEl.innerHTML = activeMeals.length
-      ? activeMeals.map(m => `
-          <div class="list-item">
-            <div class="list-item-left">
-              ${m.img ? `<img class="item-thumb" src="${m.img}" onclick="openModal('${m.img}')" alt="وجبة" />` : ""}
-              <div>
-                <strong>${m.name}</strong>
-                <small>${m.cal} سعرة • ${m.pro} غ بروتين</small>
-              </div>
-            </div>
-            <button class="btn-danger" onclick="deleteMeal(${m.id})">حذف</button>
-          </div>`).join("")
-      : `<small style="color:var(--muted);">لا توجد وجبات مسجلة لهذا اليوم بعد.</small>`;
+    const wText = latest.weight !== null ? `${latest.weight} كغ` : "—";
+    const waistText = latest.waist !== null ? `${latest.waist} سم` : "—";
 
-    const wLogEl = document.getElementById("workoutsLog");
-    wLogEl.innerHTML = state.workouts.length
-      ? state.workouts.slice(0, 20).map(w => `
-          <div class="list-item">
-            <div class="list-item-left">
-              ${w.img ? `<img class="item-thumb" src="${w.img}" onclick="openModal('${w.img}')" alt="آلة" />` : ""}
-              <div>
-                <strong>${w.exercise} (${w.session})</strong>
-                <small>${w.date} • ${w.sets} مجموعات × ${w.reps}</small>
-              </div>
-            </div>
-            <span class="day-chip chip-upper">${w.weight} كغ</span>
-          </div>`).join("")
-      : `<small style="color:var(--muted);">لا توجد تمارين مسجلة بعد.</small>`;
+    const wDiff = (latest.weight !== null && prev && prev.weight !== null)
+      ? latest.weight - prev.weight
+      : null;
+    const waistDiff = (latest.waist !== null && prev && prev.waist !== null)
+      ? latest.waist - prev.waist
+      : null;
 
-    const mLogEl = document.getElementById("measurementsLog");
-    mLogEl.innerHTML = state.measurements.length
-      ? state.measurements.slice(0, 10).map(m => `
-          <div class="list-item">
-            <div><strong>${m.weight} كغ</strong><small>${m.date}${m.waist ? ` • الخصر: ${m.waist} سم` : ""}</small></div>
-          </div>`).join("")
-      : "";
+    box.innerHTML = `
+      <div>
+        <strong style="color:var(--text);">أحدث قياس (${latest.date}):</strong>
+        <div style="margin-top:3px;">الوزن: <strong>${wText}</strong> (${formatDelta(wDiff, "كغ")}) • الخصر: <strong>${waistText}</strong> (${formatDelta(waistDiff, "سم")})</div>
+      </div>`;
+  }
 
-    document.getElementById("targetCalInput").value = calT;
-    document.getElementById("targetProInput").value = proT;
-    document.getElementById("targetWaterInput").value = waterT;
+  function renderWeightChart() {
+    const canvas = document.getElementById("weightChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const pts = [...state.measurements].reverse().filter(m => m.weight);
+    ctx.fillStyle = "#9aa4b5";
+    ctx.font = "13px sans-serif";
+    if (pts.length < 2) {
+      ctx.fillText("أضف قياسين للوزن على الأقل لرسم منحنى التطور", 24, h / 2);
+      return;
+    }
+
+    const weights = pts.map(p => p.weight);
+    const minW = Math.min(...weights) - 1;
+    const maxW = Math.max(...weights) + 1;
+    const padX = 36, padY = 24;
+
+    ctx.strokeStyle = "#283040";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padY + (i / 4) * (h - padY * 2);
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(w - 16, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((p, idx) => {
+      const x = padX + (idx / (pts.length - 1)) * (w - padX - 24);
+      const y = h - padY - ((p.weight - minW) / (maxW - minW || 1)) * (h - padY * 2);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    pts.forEach((p, idx) => {
+      const x = padX + (idx / (pts.length - 1)) * (w - padX - 24);
+      const y = h - padY - ((p.weight - minW) / (maxW - minW || 1)) * (h - padY * 2);
+      ctx.fillStyle = "#00e676";
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f4f6fa";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(`${p.weight}`, x - 10, y - 8);
+    });
+  }
+
+  function render() {
+    updateNetworkPill();
+    const selInfo = getDayInfo(selectedDateStr);
+    document.getElementById("headerDatePill").textContent = `${selInfo.dayName} • ${selectedDateStr}`;
+
+    document.getElementById("bannerDayTitle").textContent =
+      selectedDateStr === todayStr ? `اليوم: ${selInfo.dayName}` : `المحدد: ${selInfo.dayName} (${selectedDateStr})`;
+    document.getElementById("bannerDayActivity").textContent = `النشاط: ${selInfo.activity}`;
+    const badge = document.getElementById("bannerDayBadge");
+    badge.textContent = selInfo.type;
+    badge.className = "day-chip " + (selInfo.type === "Upper" ? "chip-upper" : (selInfo.type === "Lower" ? "chip-lower" : "chip-rest"));
+
+    const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
+    const totalCal = dayMeals.reduce((s, m) => s + m.cal, 0);
+    const totalPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
+
+    const targetCal = state.targets.cal || 1800;
+    const targetPro = state.targets.pro || 120;
+    const targetWater = state.targets.water || 8;
+
+    document.getElementById("calText").textContent = `${totalCal} / ${targetCal}`;
+    document.getElementById("calRemText").textContent = totalCal <= targetCal
+      ? `متبقي ${targetCal - totalCal} سعرة`
+      : `تجاوزت الهدف بـ ${totalCal - targetCal} سعرة`;
+
+    document.getElementById("proText").textContent = `${totalPro} / ${targetPro} غ`;
+    document.getElementById("proRemText").textContent = totalPro < targetPro
+      ? `متبقي ${Math.round((targetPro - totalPro) * 10) / 10} غ بروتين`
+      : `ممتاز! حققت هدف البروتين`;
+
+    const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
+    const proPct = Math.min(100, Math.round((totalPro / targetPro) * 100));
+    document.getElementById("calPct").textContent = `${calPct}%`;
+    document.getElementById("proPct").textContent = `${proPct}%`;
+    document.getElementById("calBar").style.width = `${calPct}%`;
+    document.getElementById("proBar").style.width = `${proPct}%`;
+
+    const water = state.waterByDate[selectedDateStr] || 0;
+    const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
+    document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
+    document.getElementById("waterPct").textContent = `${waterPct}%`;
+    document.getElementById("waterBar").style.width = `${waterPct}%`;
 
     renderCalendar();
     renderSuggestedExercises();
-    renderWeightChart();
+    renderLatestMeasurementSummary();
+
+    const mealsList = document.getElementById("todayMealsList");
+    if (!dayMeals.length) {
+      mealsList.innerHTML = `<small style="color:var(--muted);">لا توجد وجبات مسجلة في هذا اليوم بعد.</small>`;
+    } else {
+      mealsList.innerHTML = dayMeals.map(m => `
+        <div class="list-item">
+          <div class="list-item-left">
+            ${m.img ? `<img src="${m.img}" class="item-thumb" onclick="openModal('${m.img}')" />` : ""}
+            <div>
+              <strong>${m.name}</strong>
+              <small>${m.cal} سعرة • ${m.pro} غ بروتين</small>
+            </div>
+          </div>
+          <button class="btn-danger" onclick="deleteMeal(${m.id})">حذف</button>
+        </div>`).join("");
+    }
+
+    const wLog = document.getElementById("workoutsLog");
+    if (!state.workouts.length) {
+      wLog.innerHTML = `<small style="color:var(--muted);">لم تسجل تمارين بعد.</small>`;
+    } else {
+      wLog.innerHTML = state.workouts.slice(0, 15).map(w => `
+        <div class="list-item">
+          <div class="list-item-left">
+            ${w.img ? `<img src="${w.img}" class="item-thumb" onclick="openModal('${w.img}')" />` : ""}
+            <div>
+              <strong>${w.exercise} <span class="day-chip ${w.session === "Upper" ? "chip-upper" : "chip-lower"}">${w.session}</span></strong>
+              <small>${w.date} • ${w.weight ? w.weight + " كغ • " : ""}${w.sets} مجموعات × ${w.reps}</small>
+            </div>
+          </div>
+          <button class="btn-danger" onclick="deleteWorkout(${w.id})">حذف</button>
+        </div>`).join("");
+    }
+
+    document.getElementById("scheduleList").innerHTML = ORDERED_DAYS.map(dow => {
+      const d = WEEK_SCHEDULE[dow];
+      const cls = d.type === "Upper" ? "chip-upper" : (d.type === "Lower" ? "chip-lower" : "chip-rest");
+      return `
+        <div class="list-item">
+          <div>
+            <strong>${d.name}</strong>
+            <small>${d.activity}</small>
+          </div>
+          <span class="day-chip ${cls}">${d.type}</span>
+        </div>`;
+    }).join("");
+
+    const mLog = document.getElementById("measurementsLog");
+    if (!state.measurements.length) {
+      mLog.innerHTML = `<small style="color:var(--muted);">لا توجد قياسات مسجلة بعد.</small>`;
+    } else {
+      mLog.innerHTML = state.measurements.map(m => `
+        <div class="list-item">
+          <div>
+            <strong>${m.weight ? m.weight + " كغ" : ""} ${m.weight && m.waist ? "•" : ""} ${m.waist ? m.waist + " سم خصر" : ""}</strong>
+            <small>${m.date}</small>
+          </div>
+          <button class="btn-danger" onclick="deleteMeasurement(${m.id})">حذف</button>
+        </div>`).join("");
+    }
+
+    document.getElementById("targetCalInput").value = targetCal;
+    document.getElementById("targetProInput").value = targetPro;
+    document.getElementById("targetWaterInput").value = targetWater;
   }
 
   Object.assign(window, {
@@ -2893,33 +2947,34 @@
     onWorkoutExerciseInput,
     open3DGuide,
     open3DGuideByInput,
+    showMatchedMachine3D,
     apply3DExercise,
     close3DGuideModal,
-    showMatchedMachine3D,
-    setCameraPreset,
-    resetCameraView,
     toggle3DPlay,
     restart3DAnim,
     cycle3DSpeed,
+    setCameraPreset,
+    resetCameraView,
     saveAndLoadGlbModel,
     parseFreeMeal,
     addFreeMeal,
     addMeal,
-    deleteMeal,
-    changeWater,
-    handleWorkoutImage,
-    addWorkout,
     handleMealImage,
     savePhotoMeal,
+    handleWorkoutImage,
+    saveApiKey,
     analyzeMealPhoto,
+    changeWater,
+    addWorkout,
     addMeasurement,
     saveTargets,
-    saveApiKey,
+    deleteMeal,
+    deleteWorkout,
+    deleteMeasurement,
     openModal,
     closeModal
   });
 
-  updateNetworkPill();
   registerOfflineSW();
   initStorage();
 </script>
