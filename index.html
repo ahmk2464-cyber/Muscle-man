@@ -693,7 +693,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #057 • GLB + Studio 3D</span>
+      <span>تحسين #058 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -1120,7 +1120,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #057 • شارة متوسط بروتين الوجبات + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #058 • شارة متوسط بروتين الوجبات المصوّرة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1544,7 +1544,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-057';
+      const CACHE_NAME = 'muscle-man-iter-058';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1734,7 +1734,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #057 • شارة متوسط بروتين الوجبات + GLB • يدعم .glb`;
+      `تحسين #058 • شارة متوسط بروتين الوجبات المصوّرة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2015,7 +2015,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #057";
+    statusBadge.textContent = "Studio 3D • تحسين #058";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2587,7 +2587,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #057");
+      setGlbStatusText("Studio 3D • تحسين #058");
     }
   }
 
