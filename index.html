@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #09 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #10 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -517,22 +517,22 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 336px;
+      height: 344px;
       border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 22%, #233552 0%, #0d131f 68%, #070a10 100%);
+      background: radial-gradient(circle at 50% 20%, #273b5c 0%, #0d131f 66%, #06090f 100%);
       position: relative;
       touch-action: none;
       cursor: grab;
-      border: 1px solid #2d3d59;
+      border: 1px solid #2f405e;
     }
     .stage-3d-viewport:active { cursor: grabbing; }
     .muscle-hud {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255, 87, 34, 0.65);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 87, 34, 0.7);
       color: #ffab91;
       padding: 4px 9px;
       border-radius: 8px;
@@ -545,7 +545,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #e2e8f0;
       padding: 4px 8px;
@@ -561,7 +561,7 @@
       position: absolute;
       bottom: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(0, 230, 118, 0.45);
       color: #69f0ae;
       padding: 3px 8px;
@@ -575,7 +575,7 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
       padding: 3px 8px;
@@ -700,7 +700,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #09 / 30 • 100% متراكمة</span>
+      <span>تحسين #10 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -869,6 +869,7 @@
           <div class="qty-quick-row">
             <button type="button" class="btn-mini" onclick="stepWorkoutWeight(2.5)">+2.5</button>
             <button type="button" class="btn-mini" onclick="stepWorkoutWeight(5)">+5</button>
+            <button type="button" class="btn-mini" onclick="stepWorkoutWeight(10)">+10</button>
             <button type="button" class="btn-mini" onclick="clearWorkoutWeight()">0</button>
           </div>
         </div>
@@ -1066,7 +1067,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">09/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">10/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1204,7 +1205,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #09 / 30 • 100% متراكمة • استوديو 3D عضلي احترافي + إيقاع 2-0-2 وتبديل العضلات</div>
+      <div class="stage-3d-hint">تحسين #10 / 30 • 100% متراكمة • أسلوب 3D 1000% + باقي التطبيق 200%</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1701,7 +1702,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "09/30",
+      improvement: "10/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1710,7 +1711,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-09-of-30-${todayStr}.json`;
+    a.download = `muscle-man-10-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1767,7 +1768,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-09-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-10-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1960,7 +1961,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #09 / 30 • 100% متراكمة • استوديو 3D عضلي احترافي + إيقاع 2-0-2 وتبديل العضلات`;
+      `تحسين #10 / 30 • 100% متراكمة • أسلوب 3D 1000% + باقي التطبيق 200%`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2210,7 +2211,7 @@
 
   function createLatheMuscle(profilePoints, material, scaleX = 1, scaleZ = 1) {
     const pts = profilePoints.map(([r, y]) => new THREE.Vector2(Math.max(0.004, r), y));
-    const geo = new THREE.LatheGeometry(pts, 28);
+    const geo = new THREE.LatheGeometry(pts, 32);
     const mesh = new THREE.Mesh(geo, material);
     mesh.scale.set(scaleX, 1, scaleZ);
     mesh.castShadow = true;
@@ -2223,18 +2224,18 @@
     const bellyMesh = createLatheMuscle(
       [
         [rTop * 0.92, 0],
-        [rBelly * 1.06, -length * 0.25],
-        [rBelly * 1.14, -length * 0.46],
+        [rBelly * 1.07, -length * 0.24],
+        [rBelly * 1.16, -length * 0.45],
         [rBelly * 0.98, -length * 0.72],
         [rBot, -length]
       ],
       material,
-      1.04,
+      1.05,
       0.96
     );
     group.add(bellyMesh);
 
-    const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(rBelly * 0.92, 22, 18), jointMat || material);
+    const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(rBelly * 0.93, 24, 20), jointMat || material);
     jointSphere.position.y = -length * 0.99;
     jointSphere.castShadow = true;
     group.add(jointSphere);
@@ -2334,7 +2335,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #09/30";
+    statusBadge.textContent = "Studio 3D 1000% • #10/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2344,17 +2345,17 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 336;
+      const height = viewport.clientHeight || 344;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(41, width / height, 0.1, 100);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.26;
+      renderer.toneMappingExposure = 1.3;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2364,7 +2365,7 @@
         g3dResizeObserver = new ResizeObserver(() => {
           if (!g3dRenderer || !g3dCamera) return;
           const nw = viewport.clientWidth || 440;
-          const nh = viewport.clientHeight || 336;
+          const nh = viewport.clientHeight || 344;
           g3dCamera.aspect = nw / nh;
           g3dCamera.updateProjectionMatrix();
           g3dRenderer.setSize(nw, nh);
@@ -2379,25 +2380,25 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 1.08);
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.15);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
-      keyLight.position.set(2.8, 5.4, -3.6);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+      keyLight.position.set(2.8, 5.5, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
-      rimLight.position.set(-3.2, 3.4, 4.2);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      rimLight.position.set(-3.2, 3.5, 4.2);
       scene.add(rimLight);
 
-      const warmGlow = new THREE.PointLight(0xff5722, 2.1, 5.5);
+      const warmGlow = new THREE.PointLight(0xff5722, 2.25, 5.8);
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 0.82, 4.0);
+      const underGlow = new THREE.PointLight(0x38bdf8, 0.88, 4.2);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
@@ -2405,8 +2406,8 @@
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
           color: 0x0f172a,
-          roughness: 0.62,
-          metalness: 0.28
+          roughness: 0.58,
+          metalness: 0.32
         })
       );
       floorMesh.rotation.x = -Math.PI / 2;
@@ -2415,8 +2416,8 @@
       scene.add(floorMesh);
 
       const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(1.12, 1.17, 48),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+        new THREE.RingGeometry(1.14, 1.19, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
       );
       ringMesh.rotation.x = -Math.PI / 2;
       ringMesh.position.y = 0.004;
@@ -2426,15 +2427,15 @@
       gridHelper.position.y = 0.002;
       scene.add(gridHelper);
 
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.34, metalness: 0.05 });
-      const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.38, metalness: 0.08 });
-      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.44, metalness: 0.28 });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.9, roughness: 0.22, metalness: 0.08 });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.12 });
-      const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.34, metalness: 0.82 });
-      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.18, metalness: 0.92 });
-      const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.62, metalness: 0.14 });
-      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.7, roughness: 0.22, metalness: 0.38 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.32, metalness: 0.06 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.08 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.3 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 0.95, roughness: 0.2, metalness: 0.1 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.24, metalness: 0.14 });
+      const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.32, metalness: 0.85 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.16, metalness: 0.94 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.16 });
+      const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.75, roughness: 0.2, metalness: 0.42 });
 
       const root = new THREE.Group();
       scene.add(root);
@@ -2459,7 +2460,7 @@
       const pelvis = createLatheMuscle([[0.19, 0.84], [0.26, 0.94], [0.24, 1.04], [0.17, 1.08]], skinMat, 1.15, 0.86);
       root.add(pelvis);
 
-      const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.19, 26), darkTrimMat);
+      const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.19, 28), darkTrimMat);
       shortsMesh.position.set(0, 0.94, 0);
       shortsMesh.castShadow = true;
       root.add(shortsMesh);
@@ -2477,26 +2478,38 @@
       if (isAbs) registerMuscleMesh(sculptedTorso, "primary");
       torsoGroup.add(sculptedTorso);
 
+      if (isAbs) {
+        [-0.065, 0.065].forEach((xOff) => {
+          [0.14, 0.25, 0.36].forEach((yOff) => {
+            const abBlock = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 14), primaryHeatMat);
+            abBlock.scale.set(1.05, 0.78, 0.42);
+            abBlock.position.set(xOff, yOff, 0.185);
+            registerMuscleMesh(abBlock, "primary");
+            torsoGroup.add(abBlock);
+          });
+        });
+      }
+
       [-1, 1].forEach((side) => {
-        const latMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.185, 26, 22), isLatsOrBack ? primaryHeatMat : secondaryHeatMat);
-        latMuscle.scale.set(0.88, 1.55, 0.44);
-        latMuscle.position.set(side * 0.165, 0.36, -0.145);
+        const latMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.19, 28, 22), isLatsOrBack ? primaryHeatMat : secondaryHeatMat);
+        latMuscle.scale.set(0.92, 1.58, 0.46);
+        latMuscle.position.set(side * 0.168, 0.36, -0.148);
         latMuscle.rotation.z = side * -0.24;
         latMuscle.castShadow = true;
         registerMuscleMesh(latMuscle, isLatsOrBack ? "primary" : "secondary");
         torsoGroup.add(latMuscle);
 
-        const trapCap = new THREE.Mesh(new THREE.SphereGeometry(0.142, 24, 20), isLatsOrBack ? secondaryHeatMat : skinMat);
-        trapCap.scale.set(1.28, 0.58, 0.76);
+        const trapCap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), isLatsOrBack ? secondaryHeatMat : skinMat);
+        trapCap.scale.set(1.3, 0.6, 0.78);
         trapCap.position.set(side * 0.155, 0.59, -0.075);
         trapCap.rotation.z = side * -0.18;
         trapCap.castShadow = true;
         if (isLatsOrBack) registerMuscleMesh(trapCap, "secondary");
         torsoGroup.add(trapCap);
 
-        const pecMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 18), isChest ? primaryHeatMat : skinMat);
-        pecMuscle.scale.set(1.15, 0.75, 0.55);
-        pecMuscle.position.set(side * 0.11, 0.47, 0.145);
+        const pecMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.152, 24, 18), isChest ? primaryHeatMat : skinMat);
+        pecMuscle.scale.set(1.18, 0.78, 0.58);
+        pecMuscle.position.set(side * 0.112, 0.47, 0.148);
         pecMuscle.castShadow = true;
         if (isChest) registerMuscleMesh(pecMuscle, "primary");
         torsoGroup.add(pecMuscle);
@@ -2518,15 +2531,15 @@
 
         const deltRole = isShoulder ? "primary" : ((isLatsOrBack || isChest) ? "secondary" : "none");
         const deltMat = deltRole === "primary" ? primaryHeatMat : (deltRole === "secondary" ? secondaryHeatMat : skinMat);
-        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.118, 24, 20), deltMat);
-        delt.scale.set(1.08, 1.18, 1.08);
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.122, 24, 20), deltMat);
+        delt.scale.set(1.12, 1.22, 1.12);
         delt.castShadow = true;
         if (deltRole !== "none") registerMuscleMesh(delt, deltRole);
         shoulderGroup.add(delt);
 
         const armRole = isTricep ? "primary" : ((isChest || isShoulder || isLatsOrBack) ? "secondary" : "none");
         const armMat = armRole === "primary" ? primaryHeatMat : (armRole === "secondary" ? secondaryHeatMat : skinMat);
-        const upperArm = createProLimb(0.084, 0.088, 0.064, 0.36, armMat, jointMat);
+        const upperArm = createProLimb(0.086, 0.09, 0.065, 0.36, armMat, jointMat);
         if (armRole !== "none") {
           upperArm.traverse((c) => {
             if (c.isMesh && c.material === armMat) registerMuscleMesh(c, armRole);
@@ -2557,7 +2570,7 @@
 
         const thighRole = isThigh ? "primary" : "none";
         const thighMat = thighRole === "primary" ? primaryHeatMat : skinMat;
-        const thigh = createProLimb(0.122, 0.128, 0.084, 0.46, thighMat, jointMat);
+        const thigh = createProLimb(0.124, 0.132, 0.085, 0.46, thighMat, jointMat);
         if (thighRole === "primary") {
           thigh.traverse((c) => {
             if (c.isMesh && c.material === thighMat) registerMuscleMesh(c, "primary");
@@ -2571,7 +2584,7 @@
 
         const calfRole = isCalf ? "primary" : (mode3d === "leg_curl" ? "secondary" : "none");
         const calfMat = calfRole === "primary" ? primaryHeatMat : (calfRole === "secondary" ? secondaryHeatMat : skinMat);
-        const calf = createProLimb(0.088, 0.095, 0.056, 0.44, calfMat, jointMat);
+        const calf = createProLimb(0.09, 0.098, 0.056, 0.44, calfMat, jointMat);
         if (calfRole !== "none") {
           calf.traverse((c) => {
             if (c.isMesh && c.material === calfMat) registerMuscleMesh(c, calfRole);
@@ -2595,44 +2608,55 @@
       const machineGroup = new THREE.Group();
       scene.add(machineGroup);
 
-      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.38, 20), greenBarMat);
+      const baseFrame = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.06, 1.38), machineSteelMat);
+      baseFrame.position.set(0, 0.03, -0.18);
+      baseFrame.castShadow = true;
+      baseFrame.receiveShadow = true;
+      machineGroup.add(baseFrame);
+
+      const barMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 1.38, 22), greenBarMat);
       barMesh.rotation.z = Math.PI / 2;
       barMesh.castShadow = true;
       machineGroup.add(barMesh);
 
       [-0.62, 0.62].forEach((xPos) => {
-        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 22), machineSteelMat);
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.052, 24), machineSteelMat);
         plate.rotation.z = Math.PI / 2;
         plate.position.set(xPos, 0, 0);
         plate.castShadow = true;
         barMesh.add(plate);
       });
 
-      const cableL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
-      const cableR = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.5, 10), chromeMat);
+      const cableL = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 1.5, 10), chromeMat);
+      const cableR = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 1.5, 10), chromeMat);
       machineGroup.add(cableL, cableR);
 
-      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.38, 0.11), machineSteelMat);
+      const towerPost = new THREE.Mesh(new THREE.BoxGeometry(0.115, 2.38, 0.115), machineSteelMat);
       towerPost.position.set(0, 1.19, -0.78);
       towerPost.castShadow = true;
       machineGroup.add(towerPost);
 
-      const pulleyTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 18), chromeMat);
+      const weightStack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.68, 0.16), chromeMat);
+      weightStack.position.set(0, 1.32, -0.86);
+      weightStack.castShadow = true;
+      machineGroup.add(weightStack);
+
+      const pulleyTop = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.044, 20), chromeMat);
       pulleyTop.rotation.z = Math.PI / 2;
       pulleyTop.position.set(0, 2.32, -0.74);
       machineGroup.add(pulleyTop);
 
-      const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.56), padMat);
+      const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.095, 0.56), padMat);
       seatPad.position.set(0, 0.68, 0.02);
       seatPad.castShadow = true;
       machineGroup.add(seatPad);
 
-      const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.08), padMat);
+      const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.085), padMat);
       backPad.position.set(0, 1.24, -0.24);
       backPad.castShadow = true;
       machineGroup.add(backPad);
 
-      const thighRoller = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.72, 18), padMat);
+      const thighRoller = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.72, 20), padMat);
       thighRoller.rotation.z = Math.PI / 2;
       thighRoller.position.set(0, 1.06, 0.24);
       machineGroup.add(thighRoller);
@@ -2693,6 +2717,7 @@
         barMesh,
         cableL,
         cableR,
+        weightStack,
         legFootPlate,
         primaryHeatMat,
         secondaryHeatMat,
@@ -2715,10 +2740,11 @@
           const cosVal = Math.cos(t * 2.5);
           const phase = (sinVal + 1) * 0.5;
           const pct = Math.round(phase * 100);
-          const pulse = 0.62 + phase * 0.72;
+          const pulse = 0.65 + phase * 0.75;
           primaryHeatMat.emissiveIntensity = pulse;
-          secondaryHeatMat.emissiveIntensity = 0.45 + phase * 0.45;
-          warmGlow.intensity = 1.55 + phase * 1.0;
+          secondaryHeatMat.emissiveIntensity = 0.48 + phase * 0.48;
+          warmGlow.intensity = 1.65 + phase * 1.05;
+          weightStack.position.y = 1.04 + phase * 0.48;
 
           const meterEl = document.getElementById("g3dContractionBar");
           if (meterEl) {
@@ -3012,7 +3038,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #09/30");
+      setGlbStatusText("Studio 3D 1000% • #10/30");
     }
   }
 
@@ -3113,7 +3139,7 @@
       : `تحقق هدف البروتين (${Math.abs(remProAfter)} غ فائض)`;
 
     const densityPart = mealCal > 0 && mealPro > 0
-      ? ` • كثافة البروتين: ${Math.round((mealPro / mealCal) * 1000) / 10}غ/100س`
+      ? ` • كثافة: ${Math.round((mealPro / mealCal) * 1000) / 10}غ/100س (${Math.round(((mealPro * 4) / mealCal) * 100)}% بروتين)`
       : "";
 
     return `بعد هذه الوجبة: ${calPart} • ${proPart}${densityPart}`;
@@ -3602,14 +3628,19 @@
     if (!state.measurements.length) {
       mLog.innerHTML = `<small style="color:var(--muted);">لا توجد قياسات مسجلة بعد.</small>`;
     } else {
-      mLog.innerHTML = state.measurements.map(m => `
+      mLog.innerHTML = state.measurements.map((m, idx) => {
+        const prevM = state.measurements[idx + 1] || null;
+        const dw = (m.weight && prevM && prevM.weight) ? ` (${formatDelta(m.weight - prevM.weight, "كغ")})` : "";
+        const dwaist = (m.waist && prevM && prevM.waist) ? ` (${formatDelta(m.waist - prevM.waist, "سم")})` : "";
+        return `
         <div class="list-item">
           <div>
-            <strong>${m.weight ? m.weight + " كغ" : ""} ${m.weight && m.waist ? "•" : ""} ${m.waist ? m.waist + " سم خصر" : ""}</strong>
+            <strong>${m.weight ? m.weight + " كغ" + dw : ""} ${m.weight && m.waist ? "•" : ""} ${m.waist ? m.waist + " سم خصر" + dwaist : ""}</strong>
             <small>${m.date}</small>
           </div>
           <button class="btn-danger" onclick="deleteMeasurement(${m.id})">حذف</button>
-        </div>`).join("");
+        </div>`;
+      }).join("");
     }
   }
 
