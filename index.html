@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #07 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #08 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -517,7 +517,7 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 325px;
+      height: 330px;
       border-radius: 12px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 24%, #1e2d45 0%, #0d131f 68%, #070a10 100%);
@@ -556,6 +556,20 @@
       display: flex;
       gap: 8px;
       align-items: center;
+    }
+    .rep-hud-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: #69f0ae;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 4;
     }
     .glb-status-tag {
       position: absolute;
@@ -686,7 +700,7 @@
     <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #07 / 30 • 100% متراكمة</span>
+      <span>تحسين #08 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -1047,7 +1061,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">07/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">08/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1158,6 +1172,7 @@
           <button type="button" class="btn-mini" onclick="restart3DAnim()">↻ إعادة</button>
           <button type="button" class="btn-mini" id="g3dSpeedBtn" onclick="cycle3DSpeed()">1x</button>
           <button type="button" class="btn-mini" id="g3dAutoSpinBtn" onclick="toggle3DAutoSpin()">🔄 دوران</button>
+          <button type="button" class="btn-mini" id="g3dAutoStepBtn" class="active-filter" onclick="enableAutoStepSync()">⚡ تلقائي</button>
           <button type="button" class="btn-mini" onclick="step3DExercise(1)">تالي ▶</button>
           <button type="button" class="btn-mini" onclick="cycleActiveStep()">الخطوة التالية ▸</button>
         </div>
@@ -1182,7 +1197,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #07 / 30 • 100% متراكمة • استوديو 3D عضلي + تزامن الخطوات وزاوية علوية</div>
+      <div class="stage-3d-hint">تحسين #08 / 30 • 100% متراكمة • استوديو 3D عضلي + عدّاد تكرارات ومزامنة الخطوات</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1679,7 +1694,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "07/30",
+      improvement: "08/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1688,7 +1703,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-07-of-30-${todayStr}.json`;
+    a.download = `muscle-man-08-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1745,7 +1760,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-07-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-08-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1938,7 +1953,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #07 / 30 • 100% متراكمة • استوديو 3D عضلي + تزامن الخطوات وزاوية علوية`;
+      `تحسين #08 / 30 • 100% متراكمة • استوديو 3D عضلي + عدّاد تكرارات ومزامنة الخطوات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2024,6 +2039,7 @@
   let g3dResizeObserver = null;
   let g3dRaf = null;
   let g3dTime = 0;
+  let g3dRepCount = 1;
   let g3dPlaying = true;
   let g3dAutoSpin = false;
   let g3dSpeed = 1;
@@ -2132,6 +2148,17 @@
     open3DGuide(all[nextIdx]);
   }
 
+  function syncAutoStepBtnState() {
+    const btn = document.getElementById("g3dAutoStepBtn");
+    if (btn) btn.classList.toggle("active-filter", !manualStepOverride);
+  }
+
+  function enableAutoStepSync() {
+    manualStepOverride = false;
+    syncAutoStepBtnState();
+    showToast("⚡ تمت إعادة المزامنة التلقائية للخطوات");
+  }
+
   function renderGuideStepsHighlight() {
     if (!activeGuideEx) return;
     const listEl = document.getElementById("g3dStepsList");
@@ -2143,6 +2170,7 @@
   function setActiveStep(idx) {
     if (!activeGuideEx || !activeGuideEx.steps.length) return;
     manualStepOverride = true;
+    syncAutoStepBtnState();
     activeStepIdx = idx % activeGuideEx.steps.length;
     renderGuideStepsHighlight();
   }
@@ -2150,6 +2178,7 @@
   function cycleActiveStep() {
     if (!activeGuideEx || !activeGuideEx.steps.length) return;
     manualStepOverride = true;
+    syncAutoStepBtnState();
     activeStepIdx = (activeStepIdx + 1) % activeGuideEx.steps.length;
     renderGuideStepsHighlight();
   }
@@ -2271,10 +2300,16 @@
     legend.innerHTML = `<span><strong style="color:#ff6e40;">●</strong> أساسية</span><span><strong style="color:#38bdf8;">●</strong> مساعدة</span>`;
     viewport.appendChild(legend);
 
+    const repBadge = document.createElement("div");
+    repBadge.id = "g3dRepHud";
+    repBadge.className = "rep-hud-tag";
+    repBadge.textContent = "تكرار #1";
+    viewport.appendChild(repBadge);
+
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #07/30";
+    statusBadge.textContent = "Studio 3D • تحسين #08/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2284,7 +2319,7 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 325;
+      const height = viewport.clientHeight || 330;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
@@ -2304,7 +2339,7 @@
         g3dResizeObserver = new ResizeObserver(() => {
           if (!g3dRenderer || !g3dCamera) return;
           const nw = viewport.clientWidth || 440;
-          const nh = viewport.clientHeight || 325;
+          const nh = viewport.clientHeight || 330;
           g3dCamera.aspect = nw / nh;
           g3dCamera.updateProjectionMatrix();
           g3dRenderer.setSize(nw, nh);
@@ -2593,6 +2628,14 @@
         secondaryHeatMat,
         warmGlow,
         update(t) {
+          const cyclePhase = (t * 2.5) / (Math.PI * 2);
+          const repNum = Math.max(1, Math.floor(cyclePhase) + 1);
+          if (repNum !== g3dRepCount) {
+            g3dRepCount = repNum;
+            const repEl = document.getElementById("g3dRepHud");
+            if (repEl) repEl.textContent = `تكرار #${g3dRepCount}`;
+          }
+
           const phase = (Math.sin(t * 2.5) + 1) * 0.5;
           const pct = Math.round(phase * 100);
           const pulse = 0.62 + phase * 0.72;
@@ -2856,8 +2899,12 @@
 
   function restart3DAnim() {
     g3dTime = 0;
+    g3dRepCount = 1;
     manualStepOverride = false;
+    syncAutoStepBtnState();
     g3dPlaying = true;
+    const repEl = document.getElementById("g3dRepHud");
+    if (repEl) repEl.textContent = "تكرار #1";
     document.getElementById("g3dPlayBtn").textContent = "⏸ إيقاف";
     if (g3dRig) g3dRig.update(0);
     if (g3dRenderer && g3dScene && g3dCamera) g3dRenderer.render(g3dScene, g3dCamera);
@@ -2885,7 +2932,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #07/30");
+      setGlbStatusText("Studio 3D • تحسين #08/30");
     }
   }
 
@@ -2898,6 +2945,7 @@
     activeGuideEx = ex;
     activeStepIdx = 0;
     manualStepOverride = false;
+    syncAutoStepBtnState();
     document.getElementById("g3dTitle").textContent = ex.name;
     const badge = document.getElementById("g3dMuscleBadge");
     badge.textContent = ex.muscle;
@@ -2909,6 +2957,7 @@
     document.getElementById("glbUrlInput").value = getGlbUrlForExercise(ex);
 
     g3dTime = 0;
+    g3dRepCount = 1;
     g3dPlaying = true;
     g3dAutoSpin = false;
     g3dSpeed = 1;
@@ -3739,10 +3788,10 @@
 
     const pulseEl = document.getElementById("dayQuickPulse");
     if (pulseEl) {
-      const loadTag = avgLoadPerSet > 0 ? ` • ${avgLoadPerSet} كغ/مج` : "";
+      const exAvgTag = avgVolPerExercise > 0 ? ` • ${avgVolPerExercise} كغ/تمرين` : "";
       pulseEl.innerHTML = `
         <span>⚡ نبض اليوم: <strong>${totalCal}</strong> س • <strong>${totalPro}</strong>غ بروتين • <strong>${water}/${targetWater}</strong> ماء</span>
-        <span style="color:var(--accent-2); font-weight:700;">${dayWorkouts.length} تمارين${loadTag} • ${totalTrainDays} أيام تدريب</span>`;
+        <span style="color:var(--accent-2); font-weight:700;">${dayWorkouts.length} تمارين${exAvgTag} • ${totalTrainDays} أيام تدريب</span>`;
     }
 
     const remPro = Math.round((targetPro - totalPro) * 10) / 10;
@@ -4063,6 +4112,7 @@
     restart3DAnim,
     cycle3DSpeed,
     toggle3DAutoSpin,
+    enableAutoStepSync,
     setActiveStep,
     cycleActiveStep,
     setCameraPreset,
