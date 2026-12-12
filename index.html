@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #01 / 30 (100% متراكمة)</title>
+  <title>Muscle Man — تحسين #02 / 30 (100% متراكمة)</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -72,6 +72,30 @@
     main { max-width: 640px; margin: 0 auto; padding: 14px; }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
+
+    .toast-banner {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #0f172a;
+      color: #86efac;
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     .card {
       background: var(--card);
@@ -174,6 +198,28 @@
       color: #bae6fd;
       font-size: 0.78rem;
       line-height: 1.45;
+    }
+
+    .rest-timer-bar {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(0, 230, 118, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rest-clock {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+    .rest-clock.done {
+      color: #69f0ae;
     }
 
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -586,12 +632,14 @@
 </head>
 <body>
 
+<div id="toastBanner" class="toast-banner"></div>
+
 <header>
   <div class="brand">
-    <div class="brand-badge">💠</div>
+    <div class="brand-badge">⚡</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #01 / 30 • 100% متراكمة</span>
+      <span>تحسين #02 / 30 • 100% متراكمة</span>
     </div>
   </div>
   <div class="header-right">
@@ -719,6 +767,20 @@
 
     <div class="card">
       <div class="card-title"><span>🏋️ تسجيل تمرين وتصوير الآلة</span></div>
+
+      <div class="rest-timer-bar">
+        <div>
+          <small style="color:var(--muted); display:block; font-size:0.72rem;">⏱️ مؤقت الراحة بين المجموعات</small>
+          <span id="restTimerDisplay" class="rest-clock">01:30</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini" onclick="startRestTimer(60)">60ث</button>
+          <button type="button" class="btn-mini" onclick="startRestTimer(90)">90ث</button>
+          <button type="button" class="btn-mini" onclick="startRestTimer(120)">120ث</button>
+          <button type="button" class="btn-mini" onclick="stopRestTimer()">إيقاف</button>
+        </div>
+      </div>
+
       <label>نوع الحصة</label>
       <select id="wSession">
         <option value="Upper">Upper</option>
@@ -781,7 +843,7 @@
         </div>
       </div>
 
-      <button class="btn" onclick="addWorkout()">+ حفظ التمرين</button>
+      <button class="btn" onclick="addWorkout()">+ حفظ التمرين وبدء مؤقت الراحة</button>
     </div>
 
     <div class="card">
@@ -816,6 +878,14 @@
         <span>✍️ اكتب وجبتك بحرية</span>
         <span class="day-chip chip-lower">سريع</span>
       </div>
+
+      <div class="qty-quick-row" style="margin-bottom:8px;">
+        <button type="button" class="btn-mini" onclick="applyMealPreset('3 بيضات + 1 خبز + 1 ملعقة زيت زيتون', 456, 22.4)">🍳 فطور بيض</button>
+        <button type="button" class="btn-mini" onclick="applyMealPreset('200 غ صدر دجاج + 2 أرز + سلطة', 655, 61.6)">🍗 دجاج وأرز</button>
+        <button type="button" class="btn-mini" onclick="applyMealPreset('2 صحن عدس + 1 بيضة + 1 ملعقة زيت', 462, 22.3)">🥣 عدس وبيض</button>
+        <button type="button" class="btn-mini" onclick="applyMealPreset('1 علبة تونة + 1 خبز + سلطة', 275, 25.5)">🐟 تونة وخبز</button>
+      </div>
+
       <label>اكتب ما أكلته في سطر واحد (مثال: 3 بيضات + 2 بطاطا + ملعقة زيت زيتون + خبز)</label>
       <textarea id="freeMealText" oninput="parseFreeMeal()" placeholder="مثال: 5 بطاطا مسلوقة + 2 ملعقة زيت زيتون + 2 بيضة..."></textarea>
 
@@ -871,7 +941,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📷 صورة الوجبة (كاميرا أو معرض/ألبوم)</span></div>
+      <div class="card-title"><span>📷 صورة الوجبة + تحليل ذكي تلقائي</span></div>
       <input type="file" id="mealCamInput" accept="image/*" capture="environment" style="display:none;" onchange="handleMealImage(event)" />
       <input type="file" id="mealGalInput" accept="image/*" style="display:none;" onchange="handleMealImage(event)" />
 
@@ -892,11 +962,11 @@
 
       <div class="row-2">
         <div>
-          <label>السعرات (اختياري)</label>
+          <label>السعرات (تُملأ تلقائياً عند التحليل)</label>
           <input type="number" id="photoCalInput" placeholder="مثلاً 350" oninput="updatePhotoMealTargetDelta()" />
         </div>
         <div>
-          <label>البروتين غ (اختياري)</label>
+          <label>البروتين غ (يُملأ تلقائياً عند التحليل)</label>
           <input type="number" id="photoProInput" step="0.5" placeholder="مثلاً 20" oninput="updatePhotoMealTargetDelta()" />
         </div>
       </div>
@@ -905,9 +975,9 @@
       <button type="button" class="btn btn-green" onclick="savePhotoMeal()">+ حفظ الوجبة بالصورة</button>
 
       <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
-      <small style="color: var(--muted); display: block; margin-bottom: 6px;">تحليل تلقائي اختياري بالذكاء الاصطناعي (لا يُطلب عند التصوير العادي):</small>
+      <small style="color: var(--muted); display: block; margin-bottom: 6px;">تحليل تلقائي بالذكاء الاصطناعي (يستخرج السعرات والبروتين إلى الحقول تلقائياً):</small>
       <input type="password" id="geminiApiKey" placeholder="مفتاح Gemini API (اختياري)" onchange="saveApiKey()" />
-      <button type="button" class="btn btn-secondary" onclick="analyzeMealPhoto()">🔍 تحليل الصورة بالذكاء الاصطناعي</button>
+      <button type="button" class="btn btn-secondary" onclick="analyzeMealPhoto()">🔍 تحليل الصورة وتعبئة السعرات تلقائياً</button>
       <div id="aiResultBox" class="ai-result"></div>
     </div>
   </section>
@@ -916,7 +986,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">01/30 • 100% متراكمة</span>
+        <span class="day-chip chip-upper">02/30 • 100% متراكمة</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -984,7 +1054,7 @@
     <div class="card">
       <div class="card-title"><span>💾 نسخ احتياطي واستعادة (JSON)</span></div>
       <small style="color: var(--muted); display: block; margin-bottom: 8px;">
-        احفظ نسخة من بياناتك أو استعدها في أي وقت.
+        احفظ نسخة كاملة من بياناتك وصورك أو استعدها في أي وقت.
       </small>
       <div class="row-2">
         <button type="button" class="btn btn-green" style="margin-top:0;" onclick="exportDataJson()">⬇️ تصدير JSON</button>
@@ -1029,7 +1099,9 @@
         <button type="button" class="btn-mini" onclick="setCameraPreset('back')">🔙 خلفي</button>
         <button type="button" class="btn-mini" onclick="setCameraPreset('side')">↔️ جانبي</button>
         <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
-        <button type="button" class="btn-mini" onclick="resetCameraView()">🎯 ضبط الكاميرا</button>
+        <button type="button" class="btn-mini" onclick="zoom3DCamera(-0.55)">➕</button>
+        <button type="button" class="btn-mini" onclick="zoom3DCamera(0.55)">➖</button>
+        <button type="button" class="btn-mini" onclick="resetCameraView()">🎯 ضبط</button>
       </div>
 
       <div class="glb-box">
@@ -1040,7 +1112,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #01 / 30 • 100% متراكمة • ملخص أسبوعي + نسخ JSON + GLB</div>
+      <div class="stage-3d-hint">تحسين #02 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1336,6 +1408,16 @@
     return `${y}-${m}-${day}`;
   }
 
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toastBanner");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
   const nowObj = new Date();
   const todayStr = toDateStr(nowObj);
   let selectedDateStr = todayStr;
@@ -1343,6 +1425,65 @@
   let calMonth = nowObj.getMonth();
   let activeSuggestedPool = null;
   let showMeasurementsLog = true;
+
+  let restInterval = null;
+  let restRemainingSec = 90;
+
+  function formatSec(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function playRestBeep() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (_) {}
+  }
+
+  function startRestTimer(seconds) {
+    stopRestTimer();
+    restRemainingSec = seconds;
+    const disp = document.getElementById("restTimerDisplay");
+    if (disp) {
+      disp.classList.remove("done");
+      disp.textContent = formatSec(restRemainingSec);
+    }
+    restInterval = setInterval(() => {
+      restRemainingSec--;
+      if (restRemainingSec <= 0) {
+        stopRestTimer();
+        if (disp) {
+          disp.textContent = "00:00 ✓";
+          disp.classList.add("done");
+        }
+        playRestBeep();
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        showToast("⏱️ انتهت الراحة — ابدأ المجموعة التالية!");
+      } else if (disp) {
+        disp.textContent = formatSec(restRemainingSec);
+      }
+    }, 1000);
+  }
+
+  function stopRestTimer() {
+    if (restInterval) {
+      clearInterval(restInterval);
+      restInterval = null;
+    }
+  }
 
   const DEFAULT_STATE = {
     targets: { cal: 1800, pro: 120, water: 8 },
@@ -1451,7 +1592,7 @@
   function exportDataJson() {
     const payload = {
       app: "Muscle Man",
-      improvement: "01/30",
+      improvement: "02/30",
       mode: "30 improvements • 100% cumulative",
       exportedAt: new Date().toISOString(),
       data: state
@@ -1460,9 +1601,10 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-01-of-30-${todayStr}.json`;
+    a.download = `muscle-man-02-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("⬇️ تم تصدير ملف النسخة الاحتياطية JSON");
   }
 
   function importDataJson(event) {
@@ -1474,7 +1616,7 @@
         const parsed = JSON.parse(ev.target.result);
         const imported = parsed && parsed.data ? parsed.data : parsed;
         if (!imported || typeof imported !== "object") {
-          return alert("ملف JSON غير صالح");
+          return showToast("⚠️ ملف JSON غير صالح");
         }
         state = {
           ...DEFAULT_STATE,
@@ -1490,9 +1632,9 @@
         initSelects();
         persist();
         renderWeightChart();
-        alert("تم استيراد البيانات بنجاح");
+        showToast("✅ تم استيراد البيانات بنجاح");
       } catch (_) {
-        alert("تعذر قراءة ملف JSON");
+        showToast("⚠️ تعذر قراءة ملف JSON");
       } finally {
         event.target.value = "";
       }
@@ -1503,7 +1645,7 @@
   function updateNetworkPill() {
     const el = document.getElementById("netStatusPill");
     if (navigator.onLine) {
-      el.textContent = "● متصل • GLB + 3D";
+      el.textContent = "● متصل • AI + 3D";
       el.classList.remove("offline");
     } else {
       el.textContent = "○ أوفلاين • 3D يعمل";
@@ -1516,7 +1658,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-01-of-30-100cum';
+      const CACHE_NAME = 'muscle-man-02-of-30-100cum';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1709,7 +1851,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #01 / 30 • 100% متراكمة • ملخص أسبوعي + نسخ JSON + GLB`;
+      `تحسين #02 / 30 • 100% متراكمة • مؤقت راحة + استخراج AI + 3D`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1847,6 +1989,12 @@
     const cz = r * Math.cos(clampedPitch) * Math.cos(orbitYaw);
     g3dCamera.position.set(cx, cy, cz);
     g3dCamera.lookAt(0, 1.26, -0.05);
+  }
+
+  function zoom3DCamera(delta) {
+    manualCameraOverride = true;
+    orbitRadius = Math.max(3.4, Math.min(8.4, orbitRadius + delta));
+    update3DCameraPosition();
   }
 
   function setCameraPreset(preset) {
@@ -1990,7 +2138,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #01/30";
+    statusBadge.textContent = "Studio 3D • تحسين #02/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2562,7 +2710,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #01/30");
+      setGlbStatusText("Studio 3D • تحسين #02/30");
     }
   }
 
@@ -2654,6 +2802,14 @@
       : `تحقق هدف البروتين (${Math.abs(remProAfter)} غ فائض)`;
 
     return `بعد هذه الوجبة: ${calPart} • ${proPart}`;
+  }
+
+  function applyMealPreset(text, cal, pro) {
+    document.getElementById("freeMealText").value = text;
+    document.getElementById("freeCalInput").value = cal;
+    document.getElementById("freeProInput").value = pro;
+    document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">وجبة سريعة جاهزة (${cal} س | ${pro}غ)</span>`;
+    updateFreeMealTargetDelta();
   }
 
   function stepFreeMealCal(delta) {
@@ -2791,7 +2947,7 @@
     const cal = Number(document.getElementById("freeCalInput").value || 0);
     const pro = Number(document.getElementById("freeProInput").value || 0);
     if (!text && cal <= 0 && pro <= 0) {
-      return alert("اكتب وصف الوجبة أو أدخل السعرات");
+      return showToast("⚠️ اكتب وصف الوجبة أو أدخل السعرات");
     }
 
     state.meals.push({
@@ -2809,6 +2965,7 @@
     document.getElementById("parsedTags").innerHTML = `<span class="parse-tag">تمت الإضافة! اكتب وجبة أخرى...</span>`;
     updateFreeMealTargetDelta();
     persist();
+    showToast("✅ تم حفظ الوجبة");
   }
 
   function addMeal() {
@@ -2828,6 +2985,7 @@
 
     document.getElementById("foodNote").value = "";
     persist();
+    showToast("✅ تمت إضافة الطعام");
   }
 
   let currentMealPhotoDataUrl = null;
@@ -2854,13 +3012,16 @@
   function handleMealImage(event) {
     const file = event.target.files[0];
     if (!file) return;
-    compressImageFile(file, 900, 0.72, (dataUrl) => {
+    compressImageFile(file, 720, 0.72, (dataUrl) => {
       currentMealPhotoDataUrl = dataUrl;
       const preview = document.getElementById("previewImg");
       const wrap = document.getElementById("mealPreviewWrap");
       preview.src = currentMealPhotoDataUrl;
       if (wrap) wrap.style.display = "block";
       else preview.style.display = "block";
+      if ((document.getElementById("geminiApiKey").value || "").trim()) {
+        analyzeMealPhoto();
+      }
     });
   }
 
@@ -2880,7 +3041,7 @@
     const pro = Number(document.getElementById("photoProInput").value || 0);
 
     if (!currentMealPhotoDataUrl && !note && cal <= 0 && pro <= 0) {
-      return alert("التقط أو اختر صورة للوجبة أو اكتب وصفها");
+      return showToast("⚠️ التقط أو اختر صورة للوجبة أولاً");
     }
 
     state.meals.push({
@@ -2898,12 +3059,13 @@
     document.getElementById("photoProInput").value = "";
     updatePhotoMealTargetDelta();
     persist();
+    showToast("✅ تم حفظ الوجبة المصوّرة");
   }
 
   function handleWorkoutImage(event) {
     const file = event.target.files[0];
     if (!file) return;
-    compressImageFile(file, 900, 0.72, (dataUrl) => {
+    compressImageFile(file, 720, 0.72, (dataUrl) => {
       currentWorkoutPhotoDataUrl = dataUrl;
       const preview = document.getElementById("wPreviewImg");
       const wrap = document.getElementById("wPreviewWrap");
@@ -2930,6 +3092,16 @@
     persist();
   }
 
+  function extractMacrosFromAiText(text) {
+    if (!text) return null;
+    const calMatch = text.match(/(\d{2,4})\s*(?:سعرة|سعرات|kcal|cal)/i);
+    const proMatch = text.match(/(?:بروتين[^0-9]{0,14}(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:غ|غرام|جرام|g)\s*(?:من\s*)?بروتين)/i);
+    const cal = calMatch ? parseInt(calMatch[1], 10) : 0;
+    const rawPro = proMatch ? (proMatch[1] || proMatch[2]) : null;
+    const pro = rawPro ? parseFloat(rawPro.replace(",", ".")) : 0;
+    return { cal, pro };
+  }
+
   async function analyzeMealPhoto() {
     const apiKey = document.getElementById("geminiApiKey").value.trim();
     const box = document.getElementById("aiResultBox");
@@ -2947,12 +3119,12 @@
     persist();
 
     box.style.display = "block";
-    box.textContent = "⏳ جاري تحليل الوجبة...";
+    box.textContent = "⏳ جاري تحليل الوجبة وتقدير السعرات والبروتين...";
 
     try {
       const base64Data = currentMealPhotoDataUrl.split(",")[1];
       const note = document.getElementById("imgNote").value.trim();
-      const prompt = `أنت خبير تغذية رياضي. حلل صورة الوجبة التالية وقدّر السعرات الحرارية والبروتين بالغرام بأسلوب عربي مختصر وواضح. ${note ? "ملاحظة المستخدم: " + note : ""}`;
+      const prompt = `أنت خبير تغذية رياضي. حلل صورة الوجبة التالية وقدّر السعرات الحرارية والبروتين بالغرام بأسلوب عربي مختصر جداً، واذكر الرقمين بوضوح بصيغة: "السعرات: XXX سعرة" و "البروتين: YY غ". ${note ? "ملاحظة المستخدم: " + note : ""}`;
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: "POST",
@@ -2969,7 +3141,18 @@
 
       const data = await res.json();
       const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      box.textContent = reply || "تعذر قراءة النتيجة، حاول مرة أخرى.";
+      if (reply) {
+        box.textContent = reply;
+        const parsed = extractMacrosFromAiText(reply);
+        if (parsed) {
+          if (parsed.cal > 0) document.getElementById("photoCalInput").value = parsed.cal;
+          if (parsed.pro > 0) document.getElementById("photoProInput").value = parsed.pro;
+          updatePhotoMealTargetDelta();
+          showToast("✨ تم استخراج السعرات والبروتين تلقائياً");
+        }
+      } else {
+        box.textContent = "تعذر قراءة النتيجة، حاول مرة أخرى.";
+      }
     } catch (_) {
       box.textContent = "حدث خطأ أثناء الاتصال بالخدمة.";
     }
@@ -3000,7 +3183,7 @@
     const weight = Number(document.getElementById("wWeight").value || 0);
     const sets = Number(document.getElementById("wSets").value || 3);
     const reps = document.getElementById("wReps").value.trim() || "10";
-    if (!exercise) return alert("اكتب اسم التمرين أو الآلة");
+    if (!exercise) return showToast("⚠️ اكتب اسم التمرين أو الآلة");
 
     state.workouts.unshift({
       id: Date.now(),
@@ -3018,6 +3201,8 @@
     document.getElementById("overloadBox").style.display = "none";
     clearWorkoutPhoto();
     persist();
+    startRestTimer(90);
+    showToast("✅ تم حفظ التمرين وبدأ مؤقت الراحة (90ث)");
   }
 
   function stepMeasureWeight(delta) {
@@ -3037,7 +3222,7 @@
   function addMeasurement() {
     const weight = Number(document.getElementById("mWeight").value);
     const waist = Number(document.getElementById("mWaist").value);
-    if (!weight && !waist) return alert("أدخل الوزن أو محيط الخصر");
+    if (!weight && !waist) return showToast("⚠️ أدخل الوزن أو محيط الخصر");
 
     state.measurements.unshift({
       id: Date.now(),
@@ -3050,6 +3235,7 @@
     document.getElementById("mWaist").value = "";
     persist();
     renderWeightChart();
+    showToast("💾 تم حفظ القياس");
   }
 
   function toggleMeasurementsLog() {
@@ -3094,7 +3280,7 @@
     if (pro > 10) state.targets.pro = pro;
     if (water > 0) state.targets.water = water;
     persist();
-    alert("تم تحديث الأهداف اليومية");
+    showToast("🎯 تم تحديث الأهداف اليومية");
   }
 
   function deleteMeal(id) {
@@ -3141,9 +3327,12 @@
     }
 
     const wMeals = state.meals.filter(item => last7Set.has(item.date));
+    const wPhotoMeals = wMeals.filter(item => Boolean(item.img)).length;
     const wWorkouts = state.workouts.filter(item => last7Set.has(item.date));
     const activeTrainDays = new Set(wWorkouts.map(item => item.date)).size;
-    const totalSets7 = wWorkouts.reduce((s, item) => s + (Number(item.sets) || 0), 0);
+    const upperSets7 = wWorkouts.filter(w => w.session === "Upper").reduce((s, item) => s + (Number(item.sets) || 0), 0);
+    const lowerSets7 = wWorkouts.filter(w => w.session === "Lower").reduce((s, item) => s + (Number(item.sets) || 0), 0);
+    const totalSets7 = upperSets7 + lowerSets7;
     const avgCal7 = Math.round(wMeals.reduce((s, item) => s + (Number(item.cal) || 0), 0) / 7);
     const avgPro7 = Math.round((wMeals.reduce((s, item) => s + (Number(item.pro) || 0), 0) / 7) * 10) / 10;
 
@@ -3151,10 +3340,10 @@
       <div>
         <strong style="color:var(--text);">نطاق 7 أيام المنتهي في ${selectedDateStr}:</strong>
         <div style="margin-top:4px; color:#cbd5e1;">
-          أيام التدريب: <strong>${activeTrainDays}/7</strong> • مجموعات التمارين: <strong>${totalSets7}</strong>
+          أيام التدريب: <strong>${activeTrainDays}/7</strong> • المجموعات: <strong>${totalSets7}</strong> (Upper: ${upperSets7} | Lower: ${lowerSets7})
         </div>
         <div style="margin-top:2px; color:var(--accent-2);">
-          متوسط السعرات اليومي: <strong>${avgCal7}</strong> سعرة • متوسط البروتين اليومي: <strong>${avgPro7}</strong> غ
+          متوسط السعرات: <strong>${avgCal7}</strong> س/يوم • متوسط البروتين: <strong>${avgPro7}</strong> غ/يوم • وجبات مصوّرة: <strong>${wPhotoMeals}</strong>
         </div>
       </div>`;
   }
@@ -3657,8 +3846,10 @@
     restart3DAnim,
     cycle3DSpeed,
     setCameraPreset,
+    zoom3DCamera,
     resetCameraView,
     saveAndLoadGlbModel,
+    applyMealPreset,
     parseFreeMeal,
     stepFreeMealCal,
     stepFreeMealPro,
@@ -3676,6 +3867,8 @@
     saveApiKey,
     analyzeMealPhoto,
     changeWater,
+    startRestTimer,
+    stopRestTimer,
     addWorkout,
     stepMeasureWeight,
     stepMeasureWaist,
