@@ -452,12 +452,25 @@
     }
     .stage-3d-viewport {
       width: 100%;
-      height: 265px;
+      height: 270px;
       border-radius: 10px;
       overflow: hidden;
       background: radial-gradient(circle at top, #172136 0%, #070a12 78%);
       position: relative;
       touch-action: none;
+    }
+    .muscle-hud {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(13, 15, 20, 0.78);
+      border: 1px solid rgba(255, 87, 34, 0.45);
+      color: #ffab91;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      pointer-events: none;
     }
     .stage-3d-fallback {
       padding: 14px;
@@ -544,7 +557,7 @@
     <div class="brand-badge">💪</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>Upper / Lower • 3D Muscle Highlight</span>
+      <span>Upper / Lower • 3D Muscle Heatmap</span>
     </div>
   </div>
   <div class="header-right">
@@ -648,7 +661,7 @@
 
       <label>اسم التمرين أو الآلة</label>
       <div style="display:flex; gap:8px; align-items:center;">
-        <input type="text" id="wExercise" oninput="updateOverloadHint()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
+        <input type="text" id="wExercise" oninput="onWorkoutExerciseInput()" placeholder="اختر من الأعلى أو اكتب التمرين..." />
         <button type="button" class="btn-play" onclick="open3DGuideByInput()">🧊 عرض 3D</button>
       </div>
       <div class="overload-box" id="overloadBox"></div>
@@ -862,7 +875,7 @@
         <button type="button" class="btn-mini" onclick="setCameraPreset('front')">👁️ أمامي</button>
       </div>
 
-      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • الإضاءة تشتعل مع انقباض العضلة المستهدفة</div>
+      <div class="stage-3d-hint">اسحب بإصبعك لتدوير المشهد • تدرج الإضاءة يشتعل مع انقباض العضلة ومسار الحركة</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -925,6 +938,7 @@
         name: "ماشين ضغط صدر (Chest Press Machine)",
         session: "Upper",
         muscle: "الصدر (Chest)",
+        hudLabel: "🔥 الصدر (Pectorals)",
         sets: 3,
         reps: "8-12",
         steps: [
@@ -941,6 +955,7 @@
         name: "سحب علوي بالكيبل (Lat Pulldown Machine)",
         session: "Upper",
         muscle: "الظهر العريض (Lats)",
+        hudLabel: "🔥 الظهر العريض (Latissimus Dorsi)",
         sets: 3,
         reps: "10-12",
         steps: [
@@ -957,6 +972,7 @@
         name: "ماشين ضغط أكتاف (Shoulder Press Machine)",
         session: "Upper",
         muscle: "الأكتاف (Shoulders)",
+        hudLabel: "🔥 الأكتاف (Deltoids)",
         sets: 3,
         reps: "8-12",
         steps: [
@@ -973,6 +989,7 @@
         name: "تجديف أرضي بالكيبل (Seated Cable Row)",
         session: "Upper",
         muscle: "منتصف الظهر (Back)",
+        hudLabel: "🔥 منتصف الظهر (Mid-Back / Rhomboids)",
         sets: 3,
         reps: "10-12",
         steps: [
@@ -989,6 +1006,7 @@
         name: "تمديد ترايسبس بالكيبل (Tricep Pushdown)",
         session: "Upper",
         muscle: "الترايسبس (Triceps)",
+        hudLabel: "🔥 الترايسبس (Triceps Brachii)",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1007,6 +1025,7 @@
         name: "ماشين دفش الأرجل (Leg Press Machine)",
         session: "Lower",
         muscle: "الأرجل الأمامية والمؤخرة (Legs)",
+        hudLabel: "🔥 الأرجل الأمامية (Quadriceps & Glutes)",
         sets: 4,
         reps: "8-12",
         steps: [
@@ -1023,6 +1042,7 @@
         name: "ماشين مد الأرجل الأمامية (Leg Extension)",
         session: "Lower",
         muscle: "العضلة الرباعية (Quads)",
+        hudLabel: "🔥 العضلة الرباعية (Quadriceps)",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1039,6 +1059,7 @@
         name: "ماشين ثني الأرجل الخلفية (Leg Curl Machine)",
         session: "Lower",
         muscle: "العضلة الخلفية (Hamstrings)",
+        hudLabel: "🔥 العضلة الخلفية (Hamstrings)",
         sets: 3,
         reps: "10-15",
         steps: [
@@ -1055,6 +1076,7 @@
         name: "ماشين السمانة / البطات (Calf Raise Machine)",
         session: "Lower",
         muscle: "السمانة (Calves)",
+        hudLabel: "🔥 السمانة (Gastrocnemius & Soleus)",
         sets: 4,
         reps: "12-15",
         steps: [
@@ -1071,6 +1093,7 @@
         name: "ماشين أو تمرين البطن (Ab Crunch)",
         session: "Lower",
         muscle: "البطن (Abs)",
+        hudLabel: "🔥 عضلات البطن (Rectus Abdominis)",
         sets: 3,
         reps: "12-15",
         steps: [
@@ -1223,7 +1246,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-3d-glow-v1';
+      const CACHE_NAME = 'muscle-man-3d-all-v2';
       const ASSETS = [
         './',
         './index.html',
@@ -1387,8 +1410,9 @@
       ? `${dayInfo.dayName} مبرمج كـ (راحة أو مشي خفيف) — هذه قائمة ${pool} جاهزة إذا أردت حصة إضافية:`
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
+    const totalCount = EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length;
     document.getElementById("cacheStatusText").textContent =
-      `عرض ثلاثي الأبعاد 3D مع إضاءة العضلات لكل ${EXERCISE_CATALOG.Upper.length + EXERCISE_CATALOG.Lower.length} تمارين وآلات`;
+      `تدرج إضاءة العضلات + مسار الحركة 3D مفعّل لكل ${totalCount} تمارين وآلات`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1411,11 +1435,28 @@
     document.getElementById("wExercise").value = ex.name;
     document.getElementById("wSets").value = ex.sets;
     document.getElementById("wReps").value = ex.reps;
+    syncMatchedMachineSelect(ex.id);
     updateOverloadHint();
     document.getElementById("wExercise").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // محرك 3D بأسلوب إضاءة العضلات وزوايا الكاميرا
+  function onWorkoutExerciseInput() {
+    const val = document.getElementById("wExercise").value.trim();
+    const matched = resolve3DExercise(val);
+    if (matched && val) {
+      syncMatchedMachineSelect(matched.id);
+    }
+    updateOverloadHint();
+  }
+
+  function syncMatchedMachineSelect(id) {
+    const sel = document.getElementById("matchedMachineSelect");
+    if (sel && id) {
+      sel.value = id;
+    }
+  }
+
+  // محرك 3D مع تدرج إضاءة العضلات ومسار حركة لكل التمارين والآلات
   let activeGuideEx = null;
   let g3dRenderer = null;
   let g3dScene = null;
@@ -1435,12 +1476,27 @@
     const all = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower];
     const q = (text || "").trim().toLowerCase();
     if (q) {
-      const match = all.find(ex =>
-        ex.name.toLowerCase().includes(q) ||
-        q.includes(ex.name.split("(")[0].trim().toLowerCase()) ||
-        ex.muscle.toLowerCase().includes(q)
-      );
-      if (match) return match;
+      const direct = all.find(ex => ex.id === q || ex.name.toLowerCase().includes(q));
+      if (direct) return direct;
+
+      const aliasMap = [
+        { id: "chest_press", words: ["صدر", "chest", "بنش", "press"] },
+        { id: "lat_pulldown", words: ["سحب", "ظهر", "lat", "pulldown", "لات"] },
+        { id: "shoulder_press", words: ["كتف", "أكتاف", "shoulder", "شولدر"] },
+        { id: "cable_row", words: ["تجديف", "row", "كيبل", "رو"] },
+        { id: "tricep_pushdown", words: ["تراي", "tricep", "pushdown"] },
+        { id: "leg_press", words: ["دفش", "leg press", "برس"] },
+        { id: "leg_extension", words: ["مد", "أمامية", "extension", "كواد"] },
+        { id: "leg_curl", words: ["ثني", "خلفية", "curl", "هامسترينغ"] },
+        { id: "calf_raise", words: ["سمانة", "بطات", "calf", "كالف"] },
+        { id: "ab_crunch", words: ["بطن", "crunch", "أبس"] }
+      ];
+      for (const item of aliasMap) {
+        if (item.words.some(w => q.includes(w))) {
+          const found = all.find(e => e.id === item.id);
+          if (found) return found;
+        }
+      }
     }
     return all[0];
   }
@@ -1472,11 +1528,17 @@
     update3DCameraPosition();
   }
 
-  function build3DExerciseScene(mode3d) {
+  function build3DExerciseScene(exObj) {
+    const mode3d = exObj.mode3d || exObj.id;
     const viewport = document.getElementById("stage3DViewport");
     const fallback = document.getElementById("stage3DFallback");
     viewport.innerHTML = "";
     fallback.style.display = "none";
+
+    const hud = document.createElement("div");
+    hud.className = "muscle-hud";
+    hud.textContent = exObj.hudLabel || exObj.muscle;
+    viewport.appendChild(hud);
 
     if (!window.THREE) {
       fallback.style.display = "block";
@@ -1485,7 +1547,7 @@
 
     try {
       const width = viewport.clientWidth || 440;
-      const height = viewport.clientHeight || 265;
+      const height = viewport.clientHeight || 270;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
@@ -1507,14 +1569,13 @@
       grid.position.y = 0;
       scene.add(grid);
 
-      // خامات بمظهر يشبه إضاءة العضلات في الفيديو
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.42, metalness: 0.08 });
       const jointMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.25 });
       const glowMat = new THREE.MeshStandardMaterial({
         color: 0xff6d00,
         emissive: 0xff5722,
         emissiveIntensity: 0.65,
-        roughness: 0.28
+        roughness: 0.26
       });
       const machineMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
       const barMat = new THREE.MeshStandardMaterial({
@@ -1630,6 +1691,39 @@
       barMesh.position.set(0, 1.4, 0.45);
       machineGroup.add(barMesh);
 
+      // مسار حركة مرئي لتوضيح اتجاه الأداء في كل تمرين
+      const pathPts = [];
+      for (let i = 0; i <= 24; i++) {
+        const k = i / 24;
+        if (mode3d === "lat_pulldown") {
+          pathPts.push(new THREE.Vector3(0, 2.15 - k * 0.85, 0.35));
+        } else if (mode3d === "chest_press") {
+          pathPts.push(new THREE.Vector3(0, 1.38, 0.32 + k * 0.34));
+        } else if (mode3d === "shoulder_press") {
+          pathPts.push(new THREE.Vector3(0, 1.65 + k * 0.68, 0.25));
+        } else if (mode3d === "cable_row") {
+          pathPts.push(new THREE.Vector3(0, 1.15, 0.68 - k * 0.38));
+        } else if (mode3d === "tricep_pushdown") {
+          pathPts.push(new THREE.Vector3(0, 1.12 - k * 0.28, 0.42));
+        } else if (mode3d === "leg_press") {
+          pathPts.push(new THREE.Vector3(0, 0.95 + k * 0.22, 0.72 + k * 0.25));
+        } else if (mode3d === "leg_extension") {
+          pathPts.push(new THREE.Vector3(0, 0.55 + k * 0.35, 0.85));
+        } else if (mode3d === "leg_curl") {
+          pathPts.push(new THREE.Vector3(0, 0.65 + k * 0.25, -0.65));
+        } else if (mode3d === "calf_raise") {
+          pathPts.push(new THREE.Vector3(0, 1.55 + k * 0.1, 0));
+        } else {
+          pathPts.push(new THREE.Vector3(0, 1.55 - k * 0.15, 0.35 + k * 0.12));
+        }
+      }
+      const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPts);
+      const pathLine = new THREE.Line(
+        pathGeo,
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+      );
+      scene.add(pathLine);
+
       if (mode3d === "leg_press") {
         root.position.set(0, -0.25, 0);
         torsoGroup.rotation.x = -0.55;
@@ -1657,8 +1751,7 @@
         glowMat
       };
 
-      const exObj = [...EXERCISE_CATALOG.Upper, ...EXERCISE_CATALOG.Lower].find(e => e.mode3d === mode3d);
-      setCameraPreset((exObj && exObj.defaultView) || "back");
+      setCameraPreset(exObj.defaultView || "back");
       return { scene, camera, renderer };
     } catch (_) {
       fallback.style.display = "block";
@@ -1674,9 +1767,10 @@
       phaseEl.textContent = w > 0.55 ? "انقباض / سحب أو دفع (زفير)" : "عودة بتحكم (شهيق)";
     }
 
-    // إضاءة متدرجة تنبض مع انقباض العضلة مثل الفيديو
+    // تدرج لوني وتوهج حي للعضلة المستهدفة أثناء الانقباض
     if (g3dRig.glowMat) {
-      g3dRig.glowMat.emissiveIntensity = 0.35 + w * 0.65;
+      g3dRig.glowMat.emissiveIntensity = 0.28 + w * 0.78;
+      g3dRig.glowMat.color.setRGB(1.0, 0.25 + (1 - w) * 0.35, 0.05 + (1 - w) * 0.2);
     }
 
     const { mode3d, torsoGroup, leftArm, rightArm, leftLeg, rightLeg, barMesh } = g3dRig;
@@ -1690,6 +1784,7 @@
     rightLeg.hipGroup.rotation.set(0, 0, 0);
     leftLeg.kneeGroup.rotation.set(0, 0, 0);
     rightLeg.kneeGroup.rotation.set(0, 0, 0);
+    g3dRig.root.position.y = mode3d === "leg_press" ? -0.25 : 0;
 
     if (mode3d === "chest_press") {
       leftArm.shoulderGroup.rotation.x = -1.15 - w * 0.45;
@@ -1758,7 +1853,7 @@
       rightArm.shoulderGroup.rotation.x = -1.3;
       leftArm.elbowGroup.rotation.x = -1.1;
       rightArm.elbowGroup.rotation.x = -1.1;
-      barMesh.position.set(0, 1.55 - w * 0.15, 0.35);
+      barMesh.position.set(0, 1.55 - w * 0.15, 0.35 + w * 0.12);
     }
   }
 
@@ -1849,7 +1944,7 @@
 
     document.getElementById("guide3DModal").classList.add("open");
     bind3DTouchOrbit();
-    build3DExerciseScene(activeGuideEx.mode3d || activeGuideEx.id);
+    build3DExerciseScene(activeGuideEx);
     apply3DPose(0);
     start3DLoop();
   }
@@ -1866,6 +1961,7 @@
     document.getElementById("wExercise").value = activeGuideEx.name;
     document.getElementById("wSets").value = activeGuideEx.sets;
     document.getElementById("wReps").value = activeGuideEx.reps;
+    syncMatchedMachineSelect(activeGuideEx.id);
     updateOverloadHint();
     close3DGuideModal();
   }
