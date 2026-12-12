@@ -271,6 +271,19 @@
       vertical-align: middle;
     }
 
+    .workout-mini-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     .machine-match-box {
       margin-top: 10px;
       background: #11151d;
@@ -639,7 +652,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #024 • GLB + Studio 3D</span>
+      <span>تحسين #025 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -996,7 +1009,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #024 • شارة وجبات اليوم في التقويم + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #025 • شارة تمارين اليوم في التقويم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1420,7 +1433,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-024';
+      const CACHE_NAME = 'muscle-man-iter-025';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1557,7 +1570,7 @@
     document.getElementById("selectedDayBox").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span></strong>
+          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span><span class="workout-mini-badge">${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}</span></strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
           <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين</small>
         </div>
@@ -1608,7 +1621,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #024 • شارة وجبات اليوم في التقويم + GLB • يدعم .glb`;
+      `تحسين #025 • شارة تمارين اليوم في التقويم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1867,7 +1880,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #024";
+    statusBadge.textContent = "Studio 3D • تحسين #025";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2439,7 +2452,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #024");
+      setGlbStatusText("Studio 3D • تحسين #025");
     }
   }
 
