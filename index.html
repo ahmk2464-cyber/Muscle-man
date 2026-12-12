@@ -685,7 +685,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #036 • GLB + Studio 3D</span>
+      <span>تحسين #037 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -778,7 +778,10 @@
     <div class="card">
       <div class="card-title">
         <span>🧾 وجبات اليوم المسجلة</span>
-        <span id="mealsCountBadge" class="day-chip chip-rest">0 وجبات</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="mealsPhotoCountBadge" class="photo-badge">📷 0 صور</span>
+          <span id="mealsCountBadge" class="day-chip chip-rest">0 وجبات</span>
+        </div>
       </div>
       <div id="todayMealsList"></div>
     </div>
@@ -865,7 +868,10 @@
     <div class="card">
       <div class="card-title">
         <span>📈 سجل التمارين والآلات</span>
-        <span id="dayWorkoutsCountBadge" class="day-chip chip-upper">0 تمارين اليوم</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="dayWorkoutsPhotoBadge" class="photo-badge">📷 0 صور</span>
+          <span id="dayWorkoutsCountBadge" class="day-chip chip-upper">0 تمارين اليوم</span>
+        </div>
       </div>
       <small id="dayWorkoutVolumeSummary" style="color:var(--muted); display:block; margin-bottom:8px;">إجمالي مجموعات اليوم المحدد: 0 مجموعة</small>
       <div id="workoutsLog"></div>
@@ -1080,7 +1086,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #036 • قياسات سريعة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #037 • صور اليوم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1504,7 +1510,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-036';
+      const CACHE_NAME = 'muscle-man-iter-037';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1694,7 +1700,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #036 • قياسات سريعة + GLB • يدعم .glb`;
+      `تحسين #037 • صور اليوم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1975,7 +1981,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #036";
+    statusBadge.textContent = "Studio 3D • تحسين #037";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2547,7 +2553,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #036");
+      setGlbStatusText("Studio 3D • تحسين #037");
     }
   }
 
@@ -3248,7 +3254,9 @@
     badge.className = "day-chip " + (selInfo.type === "Upper" ? "chip-upper" : (selInfo.type === "Lower" ? "chip-lower" : "chip-rest"));
 
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
+    const dayMealsPhotoCount = dayMeals.filter(m => Boolean(m.img)).length;
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const dayWorkoutsPhotoCount = dayWorkouts.filter(w => Boolean(w.img)).length;
     const daySets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const totalCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const totalPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
@@ -3279,13 +3287,18 @@
     const tipEl = document.getElementById("smartTip");
     if (tipEl) {
       tipEl.textContent = remPro > 0
-        ? `تذكير البروتين: متبقي ${remPro} غ بروتين اليوم (${dayMeals.length} وجبات مسجلة) — ملعقة زيت الزيتون الكبيرة فيها ~120 سعرة.`
-        : `أحسنت! أكملت هدف البروتين اليوم (${dayMeals.length} وجبات مسجلة) — حافظ على توازن السعرات والترطيب.`;
+        ? `تذكير البروتين: متبقي ${remPro} غ بروتين اليوم (${dayMeals.length} وجبات مسجلة • ${dayMealsPhotoCount} مصوّرة) — ملعقة زيت الزيتون الكبيرة فيها ~120 سعرة.`
+        : `أحسنت! أكملت هدف البروتين اليوم (${dayMeals.length} وجبات مسجلة • ${dayMealsPhotoCount} مصوّرة) — حافظ على توازن السعرات والترطيب.`;
     }
 
     const mealsBadge = document.getElementById("mealsCountBadge");
     if (mealsBadge) {
       mealsBadge.textContent = `${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}`;
+    }
+
+    const mealsPhotoBadge = document.getElementById("mealsPhotoCountBadge");
+    if (mealsPhotoBadge) {
+      mealsPhotoBadge.textContent = `📷 ${dayMealsPhotoCount} ${dayMealsPhotoCount === 1 ? "صورة" : "صور"}`;
     }
 
     const waterMealsBadge = document.getElementById("waterMealsBadge");
@@ -3357,10 +3370,15 @@
     if (dayWorkoutsBadge) {
       dayWorkoutsBadge.textContent = `${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين اليوم" : "تمارين اليوم"}`;
     }
+    const dayWorkoutsPhotoBadge = document.getElementById("dayWorkoutsPhotoBadge");
+    if (dayWorkoutsPhotoBadge) {
+      dayWorkoutsPhotoBadge.textContent = `📷 ${dayWorkoutsPhotoCount} ${dayWorkoutsPhotoCount === 1 ? "صورة" : "صور"}`;
+    }
     const dayVolSummary = document.getElementById("dayWorkoutVolumeSummary");
     if (dayVolSummary) {
       const volPart = dayTotalVolume > 0 ? ` • الحجم: ${dayTotalVolume} كغ×مجموعة` : "";
-      dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}${volPart}`;
+      const photoPart = dayWorkoutsPhotoCount > 0 ? ` • ${dayWorkoutsPhotoCount} ${dayWorkoutsPhotoCount === 1 ? "صورة آلة" : "صور آلات"}` : "";
+      dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}${volPart}${photoPart}`;
     }
 
     const wLog = document.getElementById("workoutsLog");
