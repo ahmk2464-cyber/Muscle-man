@@ -284,6 +284,19 @@
       vertical-align: middle;
     }
 
+    .water-mini-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(2, 132, 199, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
     .machine-match-box {
       margin-top: 10px;
       background: #11151d;
@@ -652,7 +665,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #025 • GLB + Studio 3D</span>
+      <span>تحسين #026 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -1009,7 +1022,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #025 • شارة تمارين اليوم في التقويم + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #026 • شارة الماء في التقويم + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1433,7 +1446,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-025';
+      const CACHE_NAME = 'muscle-man-iter-026';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1564,15 +1577,16 @@
     const selInfo = getDayInfo(selectedDateStr);
     const dayMeals = state.meals.filter(m => m.date === selectedDateStr);
     const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const dayWater = state.waterByDate[selectedDateStr] || 0;
     const dayCal = dayMeals.reduce((s, m) => s + m.cal, 0);
     const dayPro = Math.round(dayMeals.reduce((s, m) => s + m.pro, 0) * 10) / 10;
 
     document.getElementById("selectedDayBox").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span><span class="workout-mini-badge">${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}</span></strong>
+          <strong>${selInfo.dayName} (${selectedDateStr}) <span class="done-mini-badge">${dayMeals.length} ${dayMeals.length === 1 ? "وجبة" : "وجبات"}</span><span class="workout-mini-badge">${dayWorkouts.length} ${dayWorkouts.length === 1 ? "تمرين" : "تمارين"}</span><span class="water-mini-badge">💧 ${dayWater} ${dayWater === 1 ? "كوب" : "أكواب"}</span></strong>
           <small style="color:#cbd5e1;">النشاط: ${selInfo.activity}</small>
-          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين</small>
+          <small style="color:var(--muted);">المسجل: ${dayCal} سعرة • ${dayPro} غ بروتين • ${dayMeals.length} وجبات • ${dayWorkouts.length} تمارين • ${dayWater} أكواب</small>
         </div>
         <select style="width:auto; padding:6px 8px; font-size:0.78rem;" onchange="setCustomDayType('${selectedDateStr}', this.value)">
           <option value="" ${!state.customDayType[selectedDateStr] ? "selected" : ""}>حسب الجدول</option>
@@ -1621,7 +1635,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #025 • شارة تمارين اليوم في التقويم + GLB • يدعم .glb`;
+      `تحسين #026 • شارة الماء في التقويم + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1880,7 +1894,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #025";
+    statusBadge.textContent = "Studio 3D • تحسين #026";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2452,7 +2466,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #025");
+      setGlbStatusText("Studio 3D • تحسين #026");
     }
   }
 
