@@ -608,7 +608,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #012 • GLB + Studio 3D</span>
+      <span>تحسين #014 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -767,6 +767,7 @@
         <span>📈 سجل التمارين والآلات</span>
         <span id="dayWorkoutsCountBadge" class="day-chip chip-upper">0 تمارين اليوم</span>
       </div>
+      <small id="dayWorkoutVolumeSummary" style="color:var(--muted); display:block; margin-bottom:8px;">إجمالي مجموعات اليوم المحدد: 0 مجموعة</small>
       <div id="workoutsLog"></div>
     </div>
 
@@ -949,7 +950,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #012 • أثر القائمة السريعة + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #014 • متوسط آخر 7 قياسات + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1372,7 +1373,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-012';
+      const CACHE_NAME = 'muscle-man-iter-014';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1551,7 +1552,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #012 • أثر القائمة السريعة + GLB • يدعم .glb`;
+      `تحسين #014 • متوسط آخر 7 قياسات + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => `
@@ -1803,7 +1804,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #012";
+    statusBadge.textContent = "Studio 3D • تحسين #014";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2375,7 +2376,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #012");
+      setGlbStatusText("Studio 3D • تحسين #014");
     }
   }
 
@@ -2872,10 +2873,20 @@
       ? latest.waist - prev.waist
       : null;
 
+    const recentWeights = state.measurements
+      .map(m => m.weight)
+      .filter(w => typeof w === "number" && !isNaN(w))
+      .slice(0, 7);
+
+    const avg7Line = recentWeights.length > 0
+      ? `<div style="margin-top:3px; color:var(--accent-2);">متوسط آخر ${recentWeights.length} ${recentWeights.length === 1 ? "قياس" : "قياسات"} وزن: <strong>${Math.round((recentWeights.reduce((a, b) => a + b, 0) / recentWeights.length) * 10) / 10} كغ</strong></div>`
+      : "";
+
     box.innerHTML = `
       <div>
         <strong style="color:var(--text);">أحدث قياس (${latest.date}):</strong>
         <div style="margin-top:3px;">الوزن: <strong>${wText}</strong> (${formatDelta(wDiff, "كغ")}) • الخصر: <strong>${waistText}</strong> (${formatDelta(waistDiff, "سم")})</div>
+        ${avg7Line}
       </div>`;
   }
 
@@ -3014,10 +3025,16 @@
         </div>`).join("");
     }
 
-    const dayWorkoutsCount = state.workouts.filter(w => w.date === selectedDateStr).length;
+    const dayWorkouts = state.workouts.filter(w => w.date === selectedDateStr);
+    const dayWorkoutsCount = dayWorkouts.length;
+    const dayTotalSets = dayWorkouts.reduce((sum, w) => sum + (Number(w.sets) || 0), 0);
     const dayWorkoutsBadge = document.getElementById("dayWorkoutsCountBadge");
     if (dayWorkoutsBadge) {
       dayWorkoutsBadge.textContent = `${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين اليوم" : "تمارين اليوم"}`;
+    }
+    const dayVolSummary = document.getElementById("dayWorkoutVolumeSummary");
+    if (dayVolSummary) {
+      dayVolSummary.textContent = `ملخص اليوم (${selectedDateStr}): ${dayWorkoutsCount} ${dayWorkoutsCount === 1 ? "تمرين" : "تمارين"} • إجمالي ${dayTotalSets} ${dayTotalSets === 1 ? "مجموعة" : "مجموعات"}`;
     }
 
     const wLog = document.getElementById("workoutsLog");
