@@ -333,14 +333,22 @@
       margin-top: 6px;
     }
 
+    .preview-wrap {
+      display: none;
+      margin-top: 10px;
+    }
     .thumb-preview {
       width: 100%;
       max-height: 210px;
       object-fit: cover;
       border-radius: 12px;
-      margin-top: 10px;
-      display: none;
+      display: block;
       border: 1px solid var(--border);
+    }
+    .preview-clear-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
     }
     .item-thumb {
       width: 58px;
@@ -685,7 +693,7 @@
     <div class="brand-badge">💠</div>
     <div>
       <h1>Muscle Man</h1>
-      <span>تحسين #037 • GLB + Studio 3D</span>
+      <span>تحسين #038 • GLB + Studio 3D</span>
     </div>
   </div>
   <div class="header-right">
@@ -850,7 +858,13 @@
         <button type="button" class="btn-mini" onclick="document.getElementById('wCamInput').click()">📸 تصوير الآلة</button>
         <button type="button" class="btn-mini" onclick="document.getElementById('wGalInput').click()">🖼️ من المعرض / الألبوم</button>
       </div>
-      <img id="wPreviewImg" class="thumb-preview" alt="صورة الآلة" />
+
+      <div id="wPreviewWrap" class="preview-wrap">
+        <img id="wPreviewImg" class="thumb-preview" alt="صورة الآلة" />
+        <div class="preview-clear-row">
+          <button type="button" class="btn-danger" onclick="clearWorkoutPhoto()">✕ إزالة الصورة</button>
+        </div>
+      </div>
 
       <div class="machine-match-box" id="machineMatchBox">
         <small style="color:var(--accent-2); font-weight:700; display:block; margin-bottom:6px;">
@@ -953,7 +967,12 @@
         <button type="button" class="btn-mini" onclick="document.getElementById('mealGalInput').click()">🖼️ المعرض / الألبوم</button>
       </div>
 
-      <img id="previewImg" class="thumb-preview" alt="صورة الوجبة" />
+      <div id="mealPreviewWrap" class="preview-wrap">
+        <img id="previewImg" class="thumb-preview" alt="صورة الوجبة" />
+        <div class="preview-clear-row">
+          <button type="button" class="btn-danger" onclick="clearMealPhoto()">✕ إزالة الصورة</button>
+        </div>
+      </div>
 
       <label>وصف الوجبة أو ملاحظتك</label>
       <input type="text" id="imgNote" placeholder="مثال: صحن عدس + بيضة + ملعقة زيت" />
@@ -1086,7 +1105,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #037 • صور اليوم + GLB • يدعم .glb</div>
+      <div class="stage-3d-hint">تحسين #038 • إزالة صورة + GLB • يدعم .glb</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1510,7 +1529,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-iter-037';
+      const CACHE_NAME = 'muscle-man-iter-038';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1700,7 +1719,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #037 • صور اليوم + GLB • يدعم .glb`;
+      `تحسين #038 • إزالة صورة + GLB • يدعم .glb`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -1981,7 +2000,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "Studio 3D • تحسين #037";
+    statusBadge.textContent = "Studio 3D • تحسين #038";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2553,7 +2572,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText("Studio 3D • تحسين #037");
+      setGlbStatusText("Studio 3D • تحسين #038");
     }
   }
 
@@ -2848,9 +2867,21 @@
     compressImageFile(file, 900, 0.72, (dataUrl) => {
       currentMealPhotoDataUrl = dataUrl;
       const preview = document.getElementById("previewImg");
+      const wrap = document.getElementById("mealPreviewWrap");
       preview.src = currentMealPhotoDataUrl;
-      preview.style.display = "block";
+      if (wrap) wrap.style.display = "block";
+      else preview.style.display = "block";
     });
+  }
+
+  function clearMealPhoto() {
+    currentMealPhotoDataUrl = null;
+    const preview = document.getElementById("previewImg");
+    const wrap = document.getElementById("mealPreviewWrap");
+    if (preview) preview.src = "";
+    if (wrap) wrap.style.display = "none";
+    document.getElementById("mealCamInput").value = "";
+    document.getElementById("mealGalInput").value = "";
   }
 
   function savePhotoMeal() {
@@ -2871,13 +2902,10 @@
       img: currentMealPhotoDataUrl || null
     });
 
-    currentMealPhotoDataUrl = null;
-    document.getElementById("previewImg").style.display = "none";
+    clearMealPhoto();
     document.getElementById("imgNote").value = "";
     document.getElementById("photoCalInput").value = "";
     document.getElementById("photoProInput").value = "";
-    document.getElementById("mealCamInput").value = "";
-    document.getElementById("mealGalInput").value = "";
     updatePhotoMealTargetDelta();
     persist();
   }
@@ -2888,10 +2916,23 @@
     compressImageFile(file, 900, 0.72, (dataUrl) => {
       currentWorkoutPhotoDataUrl = dataUrl;
       const preview = document.getElementById("wPreviewImg");
+      const wrap = document.getElementById("wPreviewWrap");
       preview.src = currentWorkoutPhotoDataUrl;
-      preview.style.display = "block";
+      if (wrap) wrap.style.display = "block";
+      else preview.style.display = "block";
       document.getElementById("machineMatchBox").style.display = "block";
     });
+  }
+
+  function clearWorkoutPhoto() {
+    currentWorkoutPhotoDataUrl = null;
+    const preview = document.getElementById("wPreviewImg");
+    const wrap = document.getElementById("wPreviewWrap");
+    if (preview) preview.src = "";
+    if (wrap) wrap.style.display = "none";
+    document.getElementById("machineMatchBox").style.display = "none";
+    document.getElementById("wCamInput").value = "";
+    document.getElementById("wGalInput").value = "";
   }
 
   function saveApiKey() {
@@ -2985,11 +3026,7 @@
     document.getElementById("wExercise").value = "";
     document.getElementById("wWeight").value = "";
     document.getElementById("overloadBox").style.display = "none";
-    currentWorkoutPhotoDataUrl = null;
-    document.getElementById("wPreviewImg").style.display = "none";
-    document.getElementById("machineMatchBox").style.display = "none";
-    document.getElementById("wCamInput").value = "";
-    document.getElementById("wGalInput").value = "";
+    clearWorkoutPhoto();
     persist();
   }
 
@@ -3449,8 +3486,10 @@
     addFreeMeal,
     addMeal,
     handleMealImage,
+    clearMealPhoto,
     savePhotoMeal,
     handleWorkoutImage,
+    clearWorkoutPhoto,
     saveApiKey,
     analyzeMealPhoto,
     changeWater,
