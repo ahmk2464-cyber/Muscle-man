@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muscle Man — تحسين #15 / 30 (نسب تراكمية أُس 2)</title>
+  <title>BetterMe - All in One • تمرين وتغذية والتزام يومي (16/30)</title>
   <style>
     :root {
-      --bg: #0c0f15;
-      --card: #151923;
-      --card-2: #1c2230;
-      --border: #283040;
-      --text: #f4f6fa;
-      --muted: #9aa4b5;
-      --accent: #ff5722;
+      --bg: #080b10;
+      --card: #111622;
+      --card-2: #171e2e;
+      --border: #232d42;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #1668ff;
       --accent-2: #00e676;
       --blue: #38bdf8;
+      --warm: #ff5722;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 52%);
       color: var(--text);
       padding-bottom: 84px;
     }
@@ -28,40 +29,63 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(12, 15, 21, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 11, 16, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #ff9800);
-      display: grid; place-items: center; font-weight: 800; color: #fff;
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #000000;
+      border: 1px solid rgba(22, 104, 255, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(22, 104, 255, 0.25);
+      overflow: hidden;
     }
-    .brand h1 { margin: 0; font-size: 1.05rem; }
-    .brand span { font-size: 0.72rem; color: var(--muted); }
+    .brand-logo-wrap svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
     .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .date-pill {
       background: var(--card-2);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--blue);
       font-weight: 600;
     }
     .net-pill {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(0, 230, 118, 0.14);
-      color: var(--accent-2);
-      border: 1px solid rgba(0, 230, 118, 0.3);
+      background: rgba(22, 104, 255, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
       font-weight: 700;
     }
     .net-pill.offline {
@@ -75,12 +99,12 @@
 
     .toast-banner {
       position: fixed;
-      top: 68px;
+      top: 70px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: #0f172a;
-      color: #86efac;
-      border: 1px solid rgba(0, 230, 118, 0.45);
+      background: #0b1220;
+      color: #93c5fd;
+      border: 1px solid rgba(22, 104, 255, 0.55);
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -89,7 +113,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
       white-space: nowrap;
     }
     .toast-banner.show {
@@ -103,6 +127,7 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
     .card-title {
       font-size: 0.95rem;
@@ -115,18 +140,18 @@
       flex-wrap: wrap;
     }
     .today-banner {
-      background: linear-gradient(135deg, rgba(255,87,34,0.16), rgba(56,189,248,0.12));
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(22, 104, 255, 0.2), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(22, 104, 255, 0.35);
       border-radius: 14px;
       padding: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .today-banner strong { display: block; font-size: 0.98rem; }
-    .today-banner small { color: var(--muted); font-size: 0.8rem; }
+    .today-banner small { color: #cbd5e1; font-size: 0.8rem; }
     .day-chip {
       padding: 5px 10px;
       border-radius: 999px;
@@ -134,9 +159,45 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .chip-upper { background: rgba(255,87,34,0.2); color: #ff8a65; border: 1px solid rgba(255,87,34,0.4); }
-    .chip-lower { background: rgba(0,230,118,0.16); color: #69f0ae; border: 1px solid rgba(0,230,118,0.35); }
-    .chip-rest { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+    .chip-upper { background: rgba(22, 104, 255, 0.22); color: #93c5fd; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .chip-lower { background: rgba(0, 230, 118, 0.16); color: #69f0ae; border: 1px solid rgba(0, 230, 118, 0.35); }
+    .chip-rest { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .commitment-box {
+      background: var(--card-2);
+      border: 1px solid rgba(22, 104, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .commitment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .commitment-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      font-size: 0.72rem;
+    }
+    .c-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .c-pill.ok {
+      background: rgba(22, 104, 255, 0.2);
+      color: #93c5fd;
+      border-color: rgba(56, 189, 248, 0.45);
+      font-weight: 700;
+    }
 
     .pulse-strip {
       margin-bottom: 12px;
@@ -166,18 +227,18 @@
 
     .progress-wrap { margin-top: 10px; }
     .progress-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; }
-    .progress-bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
-    .progress-fill.green { background: var(--accent-2); }
-    .progress-fill.blue { background: var(--blue); }
+    .progress-bar { height: 8px; background: #0c101a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 0.25s ease; }
+    .progress-fill.green { background: linear-gradient(90deg, #00c853, var(--accent-2)); }
+    .progress-fill.blue { background: linear-gradient(90deg, #1668ff, #38bdf8); }
 
     .alert-box {
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(255, 179, 0, 0.12);
-      border: 1px solid rgba(255, 179, 0, 0.3);
-      color: #ffd54f;
+      background: rgba(22, 104, 255, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
       font-size: 0.8rem;
       line-height: 1.5;
     }
@@ -195,9 +256,9 @@
       cursor: pointer;
     }
     .btn-mini.active-filter {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--blue);
-      color: #7dd3fc;
+      background: rgba(22, 104, 255, 0.24);
+      border-color: var(--accent);
+      color: #93c5fd;
     }
     .step-btn {
       width: 34px; height: 34px; border-radius: 10px;
@@ -208,7 +269,7 @@
       margin-top: 8px;
       padding: 8px 10px;
       border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(22, 104, 255, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.28);
       color: #bae6fd;
       font-size: 0.78rem;
@@ -216,8 +277,8 @@
     }
 
     .rest-timer-bar {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(0, 230, 118, 0.08));
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: linear-gradient(135deg, rgba(22, 104, 255, 0.16), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 12px;
       padding: 10px;
       margin-bottom: 10px;
@@ -258,7 +319,7 @@
     }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.today { border-color: var(--blue); }
-    .cal-day.selected { background: rgba(255, 87, 34, 0.22); border-color: var(--accent); font-weight: 700; }
+    .cal-day.selected { background: rgba(22, 104, 255, 0.25); border-color: var(--accent); font-weight: 700; }
     .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
     .dot-upper { background: var(--accent); }
     .dot-lower { background: var(--accent-2); }
@@ -293,7 +354,7 @@
     .btn {
       width: 100%;
       margin-top: 10px;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #2563eb);
       color: #fff;
       border: none;
       border-radius: 12px;
@@ -317,15 +378,15 @@
     .parse-preview {
       margin-top: 8px;
       background: var(--card-2);
-      border: 1px dashed #3b475e;
+      border: 1px dashed #334463;
       border-radius: 12px;
       padding: 10px;
       font-size: 0.8rem;
     }
     .parse-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
     .parse-tag {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(22, 104, 255, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       color: #bae6fd;
       padding: 3px 8px;
       border-radius: 999px;
@@ -374,9 +435,9 @@
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 700;
-      background: rgba(255, 87, 34, 0.16);
-      color: #ffab91;
-      border: 1px solid rgba(255, 87, 34, 0.35);
+      background: rgba(22, 104, 255, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
     }
     .sets-mini-badge {
       display: inline-block;
@@ -410,9 +471,9 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
     .btn-play {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(22, 104, 255, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 9px;
       padding: 6px 10px;
       font-size: 0.76rem;
@@ -435,8 +496,8 @@
       margin-top: 8px;
       padding: 7px 10px;
       border-radius: 9px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(22, 104, 255, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       color: #bae6fd;
       font-size: 0.76rem;
       font-weight: 600;
@@ -507,7 +568,7 @@
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       display: none; place-items: center; z-index: 50; padding: 14px;
     }
     .modal-backdrop.open { display: grid; }
@@ -520,8 +581,8 @@
 
     .stage-3d-box {
       margin-top: 10px;
-      background: #090d14;
-      border: 1px solid #263248;
+      background: #06090f;
+      border: 1px solid #24334f;
       border-radius: 14px;
       padding: 10px;
     }
@@ -530,18 +591,18 @@
       height: 344px;
       border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #273b5c 0%, #0d131f 66%, #06090f 100%);
+      background: radial-gradient(circle at 50% 20%, #1d3258 0%, #0a101c 66%, #05070c 100%);
       position: relative;
       touch-action: none;
       cursor: grab;
-      border: 1px solid #2f405e;
+      border: 1px solid #2b3f63;
     }
     .stage-3d-viewport:active { cursor: grabbing; }
     .muscle-hud {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 18, 32, 0.9);
       border: 1px solid rgba(255, 87, 34, 0.7);
       color: #ffab91;
       padding: 4px 9px;
@@ -555,7 +616,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 18, 32, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #e2e8f0;
       padding: 4px 8px;
@@ -571,7 +632,7 @@
       position: absolute;
       bottom: 8px;
       right: 8px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 18, 32, 0.9);
       border: 1px solid rgba(0, 230, 118, 0.45);
       color: #69f0ae;
       padding: 3px 8px;
@@ -585,9 +646,9 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
+      background: rgba(11, 18, 32, 0.9);
+      border: 1px solid rgba(22, 104, 255, 0.55);
+      color: #93c5fd;
       padding: 3px 8px;
       border-radius: 8px;
       font-size: 0.68rem;
@@ -597,15 +658,15 @@
     .contraction-meter {
       margin-top: 8px;
       height: 6px;
-      background: #172033;
+      background: #131c2e;
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid #26344d;
+      border: 1px solid #24334f;
     }
     .contraction-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #ff5722);
+      background: linear-gradient(90deg, #1668ff, #ff5722);
       transition: width 0.08s linear;
     }
     .stage-3d-fallback {
@@ -632,8 +693,8 @@
     }
     .glb-box {
       margin-top: 8px;
-      background: #0d1320;
-      border: 1px solid #24324a;
+      background: #0b111d;
+      border: 1px solid #20304d;
       border-radius: 10px;
       padding: 8px 10px;
     }
@@ -654,7 +715,7 @@
       line-height: 1.65;
     }
     .guide-steps li { margin-right: 16px; margin-bottom: 6px; cursor: pointer; padding: 3px 6px; border-radius: 7px; }
-    .guide-steps li.active-step { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; font-weight: 700; }
+    .guide-steps li.active-step { background: rgba(22, 104, 255, 0.22); color: #93c5fd; font-weight: 700; }
     .mistake-note {
       margin-top: 8px;
       padding: 8px 10px;
@@ -670,7 +731,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #131720;
+      background: #0c1018;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -707,10 +768,23 @@
 
 <header>
   <div class="brand">
-    <div class="brand-badge">⚡</div>
+    <div class="brand-logo-wrap" title="BetterMe - All in One">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="120" height="120" rx="26" fill="#000000"/>
+        <path d="M22 65 A38 38 0 1 1 94 45" fill="none" stroke="#1668ff" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M92 75 A38 38 0 0 1 40 94" fill="none" stroke="#1668ff" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M97 54 L99.5 60.5 L106 63 L99.5 65.5 L97 72 L94.5 65.5 L88 63 L94.5 60.5 Z" fill="#1668ff"/>
+        <g fill="#ffffff">
+          <path d="M40 38 C36 33 43 27 49 30 C52 24 61 24 65 29 C72 27 79 33 76 40 C81 44 79 52 73 53 C71 46 65 41 56 41 C48 41 43 47 43 56 C37 53 36 44 40 38 Z"/>
+          <path d="M45 50 C45 43 52 39 60 39 C68 39 73 44 74 51 L78 58 L73 61 L73 68 C73 72 69 74 64 74 L59 74 L59 83 L46 83 L47 68 C43 66 42 61 45 58 C42 56 42 52 45 50 Z"/>
+          <path d="M31 95 C35 84 46 80 61 81 C74 82 84 87 88 96 C74 102 45 102 31 95 Z"/>
+        </g>
+        <path d="M65 50 L72 51 M63 65 L69 65 M48 83 C54 88 66 90 77 94" stroke="#000000" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
     <div>
-      <h1>Muscle Man</h1>
-      <span>تحسين #15 / 30 • تراكم أُس 2: 3D (1000%)^32 • التطبيق (200%)^32</span>
+      <h1>BetterMe - All in One</h1>
+      <span>تمرين وتغذية والتزام يومي • تحسين #16/30</span>
     </div>
   </div>
   <div class="header-right">
@@ -728,6 +802,20 @@
           <small id="bannerDayActivity">النشاط: ...</small>
         </div>
         <span id="bannerDayBadge" class="day-chip chip-rest">...</span>
+      </div>
+
+      <div class="commitment-box">
+        <div class="commitment-head">
+          <span>✦ الالتزام اليومي (BetterMe All in One)</span>
+          <span id="commitmentScoreText" style="color:#7dd3fc;">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill blue" id="commitmentBar"></div></div>
+        <div class="commitment-tags" id="commitmentTagsRow">
+          <span class="c-pill">تمرين 0/1</span>
+          <span class="c-pill">بروتين 0%</span>
+          <span class="c-pill">سعرات 0%</span>
+          <span class="c-pill">ماء 0%</span>
+        </div>
       </div>
 
       <div class="pulse-strip" id="dayQuickPulse">
@@ -836,7 +924,7 @@
         </div>
       </div>
       <small id="suggestedSubtitle" style="color:var(--muted); display:block; margin-bottom:8px;"></small>
-      <small id="cacheStatusText" style="color:var(--accent-2); display:block; margin-bottom:6px;"></small>
+      <small id="cacheStatusText" style="color:#7dd3fc; display:block; margin-bottom:6px;"></small>
       <div id="suggestedExercisesList"></div>
     </div>
 
@@ -1080,7 +1168,7 @@
     <div class="card">
       <div class="card-title">
         <span>📊 الملخص الأسبوعي (آخر 7 أيام)</span>
-        <span class="day-chip chip-upper">15/30 • تراكمي ^2</span>
+        <span class="day-chip chip-upper">BetterMe • 16/30</span>
       </div>
       <div class="latest-measure-box" id="weeklySummaryBox">
         <span>جاري حساب الملخص الأسبوعي...</span>
@@ -1220,7 +1308,7 @@
         </div>
       </div>
 
-      <div class="stage-3d-hint">تحسين #15 / 30 • تراكم أُس 2: 3D (1000%)^32 • التطبيق (200%)^32</div>
+      <div class="stage-3d-hint">BetterMe - All in One • تحسين #16 / 30 • تراكم أُس 2: 3D (1000%)^64 • التطبيق (200%)^64</div>
     </div>
 
     <ul class="guide-steps" id="g3dStepsList"></ul>
@@ -1716,9 +1804,10 @@
 
   function exportDataJson() {
     const payload = {
-      app: "Muscle Man",
-      improvement: "15/30",
-      mode: "cumulative ^2: 3D (1000%)^32 + App (200%)^32",
+      app: "BetterMe - All in One",
+      subtitle: "تمرين وتغذية والتزام يومي",
+      improvement: "16/30",
+      mode: "cumulative ^2: 3D (1000%)^64 + App (200%)^64",
       exportedAt: new Date().toISOString(),
       data: state
     };
@@ -1726,7 +1815,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `muscle-man-15-of-30-${todayStr}.json`;
+    a.download = `betterme-all-in-one-16-of-30-${todayStr}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`⬇️ تم تصدير النسخة (${state.meals.length} وجبات • ${state.workouts.length} تمارين)`);
@@ -1783,7 +1872,7 @@
   function registerOfflineSW() {
     if (!("serviceWorker" in navigator)) return;
     const swCode = `
-      const CACHE_NAME = 'muscle-man-15-of-30-pow2';
+      const CACHE_NAME = 'betterme-all-in-one-16-of-30';
       const ASSETS = ['./', './index.html', './manifest.json'];
       self.addEventListener('install', (e) => {
         e.waitUntil(
@@ -1979,7 +2068,7 @@
       : `مقترح لـ ${dayInfo.dayName} (${pool}) — اضغط على التمرين لاختياره أو "🧊 عرض 3D":`;
 
     document.getElementById("cacheStatusText").textContent =
-      `تحسين #15 / 30 • تراكم أُس 2: 3D (1000%)^32 • التطبيق (200%)^32`;
+      `BetterMe - All in One • تحسين #16 / 30 • تراكم أُس 2: 3D (1000%)^64 • التطبيق (200%)^64`;
 
     const container = document.getElementById("suggestedExercisesList");
     container.innerHTML = list.map(ex => {
@@ -2180,7 +2269,7 @@
     }
     update3DCameraPosition();
     if (!g3dLoadedModel) {
-      setGlbStatusText(`^2 • ${activeViewPresetLabel}`);
+      setGlbStatusText(`BetterMe • ${activeViewPresetLabel}`);
     }
   }
 
@@ -2347,7 +2436,7 @@
       if (g3dRig && g3dRig.root) {
         g3dRig.root.visible = true;
       }
-      setGlbStatusText(`^2 • ${activeViewPresetLabel}`);
+      setGlbStatusText(`BetterMe • ${activeViewPresetLabel}`);
       return false;
     }
   }
@@ -2378,7 +2467,7 @@
     const statusBadge = document.createElement("div");
     statusBadge.id = "glbStatusBadge";
     statusBadge.className = "glb-status-tag";
-    statusBadge.textContent = "#15/30 • ^2";
+    statusBadge.textContent = "BetterMe • 16/30";
     viewport.appendChild(statusBadge);
 
     if (!window.WebGLRenderingContext) {
@@ -2398,7 +2487,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.4;
+      renderer.toneMappingExposure = 1.42;
       viewport.appendChild(renderer.domElement);
 
       if (g3dResizeObserver) {
@@ -2423,17 +2512,17 @@
       roomEnv.dispose();
       pmrem.dispose();
 
-      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.26);
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.28);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.98);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
       keyLight.position.set(2.8, 5.5, -3.6);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.38);
+      const rimLight = new THREE.DirectionalLight(0x1668ff, 1.48);
       rimLight.position.set(-3.2, 3.5, 4.2);
       scene.add(rimLight);
 
@@ -2441,14 +2530,14 @@
       warmGlow.position.set(0, 1.62, -1.05);
       scene.add(warmGlow);
 
-      const underGlow = new THREE.PointLight(0x38bdf8, 1.0, 4.5);
+      const underGlow = new THREE.PointLight(0x1668ff, 1.15, 4.5);
       underGlow.position.set(0, 0.25, 0.1);
       scene.add(underGlow);
 
       const floorMesh = new THREE.Mesh(
         new THREE.CircleGeometry(2.8, 48),
         new THREE.MeshStandardMaterial({
-          color: 0x0f172a,
+          color: 0x0b101b,
           roughness: 0.56,
           metalness: 0.34
         })
@@ -2459,25 +2548,25 @@
       scene.add(floorMesh);
 
       const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(1.14, 1.19, 48),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        new THREE.RingGeometry(1.14, 1.2, 48),
+        new THREE.MeshBasicMaterial({ color: 0x1668ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
       );
       ringMesh.rotation.x = -Math.PI / 2;
       ringMesh.position.y = 0.004;
       scene.add(ringMesh);
 
-      const gridHelper = new THREE.GridHelper(3.4, 14, 0x334155, 0x1e293b);
+      const gridHelper = new THREE.GridHelper(3.4, 14, 0x263859, 0x162136);
       gridHelper.position.y = 0.002;
       scene.add(gridHelper);
 
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.32, metalness: 0.06 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.06 });
       const jointMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36, metalness: 0.08 });
-      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.3 });
-      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 1.06, roughness: 0.2, metalness: 0.1 });
-      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.78, roughness: 0.24, metalness: 0.14 });
-      const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x283548, roughness: 0.32, metalness: 0.85 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.3 });
+      const primaryHeatMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3b00, emissiveIntensity: 1.08, roughness: 0.2, metalness: 0.1 });
+      const secondaryHeatMat = new THREE.MeshStandardMaterial({ color: 0x1668ff, emissive: 0x1668ff, emissiveIntensity: 0.85, roughness: 0.22, metalness: 0.14 });
+      const machineSteelMat = new THREE.MeshStandardMaterial({ color: 0x223047, roughness: 0.32, metalness: 0.85 });
       const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.16, metalness: 0.94 });
-      const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.16 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x0b101b, roughness: 0.6, metalness: 0.16 });
       const greenBarMat = new THREE.MeshStandardMaterial({ color: 0x00e676, emissive: 0x00c853, emissiveIntensity: 0.84, roughness: 0.2, metalness: 0.42 });
 
       const root = new THREE.Group();
@@ -2785,7 +2874,7 @@
           const pct = Math.round(phase * 100);
           const pulse = 0.74 + phase * 0.84;
           primaryHeatMat.emissiveIntensity = pulse;
-          secondaryHeatMat.emissiveIntensity = 0.54 + phase * 0.56;
+          secondaryHeatMat.emissiveIntensity = 0.56 + phase * 0.58;
           warmGlow.intensity = 1.85 + phase * 1.18;
           weightStack.position.y = 1.04 + phase * 0.48;
 
@@ -3081,7 +3170,7 @@
       }
       g3dMixer = null;
       if (g3dRig && g3dRig.root) g3dRig.root.visible = true;
-      setGlbStatusText(`^2 • ${activeViewPresetLabel}`);
+      setGlbStatusText(`BetterMe • ${activeViewPresetLabel}`);
     }
   }
 
@@ -3761,7 +3850,7 @@
         <div style="margin-top:4px; color:#cbd5e1;">
           أيام التدريب: <strong>${activeTrainDays}/7</strong> • المجموعات: <strong>${totalSets7}</strong> (Upper: ${upperSets7} | Lower: ${lowerSets7})
         </div>
-        <div style="margin-top:2px; color:var(--accent-2);">
+        <div style="margin-top:2px; color:#7dd3fc;">
           المجموع: <strong>${sumCal7}</strong> س • <strong>${sumPro7}</strong> غ • المتوسط: <strong>${avgCal7}</strong> س/يوم • <strong>${avgPro7}</strong> غ/يوم • مصوّرة: <strong>${wPhotoMeals}</strong>
         </div>
       </div>`;
@@ -3873,7 +3962,7 @@
     ctx.clearRect(0, 0, w, h);
 
     const pts = [...state.measurements].reverse().filter(m => m.weight);
-    ctx.fillStyle = "#9aa4b5";
+    ctx.fillStyle = "#94a3b8";
     ctx.font = "13px sans-serif";
     if (pts.length < 2) {
       ctx.fillText("أضف قياسين للوزن على الأقل لرسم منحنى التطور", 24, h / 2);
@@ -3885,7 +3974,7 @@
     const maxW = Math.max(...weights) + 1;
     const padX = 36, padY = 24;
 
-    ctx.strokeStyle = "#283040";
+    ctx.strokeStyle = "#232d42";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
       const y = padY + (i / 4) * (h - padY * 2);
@@ -3895,7 +3984,7 @@
       ctx.stroke();
     }
 
-    ctx.strokeStyle = "#38bdf8";
+    ctx.strokeStyle = "#1668ff";
     ctx.lineWidth = 3;
     ctx.beginPath();
     pts.forEach((p, idx) => {
@@ -3909,11 +3998,11 @@
     pts.forEach((p, idx) => {
       const x = padX + (idx / (pts.length - 1)) * (w - padX - 24);
       const y = h - padY - ((p.weight - minW) / (maxW - minW || 1)) * (h - padY * 2);
-      ctx.fillStyle = "#00e676";
+      ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
       ctx.arc(x, y, 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#f4f6fa";
+      ctx.fillStyle = "#f8fafc";
       ctx.font = "11px sans-serif";
       ctx.fillText(`${p.weight}`, x - 10, y - 8);
     });
@@ -3960,12 +4049,37 @@
     const water = state.waterByDate[selectedDateStr] || 0;
     const totalTrainDays = new Set(state.workouts.map(w => w.date).filter(Boolean)).size;
 
+    const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
+    const proPct = Math.min(100, Math.round((totalPro / targetPro) * 100));
+    const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
+
+    const trainDone = selInfo.type === "Rest" ? true : dayWorkouts.length > 0;
+    const trainPts = trainDone ? 25 : 0;
+    const proPts = Math.round((proPct / 100) * 25);
+    const calPts = totalCal > 0 ? Math.round((Math.min(100, calPct) / 100) * 25) : 0;
+    const waterPts = Math.round((waterPct / 100) * 25);
+    const commitmentPct = Math.min(100, trainPts + proPts + calPts + waterPts);
+
+    const cScoreEl = document.getElementById("commitmentScoreText");
+    const cBarEl = document.getElementById("commitmentBar");
+    const cTagsEl = document.getElementById("commitmentTagsRow");
+    if (cScoreEl) cScoreEl.textContent = `${commitmentPct}%`;
+    if (cBarEl) cBarEl.style.width = `${commitmentPct}%`;
+    if (cTagsEl) {
+      const tLabel = selInfo.type === "Rest" ? "✓ راحة نشطة" : (dayWorkouts.length > 0 ? `✓ تمرين (${dayWorkouts.length})` : "تمرين 0/1");
+      cTagsEl.innerHTML = `
+        <span class="c-pill ${trainDone ? "ok" : ""}">${tLabel}</span>
+        <span class="c-pill ${proPct >= 80 ? "ok" : ""}">بروتين ${proPct}%</span>
+        <span class="c-pill ${calPct >= 70 ? "ok" : ""}">سعرات ${calPct}%</span>
+        <span class="c-pill ${waterPct >= 75 ? "ok" : ""}">ماء ${waterPct}%</span>`;
+    }
+
     const pulseEl = document.getElementById("dayQuickPulse");
     if (pulseEl) {
       const exAvgTag = avgVolPerExercise > 0 ? ` • ${avgVolPerExercise} كغ/تمرين` : "";
       pulseEl.innerHTML = `
         <span>⚡ نبض اليوم: <strong>${totalCal}</strong> س • <strong>${totalPro}</strong>غ بروتين • <strong>${water}/${targetWater}</strong> ماء</span>
-        <span style="color:var(--accent-2); font-weight:700;">${dayWorkouts.length} تمارين${exAvgTag} • ${totalTrainDays} أيام تدريب</span>`;
+        <span style="color:#7dd3fc; font-weight:700;">${dayWorkouts.length} تمارين${exAvgTag} • ${totalTrainDays} أيام تدريب</span>`;
     }
 
     const remPro = Math.round((targetPro - totalPro) * 10) / 10;
@@ -3980,8 +4094,6 @@
       ? `متبقي ${remPro} غ بروتين`
       : `ممتاز! حققت هدف البروتين`;
 
-    const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
-    const proPct = Math.min(100, Math.round((totalPro / targetPro) * 100));
     document.getElementById("calPct").textContent = `${calPct}%`;
     document.getElementById("proPct").textContent = `${proPct}%`;
     document.getElementById("calBar").style.width = `${calPct}%`;
@@ -4088,7 +4200,6 @@
       waterSetsBadge.textContent = `${daySets} ${daySets === 1 ? "مجموعة" : "مجموعات"}`;
     }
 
-    const waterPct = Math.min(100, Math.round((water / targetWater) * 100));
     document.getElementById("waterCountText").textContent = `${water} / ${targetWater} أكواب`;
     document.getElementById("waterPct").textContent = `${waterPct}%`;
     document.getElementById("waterBar").style.width = `${waterPct}%`;
