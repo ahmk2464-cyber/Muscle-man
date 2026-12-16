@@ -228,20 +228,20 @@
       <div id="smartTip" class="hint-box">—</div>
     </div>
 
-    <!-- خانة الأكل الحرة مع التعرّف التلقائي والصورة المولّدة -->
+    <!-- خانة الأكل الحرة: أي وجبة + صورة تلقائية -->
     <div class="card">
       <div class="card-head">
-        <span class="card-title">إضافة أكلة (تعرّف تلقائي + صورة للوجبة)</span>
+        <span class="card-title">إضافة أي وجبة (تعرّف + صورة تلقائية)</span>
         <span id="mealsCountBadge" class="pill">0 وجبات</span>
       </div>
 
       <label>
-        اكتب أي أكلة والكمية (مثال: 200 غ صدر دجاج + أرز + سلطة، أو شربة عدس، أو أي أكلة أخرى)
-        <input type="text" id="freeMealText" placeholder="اكتب الأكلة هنا..." oninput="parseFreeMeal()" />
+        اكتب أي وجبة تريدها (مثال: 200 غ دجاج + أرز، أو طاجين، أو أي اسم وجبة من عندك)
+        <input type="text" id="freeMealText" placeholder="اكتب أي وجبة هنا..." oninput="parseFreeMeal()" />
       </label>
 
       <div id="parsedTags" class="parse-tags">
-        <span class="parse-tag">اكتب أي أكلة وسيتعرف عليها مع صورة تلقائية...</span>
+        <span class="parse-tag">اكتب أي وجبة وسيتعرف عليها ويولّد لها صورة...</span>
       </div>
 
       <div class="grid-2">
@@ -549,43 +549,63 @@
     canvas.height = 380;
     const ctx = canvas.getContext("2d");
 
+    const cleanTitle = (title || "وجبة").trim();
+    let hash = 0;
+    for (let i = 0; i < cleanTitle.length; i++) {
+      hash = cleanTitle.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const palette = ["#38bdf8", "#f97316", "#22c55e", "#eab308", "#a855f7", "#ec4899"];
+    const dishColor = accent || palette[Math.abs(hash) % palette.length];
+
     const grad = ctx.createLinearGradient(0, 0, 640, 380);
-    grad.addColorStop(0, "#0f172a");
-    grad.addColorStop(1, "#1e293b");
+    grad.addColorStop(0, "#0b1220");
+    grad.addColorStop(1, "#17253b");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 640, 380);
 
     ctx.beginPath();
-    ctx.arc(515, 190, 92, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.arc(510, 190, 98, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.04)";
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = accent;
+    ctx.strokeStyle = dishColor;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(515, 190, 64, 0, Math.PI * 2);
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.28;
+    ctx.arc(510, 190, 68, 0, Math.PI * 2);
+    ctx.fillStyle = dishColor;
+    ctx.globalAlpha = 0.24;
     ctx.fill();
     ctx.globalAlpha = 1;
+
+    const dots = 6 + (Math.abs(hash) % 5);
+    for (let i = 0; i < dots; i++) {
+      const ang = (i / dots) * Math.PI * 2 + (hash % 10) * 0.1;
+      const r = 24 + (i % 2) * 22;
+      const dx = 510 + Math.cos(ang) * r;
+      const dy = 190 + Math.sin(ang) * r;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = dishColor;
+      ctx.fill();
+    }
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 28px system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText((title || "وجبة").slice(0, 32), 390, 125);
+    ctx.fillText(cleanTitle.slice(0, 34), 385, 120);
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 24px system-ui, sans-serif";
-    ctx.fillText(`${cal} سعرة`, 390, 182);
+    ctx.fillText(`${cal} سعرة`, 385, 178);
 
     ctx.fillStyle = "#4ade80";
     ctx.font = "bold 22px system-ui, sans-serif";
-    ctx.fillText(`بروتين: ${pro} غ`, 390, 228);
+    ctx.fillText(`بروتين: ${pro} غ`, 385, 226);
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "16px system-ui, sans-serif";
-    ctx.fillText("صورة تلقائية للوجبة • قابلة للتعديل أو الحذف", 390, 290);
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText("وجبة مسجلة بصورة تلقائية • عدّل القيم إن أردت", 385, 288);
 
     return canvas.toDataURL("image/jpeg", 0.82);
   }
@@ -630,7 +650,7 @@
     if (!tagsEl) return;
 
     if (!raw) {
-      tagsEl.innerHTML = `<span class="parse-tag">اكتب أي أكلة وسيتعرف عليها مع صورة تلقائية...</span>`;
+      tagsEl.innerHTML = `<span class="parse-tag">اكتب أي وجبة وسيتعرف عليها ويولّد لها صورة...</span>`;
       safeEl("freeCalInput").value = 0;
       safeEl("freeProInput").value = 0;
       autoMealImage = null;
@@ -669,11 +689,11 @@
 
     if (!matched) {
       const num = lower.match(/(\d+(?:[.,]\d+)?)/);
-      const mult = num ? Math.min(5, Math.max(0.5, parseFloat(num[1].replace(",", ".")))) : 1;
-      totalCal = Math.round(220 * mult);
-      totalPro = Math.round(12 * mult * 10) / 10;
-      lastMatchedColor = "#a855f7";
-      tags.push(`تقدير تلقائي لـ "${raw.slice(0, 24)}": ${totalCal} س • ${totalPro}غ`);
+      const mult = num ? Math.min(6, Math.max(0.5, parseFloat(num[1].replace(",", ".")))) : 1;
+      totalCal = Math.round(250 * mult);
+      totalPro = Math.round(14 * mult * 10) / 10;
+      lastMatchedColor = "#f97316";
+      tags.push(`وجبة "${raw.slice(0, 26)}": ${totalCal} س • ${totalPro}غ`);
     }
 
     tagsEl.innerHTML = tags.map(t => `<span class="parse-tag">${t}</span>`).join("");
@@ -704,7 +724,7 @@
     safeEl("freeMealText").value = "";
     safeEl("freeCalInput").value = 0;
     safeEl("freeProInput").value = 0;
-    safeEl("parsedTags").innerHTML = `<span class="parse-tag">اكتب أي أكلة وسيتعرف عليها مع صورة تلقائية...</span>`;
+    safeEl("parsedTags").innerHTML = `<span class="parse-tag">اكتب أي وجبة وسيتعرف عليها ويولّد لها صورة...</span>`;
     clearMealPhoto();
     updateMealPreviewAndDelta();
   }
@@ -713,9 +733,9 @@
     const text = (safeEl("freeMealText")?.value || "").trim();
     const cal = Number(safeEl("freeCalInput")?.value || 0);
     const pro = Number(safeEl("freeProInput")?.value || 0);
-    if (!text && cal <= 0 && pro <= 0) return showToast("⚠️ اكتب اسم الأكلة أو أدخل السعرات");
+    if (!text && cal <= 0 && pro <= 0) return showToast("⚠️ اكتب أي وجبة أو أدخل السعرات");
 
-    const title = text || "وجبة مخصصة";
+    const title = text || "وجبة";
     const img = customMealPhoto || autoMealImage || generateMealImage(title, cal, pro, lastMatchedColor);
 
     state.meals.push({
@@ -881,7 +901,7 @@
 
     if (safeEl("smartTip")) {
       safeEl("smartTip").textContent = remPro > 0
-        ? `متبقي لك ${remPro} غ بروتين اليوم — اكتب أي أكلة وسيتعرف عليها ويولّد لها صورة تلقائياً.`
+        ? `متبقي لك ${remPro} غ بروتين اليوم — اكتب أي وجبة وسيتعرف عليها ويولّد لها صورة تلقائياً.`
         : "ممتاز! أكملت هدف البروتين اليوم.";
     }
 
